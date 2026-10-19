@@ -65,4 +65,6 @@
   --radius-md: calc(var(--radius) - 4px);
   --radius-sm: calc(var(--radius) - 8px);
   --duration-base: 150ms;
+  /* apps/web sets --font-sans-next with next/font */
+  --font-sans: var(--font-sans-next), ui-sans-serif, system-ui, sans-serif;
 }
