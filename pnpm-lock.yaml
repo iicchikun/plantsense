@@ -82,6 +82,8 @@ importers:
         specifier: 'catalog:'
         version: 2.11.9
 
+  apps/ai-engine: {}
+
   apps/web:
     dependencies:
       next:

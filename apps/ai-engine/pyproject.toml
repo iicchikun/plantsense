@@ -1,0 +1,50 @@
+[project]
+name = "ai-engine"
+version = "0.0.0"
+description = "Diagnosis service: plant specialist models plus Claude"
+requires-python = ">=3.14,<3.15"
+dependencies = [
+  "fastapi==0.143.1",
+  "uvicorn[standard]~=0.54",
+  "pydantic~=2.14",
+  "pydantic-settings~=2.16",
+  "structlog~=26.1",
+  "diagnosis-contract",
+]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"
+
+[tool.uv.sources]
+diagnosis-contract = { workspace = true }
+
+[dependency-groups]
+dev = ["httpx~=0.28"]
+
+[tool.pyright]
+pythonVersion = "3.14"
+typeCheckingMode = "strict"
+include = ["src", "tests"]
+reportMissingTypeStubs = false
+venvPath = "../.."
+venv = ".venv"
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "function"
+testpaths = ["tests"]
+
+[tool.importlinter]
+root_package = "ai_engine"
+
+[[tool.importlinter.contracts]]
+name = "ATOM layers"
+type = "layers"
+layers = [
+  "ai_engine.entrypoints",
+  "ai_engine.jobs",
+  "ai_engine.clients",
+  "ai_engine.core",
+  "ai_engine.contracts",
+]
