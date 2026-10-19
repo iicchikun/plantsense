@@ -1,16 +1,6 @@
-import { QueryClient, defaultShouldDehydrateQuery, isServer } from "@tanstack/react-query";
+import { QueryClient, isServer } from "@tanstack/react-query";
 
-function makeQueryClient() {
-  return new QueryClient({
-    defaultOptions: {
-      queries: { staleTime: 60_000 },
-      // Pending queries stream from server prefetches into the browser cache
-      dehydrate: {
-        shouldDehydrateQuery: (q) => defaultShouldDehydrateQuery(q) || q.state.status === "pending",
-      },
-    },
-  });
-}
+const makeQueryClient = () => new QueryClient();
 
 let browserClient: QueryClient | undefined;
 
