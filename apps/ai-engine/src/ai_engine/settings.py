@@ -1,8 +1,10 @@
 from functools import lru_cache
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import SecretStr
+from pydantic import SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
+
+LlmProvider = Literal["gemini", "openai_compatible", "claude"]
 
 
 class Settings(BaseSettings):
@@ -15,11 +17,36 @@ class Settings(BaseSettings):
     # The deployed git SHA; /health uses it as the release
     git_sha: str = "dev"
     service_token: SecretStr
-    anthropic_api_key: SecretStr
-    diagnose_model: str = "claude-sonnet-5-5"
+
+    # The model that writes the diagnosis; the fallback answers when it is rate limited or down
+    llm_provider: LlmProvider = "gemini"
+    llm_fallback: LlmProvider | None = None
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-flash-latest"
+    # Any OpenAI-compatible endpoint: Groq by default, Ollama or OpenRouter by changing these
+    openai_compat_base_url: str = "https://api.groq.com/openai/v1"
+    openai_compat_api_key: SecretStr | None = None
+    openai_compat_model: str = "qwen/qwen3.6-27b"
+    anthropic_api_key: SecretStr | None = None
+    claude_model: str = "claude-sonnet-5-5"
+
     # Each specialist is skipped while its key is unset
     plant_id_api_key: SecretStr | None = None
     plantnet_api_key: SecretStr | None = None
+
+    @model_validator(mode="after")
+    def _llm_keys_present(self) -> Self:
+        keys = {
+            "gemini": self.gemini_api_key,
+            "openai_compatible": self.openai_compat_api_key,
+            "claude": self.anthropic_api_key,
+        }
+        for provider in filter(None, [self.llm_provider, self.llm_fallback]):
+            if keys[provider] is None:
+                raise ValueError(
+                    f"AIE_LLM_PROVIDER/AIE_LLM_FALLBACK uses {provider} without its key"
+                )
+        return self
 
 
 @lru_cache

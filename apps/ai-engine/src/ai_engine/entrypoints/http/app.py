@@ -1,11 +1,10 @@
 from collections.abc import AsyncGenerator
-from contextlib import asynccontextmanager
+from contextlib import AsyncExitStack, asynccontextmanager
 
 import structlog
 from fastapi import FastAPI, Request
 from fastapi.responses import JSONResponse
 
-from ai_engine.clients.claude import llm_client
 from ai_engine.clients.http import specialist_http
 from ai_engine.contracts.errors import ErrorResponse
 from ai_engine.core.errors import DiagnosisError
@@ -24,12 +23,14 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         "ai_engine.start",
         env=settings.env,
         release=settings.git_sha,
-        model=settings.diagnose_model,
+        llm=settings.llm_provider,
+        llm_fallback=settings.llm_fallback,
         plant_id=settings.plant_id_api_key is not None,
         plantnet=settings.plantnet_api_key is not None,
     )
-    async with specialist_http() as http, llm_client(settings.anthropic_api_key) as llm:
-        app.state.diagnosers = build_diagnosers(settings, http, llm, load_diagnose_prompt())
+    async with AsyncExitStack() as stack:
+        http = await stack.enter_async_context(specialist_http())
+        app.state.diagnosers = await build_diagnosers(settings, http, load_diagnose_prompt(), stack)
         yield
 
 

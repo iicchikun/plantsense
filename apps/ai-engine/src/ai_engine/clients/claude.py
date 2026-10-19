@@ -80,6 +80,8 @@ async def reconcile(
         raise DiagnosisError("llm_rate_limited", 503, "Too many checks right now") from e
     except anthropic.APITimeoutError as e:
         raise DiagnosisError("llm_timeout", 504, "The diagnosis took too long") from e
+    except anthropic.InternalServerError as e:
+        raise DiagnosisError("llm_unavailable", 503, "The model is unavailable") from e
 
     _log_usage(resp.model, resp.usage)
     match resp.stop_reason:

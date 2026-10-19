@@ -2,9 +2,12 @@ from diagnosis_contract import (
     Diagnosis,
     HealthVerdict,
     Likelihood,
+    NotRunStatus,
     PlantIdentity,
     PlantIdEvidence,
     PlantNetEvidence,
+    SpecialistNotRun,
+    SpecialistSources,
     SpeciesCandidate,
 )
 
@@ -38,3 +41,8 @@ def plant_id_evidence() -> PlantIdEvidence:
 
 def plantnet_evidence() -> PlantNetEvidence:
     return PlantNetEvidence(species=[species()])
+
+
+def sources() -> SpecialistSources:
+    skipped = SpecialistNotRun(status=NotRunStatus.skipped, reason="No API key configured")
+    return SpecialistSources(plant_id=skipped, plantnet=skipped)
