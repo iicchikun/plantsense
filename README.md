@@ -74,7 +74,7 @@ Set `AIE_LLM_FALLBACK` to a second provider to answer when the first is rate lim
 
 ## Known limits
 
-- **Without Plant.id, diseases are easy to miss.** In a real test, Gemini alone read powdery mildew on a lobed leaf as a white poplar's naturally felted underside, and correctly answered "not sure yet". Plant.id's health assessment is trained on plant diseases and is what catches these; add its key for real use.
+- **Without Plant.id there is no dedicated disease model.** The LLM judges disease from the photos alone and Pl@ntNet only names species. In a real test with a Wikimedia photo labelled "powdery mildew on maple leaf", Gemini and Pl@ntNet (70%) independently identified a white poplar leaf, whose felted white underside looks like mildew; the label is likely wrong, but the case shows how close the two look. Plant.id's health assessment is trained on plant diseases; add its key for real use.
 - **Perenual's free plan covers species IDs 1–3000, which run alphabetically:** roughly genera A to Fi (Japanese maple yes; Monstera and tomato no). Other plants show "Not in Perenual's free species list" and the LLM writes the care guide on its own.
 - Perenual needs a species name from Plant.id or Pl@ntNet, so without either key it is skipped.
 - Free-tier quotas are per project and change; `AIE_LLM_FALLBACK` keeps checks working when Gemini's quota runs out.
