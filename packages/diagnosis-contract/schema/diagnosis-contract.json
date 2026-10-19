@@ -514,6 +514,111 @@
       ],
       "additionalProperties": false
     },
+    "PerenualCare": {
+      "type": "object",
+      "properties": {
+        "species_id": {
+          "type": "integer",
+          "exclusiveMinimum": 0,
+          "maximum": 9007199254740991
+        },
+        "common_name": {
+          "type": "string"
+        },
+        "scientific_name": {
+          "type": "string"
+        },
+        "watering": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "watering_interval": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "sunlight": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "care_level": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "indoor": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "poisonous_to_pets": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "poisonous_to_humans": {
+          "type": [
+            "boolean",
+            "null"
+          ]
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "species_id",
+        "common_name",
+        "scientific_name",
+        "watering",
+        "watering_interval",
+        "sunlight",
+        "care_level",
+        "indoor",
+        "poisonous_to_pets",
+        "poisonous_to_humans",
+        "description"
+      ],
+      "additionalProperties": false
+    },
+    "PerenualOutcome": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PerenualOk"
+        },
+        {
+          "$ref": "#/$defs/SpecialistNotRun"
+        }
+      ]
+    },
+    "PerenualOk": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "ok"
+        },
+        "data": {
+          "$ref": "#/$defs/PerenualCare"
+        }
+      },
+      "required": [
+        "status",
+        "data"
+      ],
+      "additionalProperties": false
+    },
     "SpecialistSources": {
       "type": "object",
       "properties": {
@@ -522,6 +627,16 @@
         },
         "plantnet": {
           "$ref": "#/$defs/PlantNetOutcome"
+        },
+        "perenual": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PerenualOutcome"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
