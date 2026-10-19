@@ -46,6 +46,7 @@ def _log_usage(model: str, usage: BetaUsage) -> None:
     # Counts and cost only; prompts, photos and answers are never logged
     log.info(
         "llm.usage",
+        provider="claude",
         model=model,
         input_tokens=usage.input_tokens,
         cache_read_input_tokens=cached,
