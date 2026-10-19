@@ -154,6 +154,26 @@ class PlantNetOk(BaseModel):
     data: PlantNetEvidence
 
 
+class PhotoMediaType(StrEnum):
+    image_jpeg = 'image/jpeg'
+    image_png = 'image/png'
+
+
+class EncodedPhoto(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    media_type: PhotoMediaType
+    data: Annotated[str, Field(json_schema_extra={'contentEncoding': 'base64'})]
+
+
+class DiagnoseRequest(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    images: Annotated[list[EncodedPhoto], Field(max_length=3, min_length=1)]
+
+
 class PlantIdOutcome(RootModel[PlantIdOk | SpecialistNotRun]):
     root: PlantIdOk | SpecialistNotRun
 

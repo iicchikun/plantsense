@@ -8,6 +8,7 @@ import {
   SpecialistAgreement,
   Urgency,
 } from "./diagnosis.js";
+import { DiagnoseRequest, EncodedPhoto, PhotoMediaType } from "./request.js";
 import { DiagnoseResponse } from "./response.js";
 import {
   DiseaseCandidate,
@@ -40,5 +41,8 @@ export const contractSchemas = {
   PlantIdOutcome,
   PlantNetOutcome,
   SpecialistSources,
+  PhotoMediaType,
+  EncodedPhoto,
+  DiagnoseRequest,
   DiagnoseResponse,
 };

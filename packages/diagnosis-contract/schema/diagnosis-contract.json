@@ -361,6 +361,48 @@
       ],
       "additionalProperties": false
     },
+    "PhotoMediaType": {
+      "type": "string",
+      "enum": [
+        "image/jpeg",
+        "image/png"
+      ]
+    },
+    "EncodedPhoto": {
+      "type": "object",
+      "properties": {
+        "media_type": {
+          "$ref": "#/$defs/PhotoMediaType"
+        },
+        "data": {
+          "type": "string",
+          "format": "base64",
+          "contentEncoding": "base64"
+        }
+      },
+      "required": [
+        "media_type",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "DiagnoseRequest": {
+      "type": "object",
+      "properties": {
+        "images": {
+          "minItems": 1,
+          "maxItems": 3,
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/EncodedPhoto"
+          }
+        }
+      },
+      "required": [
+        "images"
+      ],
+      "additionalProperties": false
+    },
     "DiagnoseResponse": {
       "type": "object",
       "properties": {

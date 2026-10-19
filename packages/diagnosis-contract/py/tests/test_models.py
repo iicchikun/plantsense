@@ -1,7 +1,13 @@
 import pytest
 from pydantic import ValidationError
 
-from diagnosis_contract import Diagnosis, PlantIdOk, SpecialistNotRun, SpecialistSources
+from diagnosis_contract import (
+    DiagnoseRequest,
+    Diagnosis,
+    PlantIdOk,
+    SpecialistNotRun,
+    SpecialistSources,
+)
 
 DIAGNOSIS = {
     "is_plant": True,
@@ -45,3 +51,10 @@ def test_sources_parse_by_status() -> None:
 def test_diagnosis_schema_keeps_descriptions_for_the_model() -> None:
     props = Diagnosis.model_json_schema()["properties"]
     assert "plain-language" in props["summary"]["description"]
+
+
+def test_request_takes_at_most_three_photos() -> None:
+    photo = {"media_type": "image/jpeg", "data": "/9j/4AAQ"}
+    assert len(DiagnoseRequest.model_validate({"images": [photo]}).images) == 1
+    with pytest.raises(ValidationError):
+        DiagnoseRequest.model_validate({"images": [photo] * 4})

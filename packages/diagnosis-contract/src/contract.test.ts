@@ -1,5 +1,11 @@
 import { describe, expect, it } from "vitest";
-import { DiagnoseResponse, Diagnosis, SpecialistSources } from "./index.js";
+import {
+  DiagnoseRequest,
+  DiagnoseResponse,
+  Diagnosis,
+  EncodedPhoto,
+  SpecialistSources,
+} from "./index.js";
 
 const diagnosis = {
   is_plant: true,
@@ -48,5 +54,20 @@ describe("diagnosis contract", () => {
       plantnet: { status: "ok", data: { species } },
     };
     expect(SpecialistSources.safeParse(sources).success).toBe(false);
+  });
+});
+
+describe("diagnose request", () => {
+  const photo = { media_type: "image/jpeg", data: "/9j/4AAQ" };
+
+  it("takes one to three base64 photos", () => {
+    expect(DiagnoseRequest.safeParse({ images: [photo] }).success).toBe(true);
+    expect(DiagnoseRequest.safeParse({ images: [] }).success).toBe(false);
+    expect(DiagnoseRequest.safeParse({ images: Array(4).fill(photo) }).success).toBe(false);
+  });
+
+  it("rejects other image types and non-base64 data", () => {
+    expect(EncodedPhoto.safeParse({ ...photo, media_type: "image/gif" }).success).toBe(false);
+    expect(EncodedPhoto.safeParse({ ...photo, data: "not base64!" }).success).toBe(false);
   });
 });
