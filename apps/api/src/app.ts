@@ -1,10 +1,13 @@
 import { HTTPException } from "hono/http-exception";
 import { bodyLimit } from "hono/body-limit";
+import { except } from "hono/combine";
 import { cors } from "hono/cors";
 import { requestId } from "hono/request-id";
 import { secureHeaders } from "hono/secure-headers";
 import { Scalar } from "@scalar/hono-api-reference";
+import type { AiEngine } from "./clients/ai-engine.js";
 import type { Env } from "./env.js";
+import { diagnosisRoutes } from "./features/diagnoses/routes.js";
 import { healthRoutes } from "./features/health/routes.js";
 import { requestLogger } from "./http/logger.js";
 import { DomainError, problem } from "./http/problem.js";
@@ -13,21 +16,24 @@ import { createRouter } from "./http/router.js";
 export const openApiInfo = { title: "LeafCheck API", version: "1.0.0" };
 
 export interface AppDeps {
-  env: Pick<Env, "NODE_ENV" | "WEB_ORIGINS"> & Partial<Pick<Env, "GIT_SHA">>;
+  env: Pick<Env, "NODE_ENV" | "WEB_ORIGINS"> & Partial<Pick<Env, "GIT_SHA" | "TRUSTED_IP_HEADER">>;
+  aiEngine: AiEngine;
 }
 
 // Feature route modules receive the deps they need from here
 export function createApp(deps: AppDeps) {
-  const { env } = deps;
+  const { env, aiEngine } = deps;
   const app = createRouter();
 
   app.use("*", requestId());
   app.use("*", requestLogger);
   app.use("*", secureHeaders());
   app.use("*", cors({ origin: env.WEB_ORIGINS }));
-  app.use("*", bodyLimit({ maxSize: 100 * 1024 }));
+  // Photo uploads set their own, larger limit
+  app.use("*", except("/v1/diagnoses", bodyLimit({ maxSize: 100 * 1024 })));
 
   app.route("/health", healthRoutes(env.GIT_SHA ?? "dev"));
+  app.route("/v1/diagnoses", diagnosisRoutes({ aiEngine, trustedIpHeader: env.TRUSTED_IP_HEADER }));
 
   // Public docs widen the attack surface (OWASP API9); the spec is committed instead
   if (env.NODE_ENV !== "production") {

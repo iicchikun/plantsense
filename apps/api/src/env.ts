@@ -17,6 +17,10 @@ const Env = z.object({
     .string()
     .regex(/^[a-z0-9-]+$/, { error: "Use a lowercase header name" })
     .optional(),
+  AI_ENGINE_URL: z.url(),
+  // Same value as AIE_SERVICE_TOKEN in apps/ai-engine
+  AI_ENGINE_TOKEN: z.string().min(16),
+  AI_ENGINE_TIMEOUT_MS: z.coerce.number().int().positive().default(100_000),
   // Deployed git SHA: /health version
   GIT_SHA: z.string().min(1).default("dev"),
 });

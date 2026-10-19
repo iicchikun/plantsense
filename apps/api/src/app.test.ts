@@ -2,7 +2,8 @@ import { describe, expect, it } from "vitest";
 import { createApp } from "./app.js";
 
 const env = { NODE_ENV: "test" as const, WEB_ORIGINS: ["http://localhost:3400"] };
-const app = createApp({ env });
+const aiEngine = { diagnose: () => Promise.reject(new Error("not used")) };
+const app = createApp({ env, aiEngine });
 
 describe("app", () => {
   it("reports health with the dev release by default", async () => {
@@ -12,7 +13,9 @@ describe("app", () => {
   });
 
   it("reports the deployed git SHA as the health version", async () => {
-    const res = await createApp({ env: { ...env, GIT_SHA: "1a2b3c4" } }).request("/health");
+    const res = await createApp({ env: { ...env, GIT_SHA: "1a2b3c4" }, aiEngine }).request(
+      "/health",
+    );
     expect(await res.json()).toMatchObject({ version: "1a2b3c4" });
   });
 
@@ -24,7 +27,7 @@ describe("app", () => {
   });
 
   it("hides the docs in production", async () => {
-    const prod = createApp({ env: { ...env, NODE_ENV: "production" } });
+    const prod = createApp({ env: { ...env, NODE_ENV: "production" }, aiEngine });
     expect((await prod.request("/openapi.json")).status).toBe(404);
     expect((await app.request("/openapi.json")).status).toBe(200);
   });

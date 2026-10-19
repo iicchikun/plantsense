@@ -1,9 +1,15 @@
 import { serve } from "@hono/node-server";
 import { createApp } from "./app.js";
+import { createAiEngine } from "./clients/ai-engine.js";
 import { env } from "./env.js";
 import { rootLogger } from "./http/logger.js";
 
-const app = createApp({ env });
+const aiEngine = createAiEngine({
+  url: env.AI_ENGINE_URL,
+  token: env.AI_ENGINE_TOKEN,
+  timeoutMs: env.AI_ENGINE_TIMEOUT_MS,
+});
+const app = createApp({ env, aiEngine });
 
 const server = serve({ fetch: app.fetch, port: env.PORT }, (info) => {
   rootLogger.info({ port: info.port }, "api listening");

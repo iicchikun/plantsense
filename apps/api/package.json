@@ -15,6 +15,7 @@
   "dependencies": {
     "@hono/node-server": "catalog:",
     "@hono/zod-openapi": "catalog:",
+    "@repo/diagnosis-contract": "workspace:*",
     "@repo/validators": "workspace:*",
     "@scalar/hono-api-reference": "catalog:",
     "hono": "catalog:",
