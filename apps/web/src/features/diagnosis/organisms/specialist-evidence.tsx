@@ -22,7 +22,7 @@ export function SpecialistEvidence({ sources }: { sources: SpecialistSources }) 
       <summary className="cursor-pointer font-medium">What the specialists saw</summary>
       <div className="mt-3 flex flex-col gap-4">
         <section>
-          <h4 className="font-medium">Plant.id</h4>
+          <h3 className="font-medium">Plant.id</h3>
           {plantId.status === "ok" ? (
             <div className="flex flex-col gap-2 text-muted-foreground">
               <p>Healthy: {percent(plantId.data.is_healthy_probability)}</p>
@@ -42,7 +42,7 @@ export function SpecialistEvidence({ sources }: { sources: SpecialistSources }) 
           )}
         </section>
         <section>
-          <h4 className="font-medium">Pl@ntNet</h4>
+          <h3 className="font-medium">Pl@ntNet</h3>
           <div className="text-muted-foreground">
             {plantnet.status === "ok" ? (
               <SpeciesList species={plantnet.data.species} />
