@@ -168,11 +168,24 @@ export interface components {
             actions: components["schemas"]["CareAction"][];
             /** @description How to take a better photo, or null when the photos are good enough. */
             retake_advice: string | null;
+            /** @description How to look after this plant; omit only when is_plant is false. */
+            care?: {
+                light: string;
+                water: string;
+                soil: string;
+                /** @description The temperature and humidity it likes. */
+                climate: string;
+                toxicity: components["schemas"]["ToxicityInfo"];
+                /** @description Two to four practical tips for this plant. */
+                tips: string[];
+            };
         };
         PlantIdentity: {
             common_name: string;
             scientific_name: string;
             confidence: components["schemas"]["Likelihood"];
+            /** @description One or two sentences on what this plant is and where it comes from. */
+            about?: string;
         };
         /** @enum {string} */
         Likelihood: "low" | "medium" | "high";
@@ -193,6 +206,14 @@ export interface components {
         };
         /** @enum {string} */
         Urgency: "now" | "this_week" | "ongoing";
+        ToxicityInfo: {
+            pets: components["schemas"]["Toxicity"];
+            people: components["schemas"]["Toxicity"];
+            /** @description Which parts are harmful and what happens, or why it is unknown. */
+            note: string;
+        };
+        /** @enum {string} */
+        Toxicity: "non_toxic" | "mildly_toxic" | "toxic" | "unknown";
         SpecialistSources: {
             plant_id: components["schemas"]["PlantIdOutcome"];
             plantnet: components["schemas"]["PlantNetOutcome"];
@@ -211,6 +232,7 @@ export interface components {
             is_healthy_probability: number;
             species: components["schemas"]["SpeciesCandidate"][];
             diseases: components["schemas"]["DiseaseCandidate"][];
+            care?: components["schemas"]["PlantIdCare"];
         };
         SpeciesCandidate: {
             scientific_name: string;
@@ -225,6 +247,19 @@ export interface components {
                 [key: string]: string[];
             } | null;
         };
+        PlantIdCare: {
+            wiki_url: string | null;
+            watering: components["schemas"]["WateringRange"];
+            best_watering: string | null;
+            best_light_condition: string | null;
+            best_soil_type: string | null;
+            toxicity: string | null;
+            propagation_methods: string[];
+        };
+        WateringRange: {
+            min: number;
+            max: number;
+        } | null;
         SpecialistNotRun: {
             /**
              * @description discriminator enum property added by openapi-typescript
