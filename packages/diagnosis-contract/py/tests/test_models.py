@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from pydantic import ValidationError
 
@@ -65,3 +67,9 @@ def test_care_guide_is_optional_and_shown_to_the_model() -> None:
     props = Diagnosis.model_json_schema()["properties"]
     assert "care" in props
     assert "care" not in Diagnosis.model_json_schema().get("required", [])
+
+
+def test_unset_optional_fields_serialise_as_null_for_the_ts_side() -> None:
+    sent = json.loads(Diagnosis.model_validate(DIAGNOSIS).model_dump_json())
+    assert sent["care"] is None
+    assert sent["plant"]["about"] is None

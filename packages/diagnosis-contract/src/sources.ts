@@ -47,7 +47,7 @@ export const PlantIdEvidence = z
     is_healthy_probability: probability(),
     species: z.array(SpeciesCandidate),
     diseases: z.array(DiseaseCandidate),
-    care: PlantIdCare.optional(),
+    care: PlantIdCare.nullish(),
   })
   .meta({ id: "PlantIdEvidence" });
 export type PlantIdEvidence = z.infer<typeof PlantIdEvidence>;

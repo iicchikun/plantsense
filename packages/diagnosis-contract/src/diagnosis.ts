@@ -23,7 +23,7 @@ export const PlantIdentity = z
     confidence: Likelihood,
     about: z
       .string()
-      .optional()
+      .nullish()
       .describe("One or two sentences on what this plant is and where it comes from."),
   })
   .meta({ id: "PlantIdentity" });
@@ -83,7 +83,7 @@ export const Diagnosis = z
       .string()
       .nullable()
       .describe("How to take a better photo, or null when the photos are good enough."),
-    care: CareGuide.optional().describe(
+    care: CareGuide.nullish().describe(
       "How to look after this plant; omit only when is_plant is false.",
     ),
   })

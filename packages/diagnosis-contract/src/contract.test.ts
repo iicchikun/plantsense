@@ -91,6 +91,11 @@ describe("care guide", () => {
     expect(Diagnosis.safeParse({ ...diagnosis, care }).success).toBe(true);
   });
 
+  it("accepts null for optional fields, as Pydantic sends them", () => {
+    const fromPython = { ...diagnosis, plant: { ...diagnosis.plant, about: null }, care: null };
+    expect(Diagnosis.safeParse(fromPython).success).toBe(true);
+  });
+
   it("rejects an unknown toxicity level", () => {
     const bad = { ...care, toxicity: { ...care.toxicity, pets: "deadly" } };
     expect(Diagnosis.safeParse({ ...diagnosis, care: bad }).success).toBe(false);

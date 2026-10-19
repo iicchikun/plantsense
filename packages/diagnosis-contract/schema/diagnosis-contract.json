@@ -48,7 +48,10 @@
         },
         "about": {
           "description": "One or two sentences on what this plant is and where it comes from.",
-          "type": "string"
+          "type": [
+            "string",
+            "null"
+          ]
         }
       },
       "required": [
@@ -203,7 +206,14 @@
         },
         "care": {
           "description": "How to look after this plant; omit only when is_plant is false.",
-          "$ref": "#/$defs/CareGuide"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/CareGuide"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
@@ -394,7 +404,14 @@
           }
         },
         "care": {
-          "$ref": "#/$defs/PlantIdCare"
+          "anyOf": [
+            {
+              "$ref": "#/$defs/PlantIdCare"
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [
