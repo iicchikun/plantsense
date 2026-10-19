@@ -8,7 +8,7 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-sans-next", display: 
 
 export const metadata: Metadata = {
   title: "PlantSense",
-  description: "Check whether your plant is healthy from a photo",
+  description: "Identify your plant, check its health and learn how to care for it",
   appleWebApp: { capable: true, title: "PlantSense" },
 };
 

@@ -5,7 +5,7 @@ export default function manifest(): MetadataRoute.Manifest {
   return {
     name: "PlantSense",
     short_name: "PlantSense",
-    description: "Check whether your plant is healthy from a photo",
+    description: "Identify your plant, check its health and learn how to care for it",
     start_url: "/",
     display: "standalone",
     background_color: color.light.page,

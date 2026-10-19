@@ -6,7 +6,8 @@ export default function Home() {
       <header className="flex flex-col gap-1">
         <h1 className="text-2xl font-semibold">PlantSense</h1>
         <p className="text-muted-foreground">
-          Is your plant sick? Add up to three photos and find out what to do.
+          Add up to three photos to find out what your plant is, whether it&apos;s healthy and how
+          to care for it.
         </p>
       </header>
       <DiagnoseScreen />

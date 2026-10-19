@@ -1,12 +1,17 @@
 import type { DiagnoseResponse } from "@repo/diagnosis-contract";
 import { Badge } from "@repo/ui/atoms";
-import { HEALTH, LIKELIHOOD, URGENCY, URGENCY_ORDER } from "../lib/labels";
+import { ExternalLinkIcon } from "@repo/ui/icons";
+import { HEALTH, LIKELIHOOD, URGENCY, URGENCY_ORDER, safeHttpsUrl } from "../lib/labels";
 import { IssueItem } from "../molecules/issue-item";
+import { CareGuide } from "./care-guide";
 import { SpecialistEvidence } from "./specialist-evidence";
 
 export function DiagnosisResult({ result }: { result: DiagnoseResponse }) {
   const { diagnosis, sources } = result;
   const health = HEALTH[diagnosis.health];
+  const wikiUrl = safeHttpsUrl(
+    sources.plant_id.status === "ok" ? sources.plant_id.data.care?.wiki_url : null,
+  );
   const actions = URGENCY_ORDER.flatMap((u) => diagnosis.actions.filter((a) => a.urgency === u));
 
   return (
@@ -23,6 +28,18 @@ export function DiagnosisResult({ result }: { result: DiagnoseResponse }) {
             <i>{diagnosis.plant.scientific_name}</i> · {LIKELIHOOD[diagnosis.plant.confidence]}{" "}
             match
           </p>
+        )}
+        {diagnosis.plant.about && <p className="text-sm">{diagnosis.plant.about}</p>}
+        {wikiUrl && (
+          <a
+            href={wikiUrl}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex w-fit items-center gap-1 text-sm text-primary underline underline-offset-4"
+          >
+            More about this plant
+            <ExternalLinkIcon className="size-3.5" aria-hidden />
+          </a>
         )}
         <p>{diagnosis.summary}</p>
       </header>
@@ -57,6 +74,8 @@ export function DiagnosisResult({ result }: { result: DiagnoseResponse }) {
           </ol>
         </section>
       )}
+
+      {diagnosis.is_plant && diagnosis.care && <CareGuide care={diagnosis.care} />}
 
       {diagnosis.retake_advice && (
         <p className="rounded-md bg-muted p-3 text-sm">
