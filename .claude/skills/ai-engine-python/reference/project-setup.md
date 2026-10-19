@@ -10,6 +10,7 @@ Versions checked on PyPI on 2026-10-15. Bump them in their own PR, never mixed w
 | pyright | `==1.1.414` | strict mode in CI |
 | pydantic / pydantic-settings | `~=2.14` / `~=2.16` | pydantic-settings needs Python 3.11+ |
 | structlog | `~=26.1` | default renderer today; see logging below |
+| anthropic / google-genai / openai | `>=1.14,<2` / `>=2.31,<3` / `>=3.35,<4` | one SDK per diagnosis provider; see llm-providers.md |
 
 ## Pin Python 3.14 in one place
 
@@ -44,7 +45,7 @@ uv sync            # in CI: quietly rewrites a stale lockfile
 
 ✅ Right
 ```bash
-uv add --package ai-engine "fastapi==0.143.1" "anthropic>=1.14,<2" "httpx~=0.28"
+uv add --package ai-engine "fastapi==0.143.1" "anthropic>=1.14,<2" "google-genai>=2.31,<3" "openai>=3.35,<4" "httpx~=0.28"
 uv sync --locked --all-packages      # CI: fails if uv.lock is out of date
 pnpm --filter @repo/ai-engine test   # = uv run pytest -q
 ```
@@ -149,7 +150,7 @@ The request body is the generated `DiagnoseRequest` (1 to `MAX_PHOTOS` = 3 `Enco
 
 ❌ Wrong
 ```python
-key = os.getenv("ANTHROPIC_API_KEY", "")
+key = os.getenv("GEMINI_API_KEY", "")
 ```
 
 ✅ Right
@@ -162,18 +163,27 @@ class Settings(BaseSettings):
     env: Literal["development", "test", "production"] = "development"
     git_sha: str = "dev"
     service_token: SecretStr
-    anthropic_api_key: SecretStr
-    diagnose_model: str = "claude-sonnet-5-5"
+    llm_provider: LlmProvider = "gemini"  # or "openai_compatible", "claude"
+    llm_fallback: LlmProvider | None = None
+    gemini_api_key: SecretStr | None = None
+    gemini_model: str = "gemini-flash-latest"
+    openai_compat_base_url: str = "https://api.groq.com/openai/v1"
+    openai_compat_api_key: SecretStr | None = None
+    openai_compat_model: str = "qwen/qwen3.6-27b"
+    anthropic_api_key: SecretStr | None = None
+    claude_model: str = "claude-sonnet-5-5"
     plant_id_api_key: SecretStr | None = None  # specialist skipped while unset
     plantnet_api_key: SecretStr | None = None
+    # _llm_keys_present (model_validator): refuses to start when a chosen provider has no key
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()  # pyright: ignore[reportCallIssue]
 ```
-- Env vars: `AIE_ENV`, `AIE_GIT_SHA`, `AIE_SERVICE_TOKEN`, `AIE_ANTHROPIC_API_KEY`, `AIE_DIAGNOSE_MODEL`, `AIE_PLANT_ID_API_KEY`, `AIE_PLANTNET_API_KEY`. Document each in `.env.example`.
+- Env vars: `AIE_ENV`, `AIE_GIT_SHA`, `AIE_SERVICE_TOKEN`, `AIE_LLM_PROVIDER`, `AIE_LLM_FALLBACK`, `AIE_GEMINI_API_KEY`, `AIE_GEMINI_MODEL`, `AIE_OPENAI_COMPAT_API_KEY`, `AIE_OPENAI_COMPAT_BASE_URL`, `AIE_OPENAI_COMPAT_MODEL`, `AIE_ANTHROPIC_API_KEY`, `AIE_CLAUDE_MODEL`, `AIE_PLANT_ID_API_KEY`, `AIE_PLANTNET_API_KEY`. Document each in `.env.example`. `AIE_DIAGNOSE_MODEL` is gone.
+- Only the keys of the chosen provider and fallback are required; the validator names the provider whose key is missing.
 - `env_ignore_empty=True` makes the blank lines copied from `.env.example` fall back to defaults.
-- Vendor URLs, timeouts and budgets are module constants (`PLANT_ID_URL`, `SPECIALIST_TIMEOUT_S`, `DIAGNOSE_BUDGET_S`), not settings.
+- Plant API URLs, timeouts and budgets are module constants (`PLANT_ID_URL`, `SPECIALIST_TIMEOUT_S`, `DIAGNOSE_BUDGET_S`), not settings.
 
 ## Never block the event loop
 
@@ -215,7 +225,7 @@ async with asyncio.timeout(DIAGNOSE_BUDGET_S):  # 90.0
         plant_id_task = tg.create_task(_attempt("Plant.id", plant_id, photos))
         plantnet_task = tg.create_task(_attempt("PlantNet", plantnet, photos))
 ```
-Each vendor call also has its own client timeout: 20 s for the specialists (`SPECIALIST_TIMEOUT_S`), 60 s for Claude.
+Each vendor call also has its own client timeout: 20 s for the specialists (`SPECIALIST_TIMEOUT_S`), 45 s for Gemini and OpenAI-compatible, 60 s for Claude.
 
 ## Log structured events with context, never with print
 

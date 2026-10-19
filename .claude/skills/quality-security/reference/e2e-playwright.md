@@ -19,7 +19,7 @@ Covered journeys only:
 
 ## Fake ai-engine for E2E, never call real vendors
 
-**Why:** Real Plant.id, PlantNet and Claude calls cost money, are slow and are not deterministic; their quality is covered by evals.
+**Why:** Real Plant.id, PlantNet and model calls cost money or quota, are slow and are not deterministic; their quality is covered by evals.
 
 ```ts
 // playwright.config.ts

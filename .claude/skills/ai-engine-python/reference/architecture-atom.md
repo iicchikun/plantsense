@@ -13,12 +13,12 @@ contracts → core (pure helpers) → clients → jobs (composition) → entrypo
 ```
 apps/ai-engine/
   pyproject.toml          # uv.lock and .python-version live at the repo root
-  prompts/                # versioned prompt files: diagnose.system.v1.md
+  prompts/                # versioned prompt files: diagnose.system.v1.md, v2.md (current)
   src/ai_engine/
     settings.py           # Settings (AIE_*), get_settings()
     contracts/            # app-local models: errors.py ErrorResponse, health.py HealthResponse
     core/                 # pure: errors, photos, prompt, untrusted, cost, tokens
-    clients/              # http.py, plant_id.py, plantnet.py, claude.py
+    clients/              # http.py, plant_id.py, plantnet.py, gemini.py, openai_compat.py, claude.py
     jobs/                 # assets.py (prompt loader), diagnose.py
     entrypoints/http/     # app.py, auth.py, deps.py, routers/{diagnoses,health}.py
   tests/                  # conftest.py, factories.py, fixtures/, unit/
@@ -100,8 +100,8 @@ async def assess(
 ) -> PlantIdEvidence:
     """Species and health assessment in one Plant.id v3 call."""
 ```
-- Clients are plain async functions that take the shared client and the key; `deps.py` binds them once (`functools.partial` for the specialists, a lambda for `claude.reconcile`).
-- `plantnet.identify(http, api_key, photos)` and `claude.reconcile(llm, *, model, system, photos, sources)` follow the same shape.
+- Clients are plain async functions that take the shared client and the key; `deps.py` binds them once (`functools.partial` for the specialists, a lambda per model provider's `reconcile`).
+- `plantnet.identify(http, api_key, photos)` and `gemini.reconcile` / `openai_compat.reconcile` / `claude.reconcile(llm, *, model, system, photos, sources)` follow the same shape; the three model clients are interchangeable behind `Reconcile`.
 - URLs are module constants (`PLANT_ID_URL`, `PLANTNET_URL`); keys come from settings.
 - A vendor error becomes `SpecialistError(f"<Vendor> responded {status}")`: status only, never the URL or key.
 
@@ -121,7 +121,7 @@ async def diagnose(
     reconcile: Reconcile,
 ) -> DiagnoseResponse: ...
 ```
-The job runs both specialists in a `TaskGroup`, records each as `ok`, `skipped` or `failed`, then calls `reconcile`, all inside `DIAGNOSE_BUDGET_S`.
+The job runs both specialists in a `TaskGroup`, records each as `ok`, `skipped` or `failed`, then calls `reconcile` (the configured model, wrapped by `with_fallback`), all inside `DIAGNOSE_BUDGET_S`. `with_fallback` lives in the job because it only composes two reconcilers.
 
 ## Entrypoints: build dependencies and start, nothing else
 
@@ -147,13 +147,14 @@ There is no module-level `app`; uvicorn calls the factory.
 
 Rules:
 - One PR adds or changes one prompt, or one vendor client, or one job, or one dependency bump.
-- A new client ships with a unit test against `httpx.MockTransport` and a recorded response in `tests/fixtures/`.
+- A new plant API client ships with a unit test against `httpx.MockTransport` and a recorded response in `tests/fixtures/`; a new model client ships with a fake at its SDK seam (`test_gemini.py`, `test_openai_compat.py`).
 - Every commit leaves `ruff`, `pyright`, `lint-imports` and `pytest` green.
 - When the result shape changes, land the contract first (`packages/diagnosis-contract`), then the ai-engine, then apps/api and apps/web.
 - Later (phase 2, once the eval set exists): a prompt change ships with an eval update in the same PR.
 
 ```text
 feat(ai-engine/clients): add PlantNet client
+feat(ai-engine/clients): add Gemini diagnosis client
 fix(ai-engine/clients): treat PlantNet 404 as no match
 feat(ai-engine/prompts): diagnose.system v2 – shorter care steps
 feat(ai-engine/jobs): run Plant.id and PlantNet in parallel in diagnose

@@ -46,7 +46,7 @@ const securityHeaders = [
 ];
 ```
 
-The CSP has no `connect-src`, `img-src` or script nonce yet. When tightening it, follow the Next.js CSP guide: `connect-src 'self'` plus the `NEXT_PUBLIC_API_URL` origin, `img-src 'self' blob:` for photo previews. Never allow a plant API or Anthropic host: the browser must not reach them.
+The CSP has no `connect-src`, `img-src` or script nonce yet. When tightening it, follow the Next.js CSP guide: `connect-src 'self'` plus the `NEXT_PUBLIC_API_URL` origin, `img-src 'self' blob:` for photo previews. Never allow a plant API or LLM host (Google Gemini, Groq or another OpenAI-compatible host, Anthropic): the browser must not reach them.
 
 ## Ship a web app manifest for home-screen install
 

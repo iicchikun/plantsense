@@ -73,7 +73,7 @@ async def test_missing_keys_are_skipped_not_fatal() -> None:
     assert result.sources.plant_id == SpecialistNotRun(status=NotRunStatus.skipped, reason="No API key configured")
 ```
 
-Also assert error messages never contain the API key. Claude is tested with a `FakeLlm` whose `beta.messages.parse` records kwargs (`test_claude.py`): images before the fenced text, `fallbacks="default"`, no `temperature`, and each stop reason mapped to its `DiagnosisError`. Recorded vendor payloads live in `tests/fixtures/` (`plant_id_response.json`, `plantnet_response.json`) and come from our own test photos, never user photos. Factories (`diagnosis()`, `plant_id_evidence()`, `plantnet_evidence()`) live in `tests/factories.py`.
+Also assert error messages never contain the API key. Each model provider is faked at its SDK seam and the fake records kwargs: `FakeGemini` (`aio.models.generate_content`, `test_gemini.py`: image Parts then the fenced evidence, JSON mime type and schema, each finish reason and API status mapped), `FakeChat` (`chat.completions.create`, `test_openai_compat.py`: data-URL images, JSON mode, schema in the system prompt) and Claude's `FakeLlm` (`beta.messages.parse`, `test_claude.py`: images before the fenced text, `fallbacks="default"`, no `temperature`), each mapping stop or finish reasons to its `DiagnosisError`. `test_fallback.py` checks `with_fallback` with plain async functions (fallback only on `llm_rate_limited`, `llm_unavailable`, `llm_timeout`) and `test_settings_llm.py` checks the provider defaults and the missing-key refusal; `tests/conftest.py` sets `AIE_GEMINI_API_KEY`. Recorded vendor payloads live in `tests/fixtures/` (`plant_id_response.json`, `plantnet_response.json`) and come from our own test photos, never user photos. Factories (`diagnosis()`, `plant_id_evidence()`, `plantnet_evidence()`) live in `tests/factories.py`.
 
 ## Keep a golden set of photo cases (phase 2)
 
@@ -114,7 +114,7 @@ Check the deterministic things first (schema valid, `health` in the expected set
 
 **Why:** These are the unit tests of diagnosis quality; skipping them is shipping untested code.
 
-Later: a separate workflow on PRs touching `apps/ai-engine/prompts/**`, `apps/ai-engine/src/ai_engine/jobs/**`, `apps/ai-engine/src/ai_engine/clients/claude.py` or `packages/diagnosis-contract/**`, pinned actions by SHA, an `eval` pytest marker excluded from the normal run, and separate spend-capped eval keys. PRs replay recorded specialist responses and call Claude only. Never run evals with production keys or real user photos.
+Later: a separate workflow on PRs touching `apps/ai-engine/prompts/**`, `apps/ai-engine/src/ai_engine/jobs/**`, `apps/ai-engine/src/ai_engine/clients/{gemini,openai_compat,claude}.py` or `packages/diagnosis-contract/**`, pinned actions by SHA, an `eval` pytest marker excluded from the normal run, and separate spend-capped eval keys. PRs replay recorded specialist responses and call only the configured diagnosis model; a provider switch runs the set on both providers. Never run evals with production keys or real user photos.
 
 ## Sources
 - https://pytest-asyncio.readthedocs.io/en/latest/reference/changelog.html

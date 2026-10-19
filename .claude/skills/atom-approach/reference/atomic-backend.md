@@ -40,7 +40,7 @@ export const sniffPhotoType = (head: Uint8Array): PhotoMediaType | null =>
 ```ts
 // apps/api/src/clients/ai-engine.ts
 export type AiEngine = { diagnose: (body: DiagnoseRequest) => Promise<DiagnoseResponse> };
-// No retry: a repeat would bill the plant APIs and Claude twice
+// No retry: a repeat would bill the plant APIs and the model twice
 export function createAiEngine({ url, token, timeoutMs }: AiEngineConfig): AiEngine {}
 ```
 
@@ -104,7 +104,7 @@ import { aiEngine } from "../../clients/ai-engine.js";
 const app = createApp({ env, aiEngine: createAiEngine({ url, token, timeoutMs }) });
 ```
 
-Tests pass a fake `AiEngine` object to `createApp`. Do not build full ports-and-adapters for everything; add a port only for external systems (ai-engine from the api; Plant.id, PlantNet and Claude inside ai-engine).
+Tests pass a fake `AiEngine` object to `createApp`. Do not build full ports-and-adapters for everything; add a port only for external systems (ai-engine from the api; Plant.id, PlantNet and the model providers inside ai-engine).
 
 ## Never import across features' internals
 
@@ -124,7 +124,7 @@ apps/ai-engine/src/ai_engine/
   settings.py                  # Settings (AIE_* env vars)
   contracts/                   # app-local models (ErrorResponse, HealthResponse); diagnosis models come from diagnosis_contract
   core/                        # pure: errors, photos, prompt, untrusted, cost, tokens
-  clients/                     # http.py, plant_id.py, plantnet.py, claude.py (one module per vendor)
+  clients/                     # http.py, plant_id.py, plantnet.py, gemini.py, openai_compat.py, claude.py (one module per vendor)
   jobs/                        # diagnose.py (one use case per file), assets.py (prompt loading)
   entrypoints/http/            # app.py (create_app), auth.py, deps.py, routers/diagnoses.py
 apps/ai-engine/prompts/        # diagnose.system.v1.md, versioned
@@ -137,13 +137,13 @@ async def create_diagnosis(body: DiagnoseRequest, diagnosers: DiagnosersDep) -> 
     return await diagnose(body.images, plant_id=diagnosers.plant_id,
                           plantnet=diagnosers.plantnet, reconcile=diagnosers.reconcile)
 
-# jobs/diagnose.py: specialists in parallel, then Claude reconciles
+# jobs/diagnose.py: specialists in parallel, then the configured model (Gemini by default) reconciles
 async with asyncio.TaskGroup() as tg:
     plant_id_task = tg.create_task(_attempt("Plant.id", plant_id, photos))
     plantnet_task = tg.create_task(_attempt("PlantNet", plantnet, photos))
 ```
 
-The job takes plain async callables, not client objects; `deps.py` binds API keys with `functools.partial` and passes `None` for a specialist without a key. Clients are thin `httpx` (or Anthropic SDK) wrappers with their URLs as module constants (`PLANT_ID_URL`); rules live in `core/`, ordering lives in the job.
+The job takes plain async callables, not client objects; `deps.py` binds API keys with `functools.partial` and passes `None` for a specialist without a key. Clients are thin `httpx` (or google-genai, openai or Anthropic SDK) wrappers with their URLs as module constants (`PLANT_ID_URL`); rules live in `core/`, ordering lives in the job.
 
 ## Sources
 

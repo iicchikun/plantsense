@@ -17,7 +17,7 @@ paths:
 
 # quality-security
 
-This skill keeps PlantSense correct, safe and observable. It says which test to write for each atomic layer, which OWASP risks apply to which code, how uploaded plant photos are checked and kept out of logs, and how vendor-written text is kept from steering Claude. Versions in use: Vitest 5.0, @testing-library/react 16.3, user-event 14.6, pytest 9.1, pytest-asyncio 1.4, httpx 0.28, Next.js 16.4, Hono 4.13, pino 10, structlog 26. `V1_SCOPE.md` decides what is in v1: Sentry, Langfuse, Playwright E2E and the eval set are phase 2; accounts, storage and a database are phase 3. Rules marked "phase 2" describe code that does not exist yet. Open the reference file for the topic before writing code.
+This skill keeps PlantSense correct, safe and observable. It says which test to write for each atomic layer, which OWASP risks apply to which code, how uploaded plant photos are checked and kept out of logs, and how vendor-written text is kept from steering the diagnosis model (Gemini by default, or an OpenAI-compatible model or Claude). Versions in use: Vitest 5.0, @testing-library/react 16.3, user-event 14.6, pytest 9.1, pytest-asyncio 1.4, httpx 0.28, Next.js 16.4, Hono 4.13, pino 10, structlog 26. `V1_SCOPE.md` decides what is in v1: Sentry, Langfuse, Playwright E2E and the eval set are phase 2; accounts, storage and a database are phase 3. Rules marked "phase 2" describe code that does not exist yet. Open the reference file for the topic before writing code.
 
 ## Topics
 
@@ -69,15 +69,15 @@ This skill keeps PlantSense correct, safe and observable. It says which test to 
 ### [LLM security and privacy](reference/llm-security-privacy.md)
 - Map the LLM Top 10 to the diagnosis
 - Fence specialist results as data
-- Give Claude no tools, only structured output
+- Give the model no tools, only schema-checked JSON output
 - Validate every structured output and every rendered output
-- Send photos only to Plant.id, PlantNet and Anthropic, without metadata
+- Send photos only to Plant.id, PlantNet and the configured LLM provider, without metadata
 - Keep photo bytes and PII out of logs, traces and errors
 - Keep photos in memory only, and set retention for the rest
 
 ### [Observability](reference/observability.md)
 - Log JSON with a request id
-- Log token usage and cost for every Claude call
+- Log token usage for every LLM call, and cost for Claude
 - Set Sentry v11 `dataCollection` explicitly (phase 2)
 - Upload source maps per release and hide them from the public (phase 2)
 - Scrub Python events with the EventScrubber (phase 2)
@@ -88,17 +88,17 @@ This skill keeps PlantSense correct, safe and observable. It says which test to 
 
 ## Never do
 
-1. Never send photos or PII to any vendor other than Plant.id, PlantNet and Anthropic; never bypass the browser re-encode in `resize-photo.ts`, which is what drops EXIF/GPS (the api and ai-engine do not strip it).
+1. Never send photos or PII to anyone but Plant.id, PlantNet and the configured LLM provider(s) (Google for Gemini, the OpenAI-compatible host, Anthropic), and never serve real users from a Gemini or Groq free tier; never bypass the browser re-encode in `resize-photo.ts`, which is what drops EXIF/GPS (the api and ai-engine do not strip it).
 2. Never log, trace or attach photo bytes or base64 anywhere; log photo count and total bytes at most (as the api's `diagnose` log line does).
-3. Never put vendor-written text into a prompt without `wrap_untrusted`, and never give Claude a tool.
-4. Never call a plant API or Claude from apps/web or apps/api; only ai-engine does, behind the service token.
+3. Never put vendor-written text into a prompt without `wrap_untrusted`, and never give the model a tool.
+4. Never call a plant API or an LLM from apps/web or apps/api; only ai-engine does, behind the service token.
 5. Never trust `Content-Type` or the file name of an upload; check magic bytes (`sniffPhotoType`), size (`MAX_PHOTO_BYTES`) and count (`MAX_PHOTOS`).
 6. Never fetch a user-supplied URL from the server without an SSRF guard.
 7. Never commit secrets or production keys in tests or evals; never expose a secret through `NEXT_PUBLIC_*`; never let tests reach real vendors.
 8. Never reference a GitHub Action by tag; pin to a full commit SHA with a version comment.
 9. Never fix a flaky test with a sleep, and never leave it un-quarantined past one day.
 10. Phase 2: never add Sentry v11 without setting `dataCollection`; its defaults collect HTTP bodies, which here are photos.
-11. Never send `temperature`/`top_p`/`top_k`, assistant prefill, `budget_tokens` or forced `tool_choice` to Claude 5.5 models (400), in the job or in eval judges.
+11. Never send `temperature`/`top_p`/`top_k`, assistant prefill, `budget_tokens` or forced `tool_choice` to Claude 5.5 models (400), in the Claude provider or in eval judges.
 
 ## ATOM in this app
 

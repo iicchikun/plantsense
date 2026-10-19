@@ -110,7 +110,7 @@ Pinned versions (verified 2026-10-15 while scaffolding): pnpm 11.28 (12.x exists
 
 ## Never do
 - Never import from `apps/*` in another app or in a package. Shared code moves to `packages/*`.
-- Never add a plant API client or the Anthropic SDK to apps/web or apps/api. Every model and vendor call lives in apps/ai-engine.
+- Never add a plant API client or an LLM SDK (Anthropic, google-genai, openai) to apps/web or apps/api. Every model and vendor call lives in apps/ai-engine.
 - Never hand-edit `src/generated/**`, `openapi.json` or `packages/diagnosis-contract/py/src/diagnosis_contract/models.py`. Change the source and run `pnpm codegen`.
 - Never add a second lockfile or run `uv sync`/`pnpm install` in CI without `--locked`/`--frozen-lockfile`.
 - Never put pnpm settings in package.json's `pnpm` field or in `.npmrc` (pnpm 11 ignores them).

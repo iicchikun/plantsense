@@ -152,7 +152,9 @@ export const env: Env = parseEnv(process.env);
 class Settings(BaseSettings):
     model_config = SettingsConfigDict(env_prefix="AIE_", env_file=".env", env_ignore_empty=True)
     service_token: SecretStr
-    anthropic_api_key: SecretStr
+    llm_provider: LlmProvider = "gemini"  # or "openai_compatible", "claude"
+    gemini_api_key: SecretStr | None = None  # required for the chosen provider, checked at startup
+    anthropic_api_key: SecretStr | None = None
     # Each specialist is skipped while its key is unset
     plant_id_api_key: SecretStr | None = None
     plantnet_api_key: SecretStr | None = None

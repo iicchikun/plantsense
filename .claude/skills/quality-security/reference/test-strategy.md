@@ -110,7 +110,7 @@ jobs:
   contracts:  # codegen for api-client + diagnosis-contract, fail on git status changes, uv lock --check
   secrets:    # gitleaks CLI (pinned, sha256-checked) over the full history, --redact
   ci-ok:      # needs all three, if: always(); the one required check
-  # phase 2: e2e (Playwright against a fake ai-engine), evals (only when prompts, jobs, clients/claude.py or diagnosis-contract change)
+  # phase 2: e2e (Playwright against a fake ai-engine), evals (only when prompts, jobs, the model clients or diagnosis-contract change)
 ```
 
 Rules:

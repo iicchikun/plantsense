@@ -17,12 +17,12 @@ Baselines: OWASP Top 10:2025 (web) and OWASP API Security Top 10:2023. Next.js 1
 | A07 Authentication Failures / API2 | api → ai-engine hop | bearer service token, never in the browser |
 | A08 Software or Data Integrity Failures | uploaded images | magic bytes (`sniffPhotoType`), 4 MB per photo |
 | A09 Security Logging and Alerting Failures | token rejections, rate-limit hits | request logs with status; alerts later |
-| A10 Mishandling of Exceptional Conditions | vendor down, Claude refusal, bad image | typed `DomainError`/`DiagnosisError` → problem+json or `ErrorResponse` |
+| A10 Mishandling of Exceptional Conditions | vendor or model down, model refusal, bad image | typed `DomainError`/`DiagnosisError` → problem+json or `ErrorResponse` |
 | API3 BOPLA | raw vendor payloads, cost/token fields | `DiagnoseResponse` strict schemas both ways |
 | API4 Unrestricted Resource Consumption | photo size/count, LLM tokens | `MAX_PHOTOS`, `MAX_PHOTO_BYTES`, body limits, `MAX_TOKENS`, `DIAGNOSE_BUDGET_S` |
 | API7 SSRF | a future "diagnose from URL" | allowlist + private IP block; v1 accepts uploads only |
 | API9 Improper Inventory | old routes, preview deploys | committed `packages/api-client/openapi.json` is the inventory |
-| API10 Unsafe Consumption of APIs | Plant.id, PlantNet, Claude, ai-engine responses | pydantic on vendor payloads; `DiagnoseResponse.safeParse` in the api |
+| API10 Unsafe Consumption of APIs | Plant.id, PlantNet, LLM (Gemini, OpenAI-compatible, Claude), ai-engine responses | pydantic on vendor payloads and strict `Diagnosis` validation of model JSON; `DiagnoseResponse.safeParse` in the api |
 
 ## Whitelist fields in and out (BOPLA)
 
@@ -55,7 +55,7 @@ const contentSecurityPolicy = [
 // plus Permissions-Policy camera=(self), microphone=(); nosniff; Referrer-Policy; X-Frame-Options DENY
 ```
 
-The api adds `secureHeaders()` from `hono/secure-headers` to every response. Later: tighten the CSP with `connect-src 'self'` plus the `NEXT_PUBLIC_API_URL` origin and `img-src 'self' blob:`; a script nonce needs `proxy.ts` and forces dynamic rendering, so decide that deliberately. Start new directives as `Content-Security-Policy-Report-Only`. Never allow a plant API or Anthropic host.
+The api adds `secureHeaders()` from `hono/secure-headers` to every response. Later: tighten the CSP with `connect-src 'self'` plus the `NEXT_PUBLIC_API_URL` origin and `img-src 'self' blob:`; a script nonce needs `proxy.ts` and forces dynamic rendering, so decide that deliberately. Start new directives as `Content-Security-Policy-Report-Only`. Never allow a plant API or LLM host (Gemini, the OpenAI-compatible host, Anthropic).
 
 ## Lock CORS to the web origin
 
@@ -79,7 +79,7 @@ app.use("*", cors({ origin: env.WEB_ORIGINS }));
 //    addresses, redirect: "manual" and re-check each hop, AbortSignal.timeout
 ```
 
-v1 accepts uploaded files only; the only server-side fetches go to fixed hosts (`AI_ENGINE_URL`, `PLANT_ID_URL`, `PLANTNET_URL`, Anthropic).
+v1 accepts uploaded files only; the only server-side fetches go to fixed hosts (`AI_ENGINE_URL`, `PLANT_ID_URL`, `PLANTNET_URL`, and the configured LLM host: Google Gemini, `AIE_OPENAI_COMPAT_BASE_URL` or Anthropic). The base URL is an operator setting, never taken from a request.
 
 ## Validate uploads by content; EXIF is dropped in the browser
 
@@ -100,7 +100,7 @@ Limits: `MAX_PHOTOS = 3` in `@repo/diagnosis-contract` (zod `.min(1).max(MAX_PHO
 
 ## Rate-limit per IP on the diagnosis flow
 
-**Why:** API4/API6: every diagnosis spends Plant.id, PlantNet and Claude money; scripts will find the endpoint.
+**Why:** API4/API6: every diagnosis spends Plant.id, PlantNet and model money or quota; scripts will find the endpoint.
 
 ```ts
 // apps/api/src/features/diagnoses/routes.ts: fixed window in memory
@@ -146,7 +146,9 @@ AI_ENGINE_TOKEN: z.string().min(16),
 ```python
 # apps/ai-engine/src/ai_engine/settings.py: vendor keys exist only here, as SecretStr
 service_token: SecretStr
-anthropic_api_key: SecretStr
+gemini_api_key: SecretStr | None = None  # required when gemini is the provider or fallback
+openai_compat_api_key: SecretStr | None = None
+anthropic_api_key: SecretStr | None = None
 plant_id_api_key: SecretStr | None = None  # unset = specialist skipped
 plantnet_api_key: SecretStr | None = None
 ```

@@ -116,7 +116,7 @@ Every release flag gets a removal task when created. Remove it within two weeks 
 
 ```
 ✅ commit 1 feat(diagnosis-contract): add optional care_steps to Diagnosis   (+ pnpm codegen output)
-✅ commit 2 feat(ai-engine): fill care_steps in the Claude reconcile step
+✅ commit 2 feat(ai-engine): fill care_steps in the reconcile step
 ✅ commit 3 feat(web): render care_steps in DiagnosisResult
 ❌ one commit that changes diagnosis-contract, ai-engine and web together
 ```

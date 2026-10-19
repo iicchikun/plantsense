@@ -11,11 +11,11 @@ The service has two routes: `GET /health` and `POST /v1/diagnoses` (JSON `Diagno
 
 ## Build shared clients in lifespan, not at import time or per request
 
-**Why:** One pooled HTTP client for the specialists and one Anthropic client per process. They close cleanly on shutdown, and tests can swap them.
+**Why:** One pooled HTTP client for the specialists and one client per configured model provider per process. They close cleanly on shutdown, and tests can swap them.
 
 ❌ Wrong
 ```python
-llm = AsyncAnthropic()  # module import side effect
+llm = genai.Client()  # module import side effect
 
 @app.on_event("startup")  # legacy API
 async def start() -> None: ...
@@ -27,11 +27,13 @@ async def start() -> None: ...
 @asynccontextmanager
 async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     settings = get_settings()
-    log.info("ai_engine.start", env=settings.env, release=settings.git_sha, model=settings.diagnose_model, ...)
-    async with specialist_http() as http, llm_client(settings.anthropic_api_key) as llm:
-        app.state.diagnosers = build_diagnosers(settings, http, llm, load_diagnose_prompt())
+    log.info("ai_engine.start", env=settings.env, release=settings.git_sha, llm=settings.llm_provider, ...)
+    async with AsyncExitStack() as stack:
+        http = await stack.enter_async_context(specialist_http())
+        app.state.diagnosers = await build_diagnosers(settings, http, load_diagnose_prompt(), stack)
         yield
 ```
+`build_diagnosers` opens only the chosen provider's client (and the fallback's) on the stack; see [llm-providers.md](llm-providers.md).
 `create_app()` is a factory; there is no module-level `app`. Start it with `uvicorn ai_engine.entrypoints.http.app:create_app --factory`.
 
 ## Inject dependencies with Annotated aliases
@@ -52,7 +54,7 @@ def get_diagnosers(request: Request) -> Diagnosers:
 
 DiagnosersDep = Annotated[Diagnosers, Depends(get_diagnosers)]
 ```
-`build_diagnosers` binds the shared clients and keys (`functools.partial` for Plant.id and PlantNet, a lambda for `claude.reconcile`), so the job only sees photo-in, evidence-out callables.
+`build_diagnosers` binds the shared clients and keys (`functools.partial` for Plant.id and PlantNet, a lambda per provider's `reconcile`, composed with `with_fallback`), so the job only sees photo-in, evidence-out callables.
 
 ## One router per domain, thin handlers
 
@@ -138,18 +140,21 @@ app.add_exception_handler(DiagnosisError, _diagnosis_error)
 ```
 | code | status | raised by |
 |---|---|---|
-| `llm_refused` | 422 | `stop_reason == "refusal"` |
-| `llm_truncated` | 502 | `stop_reason == "max_tokens"` |
-| `llm_unparseable` | 502 | `parsed_output is None` |
-| `llm_rate_limited` | 503 | `anthropic.RateLimitError` |
-| `llm_timeout` | 504 | `anthropic.APITimeoutError` |
+| `llm_refused` | 422 | the model refused or blocked the answer |
+| `llm_truncated` | 502 | the answer hit the output limit |
+| `llm_unparseable` | 502 | the answer failed `Diagnosis` validation |
+| `llm_rate_limited` | 503 | the provider returned 429 (fallback-eligible) |
+| `llm_unavailable` | 503 | the provider returned 5xx (fallback-eligible) |
+| `llm_timeout` | 504 | the provider call timed out (fallback-eligible) |
 | `diagnosis_timeout` | 504 | the 90 s job budget |
+
+Per-SDK mapping for Gemini, OpenAI-compatible and Claude: [llm-providers.md](llm-providers.md).
 
 apps/api passes `{code, message}` through for 422, 502, 503 and 504; any other status or body becomes 502 `diagnosis_failed`. Specialist failures are never errors: they are recorded as `failed` in `sources`.
 
 ## Give every job a wall-clock budget
 
-**Why:** SDK retries multiply the timeout: Claude's 60 s timeout with `max_retries=2` could run for minutes.
+**Why:** SDK retries and the fallback multiply the timeout: Claude's 60 s timeout with `max_retries=2`, then a 45 s fallback, could run for minutes.
 
 ```python
 DIAGNOSE_BUDGET_S: Final = 90.0

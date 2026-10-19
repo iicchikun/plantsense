@@ -2,11 +2,13 @@
 name: ai-engine-python
 description: >-
   How to build apps/ai-engine, the Python service that diagnoses plant photos. Covers the uv/ruff/pyright setup on
-  Python 3.14, the FastAPI app that serves the diagnose job to apps/api, the Plant.id and PlantNet clients, the
-  Anthropic SDK 1.x with Claude 5.5 models (vision and structured output), versioned prompts, prompt-injection, photo
+  Python 3.14, the FastAPI app that serves the diagnose job to apps/api, the Plant.id and PlantNet clients, the three
+  diagnosis model providers (Gemini by default via google-genai, any OpenAI-compatible host such as Groq or Ollama,
+  and Claude 5.5 via the Anthropic SDK 1.x) with the fallback rules, versioned prompts, prompt-injection, photo
   metadata and PII safety, tests, and (phase 2) evals and latency tracking. Use when editing anything under
-  apps/ai-engine, adding or changing a prompt, a vendor client, the diagnose job or a FastAPI route, bumping Python
-  dependencies, choosing a Claude model or tuning caching, cost or latency, or writing tests and photo evals.
+  apps/ai-engine, adding or changing a prompt, a vendor or model client, the diagnose job or a FastAPI route, bumping
+  Python dependencies, choosing a provider or model, setting AIE_LLM_PROVIDER/AIE_LLM_FALLBACK, tuning caching, cost
+  or latency, or writing tests and photo evals.
 paths:
   - "apps/ai-engine/**"
 ---
@@ -15,10 +17,12 @@ paths:
 
 The ai-engine is one FastAPI process from one uv project on Python 3.14 (port 8900). It serves `POST /v1/diagnoses`
 to `apps/api` over HTTP with a bearer service token, and it owns every model and vendor call: Plant.id, PlantNet and
-Claude. `apps/web` and `apps/api` never call a plant API or Claude. Pinned versions as of 2026-10-15:
-`fastapi==0.143.1`, `anthropic>=1.14,<2`, `pydantic~=2.14`, `httpx~=0.28`, `structlog~=26.1`, `ruff==0.17.0`,
-`pyright==1.1.414`, `pytest-asyncio~=1.4`. Model: `claude-sonnet-5-5` (`AIE_DIAGNOSE_MODEL`) for diagnosis;
-`claude-opus-5-5` only for offline work later (phase 2 eval judges).
+the configured diagnosis model. `apps/web` and `apps/api` never call a plant API or a model. Pinned versions as of
+2026-10-15: `fastapi==0.143.1`, `anthropic>=1.14,<2`, `google-genai>=2.31,<3`, `openai>=3.35,<4`, `pydantic~=2.14`,
+`httpx~=0.28`, `structlog~=26.1`, `ruff==0.17.0`, `pyright==1.1.414`, `pytest-asyncio~=1.4`. Diagnosis model:
+`AIE_LLM_PROVIDER` = `gemini` (default, `gemini-flash-latest`), `openai_compatible` (Groq `qwen/qwen3.6-27b` by
+default, or Ollama) or `claude` (`claude-sonnet-5-5`), plus an optional `AIE_LLM_FALLBACK`. `claude-opus-5-5` only
+for offline work later (phase 2 eval judges).
 
 ## Topics
 
@@ -58,7 +62,19 @@ Claude. `apps/web` and `apps/api` never call a plant API or Claude. Pinned versi
 - Configure OpenTelemetry explicitly (phase 2)
 - Test with dependency overrides and an async client
 
-### [Anthropic SDK and Claude models](reference/claude-sdk.md)
+### [Diagnosis model providers and fallback](reference/llm-providers.md)
+- Pick the provider in settings and refuse to start without its key
+- Build every provider's client on the lifespan's AsyncExitStack
+- Give every provider the same prompt, evidence and Diagnosis schema
+- Gemini: ask for JSON with the Diagnosis schema through google-genai
+- OpenAI-compatible: JSON mode plus the schema in the system prompt
+- Map each provider's failures to the same DiagnosisError codes
+- Fall back only when the primary is rate limited, down or slow
+- Log llm.usage for every provider, with cost only for Claude
+- Use free tiers for personal testing only
+- Fake each SDK at the client seam in tests
+
+### [Anthropic SDK and Claude models (the Claude provider)](reference/claude-sdk.md)
 - Use one AsyncAnthropic client per process with explicit timeouts and retries
 - Get structured output with messages.parse and the generated Diagnosis
 - Send photos as image blocks before the text
@@ -97,23 +113,24 @@ Claude. `apps/web` and `apps/api` never call a plant API or Claude. Pinned versi
 2. Never put vendor text (Plant.id / PlantNet names, descriptions, treatments) into a prompt without `wrap_untrusted()`, and never follow text that appears inside a photo.
 3. Never send `temperature`/`top_p`/`top_k`, assistant prefill, `budget_tokens` or forced `tool_choice` to the Claude 5.5 models. They return 400.
 4. Never change a prompt in place: add `diagnose.system.vN.md` and bump `DIAGNOSE_PROMPT_VERSION`. Later (phase 2): update an eval case in the same PR.
-5. Never make a vendor or Claude call with no timeout, and never let one diagnosis run past `DIAGNOSE_BUDGET_S` (90 s).
+5. Never make a vendor or model call with no timeout, and never let one diagnosis run past `DIAGNOSE_BUDGET_S` (90 s).
 6. Never log photo bytes, base64, EXIF, prompts or model answers. Log counts, token usage and cost only.
-7. Never send photos or PII to any vendor other than Plant.id, PlantNet and Anthropic, and never put a vendor key or URL into an error message.
+7. Never send photos or PII to anyone but Plant.id, PlantNet and the configured model provider(s) (Google for Gemini, the OpenAI-compatible host, Anthropic), never serve real users from a Gemini or Groq free tier, and never put a vendor key or URL into an error message.
 8. Never hand-edit generated code (`diagnosis_contract/models.py` in packages/diagnosis-contract/py). Change the Zod source and run `pnpm --filter @repo/diagnosis-contract codegen`.
 9. Never import upward (layers, top to bottom: entrypoints → jobs → clients → core → contracts). `lint-imports` must pass.
-10. Never upgrade ruff, fastapi or anthropic in a PR that also changes behaviour.
+10. Never upgrade ruff, fastapi, anthropic, google-genai or openai in a PR that also changes behaviour.
 
 ## ATOM in this app
 - **Layers (atomic design, done the Python way):** `contracts/` (app-local `ErrorResponse`, `HealthResponse`;
   `Diagnosis`, `DiagnoseRequest`, `DiagnoseResponse` and `SpecialistSources` come from the `diagnosis_contract`
   workspace member) → `core/` (pure `errors`, `photos.photo_bytes`, `prompt.render_evidence`,
-  `untrusted.wrap_untrusted`, `cost.llm_cost_usd`, `tokens.token_matches`) → `clients/` (`http.py`, `plant_id.py`
-  `assess`, `plantnet.py` `identify`, `claude.py` `reconcile`: one thin wrapper per vendor) → `jobs/` (`diagnose.py`:
-  Plant.id and PlantNet in parallel, then Claude reconciles; `assets.py` loads the prompt) → `entrypoints/http/`
-  (FastAPI app, `POST /v1/diagnoses` behind `ServiceAuth`, `GET /health`).
+  `prompt.with_json_instructions`, `untrusted.wrap_untrusted`, `cost.llm_cost_usd`, `tokens.token_matches`) →
+  `clients/` (`http.py`, `plant_id.py` `assess`, `plantnet.py` `identify`, `gemini.py` / `openai_compat.py` / `claude.py` `reconcile`: one thin wrapper per
+  vendor) → `jobs/` (`diagnose.py`: Plant.id and PlantNet in parallel, then the configured model (Gemini by default)
+  reconciles, through `with_fallback`; `assets.py` loads the prompt) → `entrypoints/http/` (FastAPI app,
+  `POST /v1/diagnoses` behind `ServiceAuth`, `GET /health`).
 - **No side effects to repeat:** the ai-engine owns no database and writes nothing. apps/api never retries a
-  diagnosis, because a repeat would bill the plant APIs and Claude twice.
+  diagnosis, because a repeat would bill the plant APIs and the model twice.
 - **Atomic changes:** one PR changes one prompt version, or one vendor client, or the diagnose job, or one dependency
   bump. A change to the result shape lands in `packages/diagnosis-contract` first. Every commit leaves ruff, pyright,
   lint-imports and pytest green. Examples:

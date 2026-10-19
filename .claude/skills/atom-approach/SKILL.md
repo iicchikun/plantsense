@@ -16,7 +16,7 @@ ATOM means two things here, and both apply everywhere. **Atomic structure:** bui
 |---|---|---|---|
 | Tokens (sub-atomic) | `packages/ui/src/tokens` (`tokens.ts` + `theme.css`) | `src/env.ts`, constants (`MAX_PHOTO_BYTES`) | `settings.py` (`Settings`, `AIE_*`), prompt files in `prompts/` |
 | Atoms | `packages/ui/src/atoms` (shadcn on Base UI) | `@repo/diagnosis-contract` / `@repo/validators` schemas + pure fns in `features/<d>/domain.ts` | `contracts/` + `diagnosis_contract` models, pure fns in `core/` |
-| Molecules | `apps/web/src/features/<d>/molecules` (`PhotoThumb`, `IssueItem`) | `src/clients/ai-engine.ts` (outbound client), `src/http/` helpers | `clients/` (`plant_id.py`, `plantnet.py`, `claude.py`) |
+| Molecules | `apps/web/src/features/<d>/molecules` (`PhotoThumb`, `IssueItem`) | `src/clients/ai-engine.ts` (outbound client), `src/http/` helpers | `clients/` (`plant_id.py`, `plantnet.py`, `gemini.py`, `openai_compat.py`, `claude.py`) |
 | Organisms | `apps/web/src/features/<d>/organisms` (`PhotoPicker`, `DiagnosisResult`, `DiagnoseScreen`) | `features/<d>/service.ts` (use case) | `jobs/diagnose.py` (one use case per file) |
 | Templates | none yet (one screen); `apps/web/src/templates` when a second layout appears | `features/<d>/routes.ts` (`createRoute` + thin handler) | `entrypoints/http/routers/` (thin path operations) |
 | Pages | `apps/web/src/app/**/page.tsx` route segments | `src/app.ts` (`createApp`, `app.route()`) | `entrypoints/http/app.py` (`create_app()`, `include_router`) |
@@ -84,8 +84,8 @@ ATOM means two things here, and both apply everywhere. **Atomic structure:** bui
 - Put domain words, data fetching or API calls in `packages/ui`.
 - Import upward (atom → organism, `packages/*` → `apps/*`, `core/` → `clients/`) or into another feature's internals.
 - Write business rules in route handlers, React pages, or FastAPI path operations.
-- Call a plant API or Claude from `apps/web` or `apps/api`; every model and vendor call lives in `apps/ai-engine/src/ai_engine/clients/`.
-- Send photos or PII to any vendor other than Plant.id, PlantNet and Anthropic.
+- Call a plant API or an LLM from `apps/web` or `apps/api`; every model and vendor call lives in `apps/ai-engine/src/ai_engine/clients/`.
+- Send photos or PII to anyone but Plant.id, PlantNet and the configured model provider(s) (Google for Gemini, the OpenAI-compatible host, Anthropic).
 - Log photo bytes or base64 (log size, type, count, hash at most).
 - Rename or drop a field in `diagnosis-contract` or the OpenAPI spec in one step.
 - Change `diagnosis-contract` or an OpenAPI schema in the same commit as its consumers.
@@ -105,7 +105,7 @@ ATOM means two things here, and both apply everywhere. **Atomic structure:** bui
 8. Diagnosis shapes, request body, `MAX_PHOTOS`? → `packages/diagnosis-contract` (Zod → JSON Schema → generated `diagnosis_contract` Pydantic models)
 9. Business rule with no I/O? → `apps/api/src/features/<d>/domain.ts` (`sniffPhotoType`, `MAX_PHOTO_BYTES`), or `apps/ai-engine/src/ai_engine/core/`
 10. Feature middleware (rate limit)? → `apps/api/src/features/diagnoses/rate-limit.ts`; shared HTTP plumbing (problem+json, router, logger, client IP) → `apps/api/src/http/`
-11. Call from api to ai-engine? → `apps/api/src/clients/ai-engine.ts`; call to Plant.id, PlantNet or Claude → one module in `ai_engine/clients/`
+11. Call from api to ai-engine? → `apps/api/src/clients/ai-engine.ts`; call to Plant.id, PlantNet or a model provider → one module in `ai_engine/clients/`
 12. A use case (several steps)? → `apps/api/src/features/<d>/service.ts` (`createDiagnosis`), or `ai_engine/jobs/` (`diagnose.py`)
 13. Prompt text? → a versioned file in `apps/ai-engine/prompts/` (`diagnose.system.v1.md`), loaded by `jobs/assets.py`, never inline in code
 14. HTTP wiring? → `features/<d>/routes.ts` / `entrypoints/http/routers/`; mounting → `src/app.ts` / `entrypoints/http/app.py`
@@ -127,6 +127,6 @@ ATOM means two things here, and both apply everywhere. **Atomic structure:** bui
 - [ ] Every commit in the PR is green on its own.
 - [ ] Contract changes (`diagnosis-contract`, OpenAPI, validators) are additive and sit in their own commit before consumers; `pnpm codegen` output is committed (CI fails on drift).
 - [ ] Unfinished user-facing work is behind a release flag with a removal task.
-- [ ] Nothing new retries `POST /v1/diagnoses` or a whole diagnosis (that bills Plant.id, PlantNet and Claude twice).
+- [ ] Nothing new retries `POST /v1/diagnoses` or a whole diagnosis (that bills Plant.id, PlantNet and the model twice).
 - [ ] New atoms and organisms with logic have tests.
 - [ ] Description says what, why, how it was tested, and what follows in the stack.

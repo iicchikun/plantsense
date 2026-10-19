@@ -1,0 +1,177 @@
+# Diagnosis model providers: Gemini, OpenAI-compatible, Claude, and fallback
+
+The diagnosis is written by one configured model. `AIE_LLM_PROVIDER` picks it: `gemini` (default), `openai_compatible` or `claude`. `AIE_LLM_FALLBACK` optionally names a second provider. Pins: `google-genai>=2.31,<3`, `openai>=3.35,<4`, `anthropic>=1.14,<2`. The Claude provider has its own reference: [claude-sdk.md](claude-sdk.md).
+
+| Provider | Client module | Key | Model setting (default) | Other settings |
+|---|---|---|---|---|
+| `gemini` | `clients/gemini.py` (google-genai) | `AIE_GEMINI_API_KEY` | `AIE_GEMINI_MODEL` (`gemini-flash-latest`) | |
+| `openai_compatible` | `clients/openai_compat.py` (openai `AsyncOpenAI`) | `AIE_OPENAI_COMPAT_API_KEY` | `AIE_OPENAI_COMPAT_MODEL` (`qwen/qwen3.6-27b`) | `AIE_OPENAI_COMPAT_BASE_URL` (`https://api.groq.com/openai/v1`; Ollama: `http://localhost:11434/v1`) |
+| `claude` | `clients/claude.py` (anthropic) | `AIE_ANTHROPIC_API_KEY` | `AIE_CLAUDE_MODEL` (`claude-sonnet-5-5`) | |
+
+## Pick the provider in settings and refuse to start without its key
+
+**Why:** A missing key should fail the deploy, not the first user's diagnosis.
+
+❌ Wrong
+```python
+gemini_api_key: SecretStr | None = None  # checked only when the first call fails
+```
+
+✅ Right
+```python
+# settings.py
+llm_provider: LlmProvider = "gemini"
+llm_fallback: LlmProvider | None = None
+
+@model_validator(mode="after")
+def _llm_keys_present(self) -> Self:
+    ...  # raises when llm_provider or llm_fallback has no key
+```
+- `LlmProvider = Literal["gemini", "openai_compatible", "claude"]`; a new provider adds a value, a key, a model setting and a client module.
+- Model names and the OpenAI-compatible base URL are settings; timeouts stay module constants.
+- `AIE_DIAGNOSE_MODEL` / `diagnose_model` is gone; use the provider's own model setting.
+- `tests/unit/test_settings_llm.py` covers the defaults and the missing-key refusal.
+
+## Build every provider's client on the lifespan's AsyncExitStack
+
+**Why:** Only the chosen providers need a client, and each must close on shutdown.
+
+```python
+# entrypoints/http/deps.py _reconciler(); app.py passes the lifespan's stack
+case "gemini":
+    client = gemini.gemini_client(_required(settings.gemini_api_key))
+    stack.push_async_callback(client.aio.aclose)
+case "openai_compatible":
+    compat = await stack.enter_async_context(openai_compat.openai_compat_client(base_url, key))
+```
+- `build_diagnosers` builds the primary and, when it differs, the fallback, then returns `with_fallback(primary, fallback)` as `Diagnosers.reconcile`.
+- Each reconciler is a lambda binding client, model and system prompt, so the job sees only `(photos, sources) -> Diagnosis`.
+- Never build a provider client at import time or per request.
+
+## Give every provider the same prompt, evidence and Diagnosis schema
+
+**Why:** Switching provider must change who answers, not what they are asked or what shape comes back.
+
+- System prompt: `prompts/diagnose.system.v2.md` (`DIAGNOSE_PROMPT_VERSION`), loaded once by `jobs/assets.py`.
+- User turn: every photo first, then `core.prompt.render_evidence(sources)` (the specialist results inside `wrap_untrusted`).
+- Output: the generated `Diagnosis`; every provider validates it strictly and never repairs JSON.
+- Never add provider-specific wording to the prompt; a prompt change is a new version for all three.
+
+## Gemini: ask for JSON with the Diagnosis schema through google-genai
+
+**Why:** `response_json_schema` makes Gemini answer in the contract's shape; pydantic still validates it.
+
+```python
+# clients/gemini.py reconcile()
+resp = await llm.aio.models.generate_content(
+    model=model,
+    contents=[*map(_image, photos), render_evidence(sources)],  # image Parts, then the evidence text
+    config=types.GenerateContentConfig(
+        system_instruction=system,
+        response_mime_type="application/json",
+        response_json_schema=Diagnosis.model_json_schema(),
+    ),
+)
+return Diagnosis.model_validate_json(resp.text or "")
+```
+- One `genai.Client` per process with `HttpOptions(timeout=45_000)` (milliseconds, `TIMEOUT_MS`).
+- Images are `types.Part.from_bytes` from `core.photos.photo_bytes`.
+- Check `finish_reason` and `prompt_feedback.block_reason` before reading `resp.text`.
+
+## OpenAI-compatible: JSON mode plus the schema in the system prompt
+
+**Why:** Groq, Ollama and OpenRouter share the Chat Completions API but not structured outputs, so JSON mode plus strict validation is the common ground.
+
+```python
+# clients/openai_compat.py reconcile()
+resp = await llm.chat.completions.create(
+    model=model,
+    response_format={"type": "json_object"},
+    messages=[
+        {"role": "system", "content": with_json_instructions(system)},  # appends the JSON Schema
+        {"role": "user", "content": [*map(_image, photos), {"type": "text", "text": evidence}]},
+    ],
+)
+```
+- `openai_compat_client(base_url, api_key)`: `AsyncOpenAI` with `Timeout(45.0, connect=3.0)` and `max_retries=1`.
+- Images go as `data:<media type>;base64,...` URLs; pass `photo.data` through, never re-encode.
+- The model must accept images; a text-only model on Groq or Ollama fails every diagnosis.
+- Ollama needs any non-empty key; the base URL decides where photos go.
+
+## Map each provider's failures to the same DiagnosisError codes
+
+**Why:** apps/api and `with_fallback` read only the code, never the SDK.
+
+| Code (status) | Gemini | OpenAI-compatible | Claude |
+|---|---|---|---|
+| `llm_rate_limited` (503) | `errors.APIError` code 429 | `openai.RateLimitError` | `anthropic.RateLimitError` |
+| `llm_unavailable` (503) | `errors.APIError` code ≥ 500 | `openai.InternalServerError` | `anthropic.InternalServerError` |
+| `llm_timeout` (504) | `httpx.TimeoutException` | `openai.APITimeoutError` | `anthropic.APITimeoutError` |
+| `llm_refused` (422) | finish SAFETY, PROHIBITED_CONTENT, BLOCKLIST, SPII, or a block reason | finish `content_filter` or no choice | stop `refusal` |
+| `llm_truncated` (502) | finish MAX_TOKENS | finish `length` | stop `max_tokens` |
+| `llm_unparseable` (502) | `ValidationError` | `ValidationError` | `parsed_output is None` |
+
+- Any other SDK error propagates as a 500. Don't add a bare `except Exception`.
+- Error messages are fixed user-facing text; never include the key, base URL or response body.
+
+## Fall back only when the primary is rate limited, down or slow
+
+**Why:** A refusal or a bad answer would be the same from a second model; only capacity problems are worth a second paid call.
+
+```python
+# jobs/diagnose.py
+RECOVERABLE: Final = frozenset({"llm_rate_limited", "llm_unavailable", "llm_timeout"})
+
+def with_fallback(primary: Reconcile, fallback: Reconcile | None) -> Reconcile:
+    ...  # on a RECOVERABLE DiagnosisError: log "llm.fallback" with the code, ask the fallback once
+```
+❌ Wrong: retrying the whole `diagnose` job or falling back on `llm_refused`.
+✅ Right: one fallback call inside the same `DIAGNOSE_BUDGET_S`, with the specialists' results reused.
+- No fallback configured, or the same provider as the primary: `with_fallback` returns the primary unchanged.
+- The fallback's own errors propagate as they are; there is no third try.
+- Claude's server-side `fallbacks="default"` is separate and stays on.
+
+## Log llm.usage for every provider, with cost only for Claude
+
+**Why:** Token counts per provider are the first numbers to compare; only Anthropic prices are in `core/cost.py`.
+
+```python
+# clients/gemini.py; counts only, prompts, photos and answers are never logged
+log.info("llm.usage", provider="gemini", model=model, input_tokens=..., output_tokens=..., thinking_tokens=...)
+```
+- OpenAI-compatible logs `provider="openai_compatible"`, model and input/output tokens.
+- Claude logs model, tokens, cache counts and `cost_usd` (see [claude-sdk.md](claude-sdk.md)).
+- Never add `cost_usd` for a free-tier or local model from a guess.
+
+## Use free tiers for personal testing only
+
+**Why:** Gemini's and Groq's free tiers may use inputs to improve their models, and the inputs are user photos.
+
+- The default (Gemini free tier) and Groq's free tier are for testing with your own photos.
+- Before real users: a paid Gemini or Groq tier, Claude, or a local Ollama.
+- Photos go only to Plant.id, PlantNet and the configured provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or local Ollama) and/or Anthropic. Changing the base URL changes who receives photos; treat it as adding a vendor.
+
+## Fake each SDK at the client seam in tests
+
+**Why:** A fake with the SDK's call shape records the request and needs no network or key.
+
+```python
+# tests/unit/test_gemini.py: FakeGemini exposes aio.models.generate_content and records kwargs
+llm = FakeGemini(text=diagnosis().model_dump_json())
+assert await gemini.reconcile(cast("genai.Client", llm), model=..., system="system",
+                              photos=[JPEG], sources=sources()) == diagnosis()
+
+# tests/unit/test_openai_compat.py: FakeChat exposes chat.completions.create
+```
+- Assert the request shape (image parts or data URLs first, then the fenced evidence; JSON mode or schema config) and each finish reason or error mapped to its code.
+- `tests/unit/test_fallback.py` tests `with_fallback` with plain async functions: fallback on the three recoverable codes, never on refused, truncated or unparseable.
+- `tests/conftest.py` sets `AIE_GEMINI_API_KEY` and clears the other provider variables, so `Settings()` builds with the default provider.
+- Never patch SDK internals, and never let a unit test reach a real provider.
+
+## Sources
+- https://googleapis.github.io/python-genai/
+- https://ai.google.dev/gemini-api/docs/structured-output
+- https://ai.google.dev/gemini-api/terms
+- https://github.com/openai/openai-python
+- https://console.groq.com/docs/openai
+- https://github.com/ollama/ollama/blob/main/docs/openai.md

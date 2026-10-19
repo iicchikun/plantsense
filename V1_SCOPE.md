@@ -27,9 +27,10 @@ The smallest app that lets someone photograph a plant on their phone and learn w
 - [ ] Contract first (own commit): `Diagnosis`, `SpecialistSources`, `DiagnoseResponse` in Zod → JSON Schema → Pydantic
 - [ ] `POST /v1/diagnoses` behind the service token; `GET /health`
 - [ ] Plant.id v3 client (identification with `health: "all"`, top 3 species and non-redundant diseases) and PlantNet v2 client (top 3 species; 404 = no match), run concurrently, each optional and bounded by a timeout
-- [ ] Claude client: one `AsyncAnthropic` per process, explicit timeout and retries, `messages.parse` into the generated `Diagnosis`, server-side fallback, refusal and truncation mapped to errors
-- [ ] Plant.id care details for the top species (watering, light, soil, toxicity, propagation, Wikipedia link) passed to Claude as evidence
-- [ ] Claude returns the plant profile and care guide with the diagnosis; contract fields are additive (optional) so older clients keep working
+- [ ] LLM clients behind one seam: Gemini (default, free tier), OpenAI-compatible (Groq, Ollama) and Claude; one client per process, explicit timeouts, schema-valid `Diagnosis`, refusal and truncation mapped to errors
+- [ ] `AIE_LLM_PROVIDER` and an optional `AIE_LLM_FALLBACK` used only on rate limits, outages and timeouts
+- [ ] Plant.id care details for the top species (watering, light, soil, toxicity, propagation, Wikipedia link) passed to the LLM as evidence
+- [ ] The LLM returns the plant profile and care guide with the diagnosis; contract fields are additive (optional) so older clients keep working
 - [ ] Versioned system prompt file; specialist results passed as fenced data
 - [ ] Token usage and cost logged per call (no photo data, no prompts)
 - [ ] Unit tests for clients (mocked transport), the job (fake clients) and the route (ASGI transport)

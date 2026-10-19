@@ -22,10 +22,10 @@ Later (phase 2, with live tests): add an `llm` marker and `addopts = "-m 'not ll
 **Why:** One place builds a valid `Diagnosis` or evidence object, so a contract change breaks one file, not every test.
 
 ```text
-tests/conftest.py     # autouse AIE_* env + get_settings.cache_clear(), JPEG, fixture_bytes()
+tests/conftest.py     # autouse AIE_* env (sets AIE_GEMINI_API_KEY, clears other providers) + get_settings.cache_clear(), JPEG, fixture_bytes()
 tests/factories.py    # diagnosis(**overrides), species(), plant_id_evidence(), plantnet_evidence()
 tests/fixtures/       # plant_id_response.json, plantnet_response.json (recorded vendor bodies)
-tests/unit/           # test_<module>.py
+tests/unit/           # test_<module>.py, plus test_fallback.py and test_settings_llm.py
 ```
 ```python
 assert await _reconcile(FakeLlm("end_turn", diagnosis())) == diagnosis()
@@ -59,6 +59,7 @@ def test_maps_top_species_and_drops_redundant_diseases() -> None:
 ❌ Wrong
 ```python
 monkeypatch.setattr("anthropic.resources.messages.AsyncMessages.parse", fake)  # SDK internals
+monkeypatch.setattr("google.genai.models.AsyncModels.generate_content", fake)  # same mistake
 ```
 
 ✅ Right
@@ -74,13 +75,20 @@ await claude.reconcile(cast("anthropic.AsyncAnthropic", llm), model=..., system=
                        photos=[JPEG], sources=SOURCES)
 assert [b["type"] for b in llm.kwargs["messages"][0]["content"]] == ["image", "text"]
 
+# Gemini / OpenAI-compatible: FakeGemini (aio.models.generate_content), FakeChat (chat.completions.create)
+await gemini.reconcile(cast("genai.Client", FakeGemini(text=diagnosis().model_dump_json())), ...)
+
+# fallback: plain async functions that raise DiagnosisError(code, ...)
+assert await with_fallback(failing("llm_rate_limited"), fallback)([JPEG], sources()) == FALLBACK_ANSWER
+
 # the job: plain async functions as specialists and reconcile
 result = await job.diagnose([JPEG], plant_id=_plant_id, plantnet=_plantnet, reconcile=Recorder())
 
 # routes: ASGITransport + dependency override (see fastapi-service)
 app.dependency_overrides[get_diagnosers] = lambda: Diagnosers(plant_id=None, plantnet=None, reconcile=_ok)
 ```
-- No respx, pytest-httpx or msw: `httpx.MockTransport` covers every vendor.
+- No respx, pytest-httpx or msw: `httpx.MockTransport` covers every plant API; each model SDK gets a fake at its client seam.
+- Each provider test asserts the request shape and every finish reason or SDK error mapped to its `DiagnosisError` code (see llm-providers).
 - To test the budget, `monkeypatch.setattr(job, "DIAGNOSE_BUDGET_S", 0.01)` and give a slow fake.
 
 ## Keep three test tiers and run each in the right place
@@ -121,7 +129,7 @@ Later (phase 2: "eval set of real plant photos" in PLAN.md). Nothing below exist
 - Expectations use the real `Diagnosis` fields (`is_plant`, `health`, `issues`, `retake_advice`).
 - Labels come from someone who knows plants, not from the model.
 - Use photos you have the rights to, re-encoded without EXIF before they are committed.
-- Recorded vendor fixtures make PR runs measure Claude's reconciliation. The nightly run calls the real vendors too.
+- Recorded vendor fixtures make PR runs measure the configured model's reconciliation; run them per provider before switching `AIE_LLM_PROVIDER`. The nightly run calls the real vendors too.
 
 ## Use LLM-as-judge with a stronger model and a fixed rubric (phase 2)
 
@@ -160,7 +168,7 @@ Later (phase 2: Langfuse is cut from v1 in V1_SCOPE.md). Today the record of a c
 
 **Why:** When a diagnosis goes wrong, you need the prompt version, the model, the tokens and the latency for that exact request.
 
-- Wrap `clients/claude.reconcile` as a generation, tagged with `DIAGNOSE_PROMPT_VERSION` and `resp.model`.
+- Wrap each provider's `reconcile` (`clients/gemini.py`, `openai_compat.py`, `claude.py`) as a generation, tagged with `DIAGNOSE_PROMPT_VERSION`, the provider and the model.
 - Don't export image content or answer text in spans (see prompts-safety); keep token counts and cost.
 - Flush the Langfuse client at the end of the FastAPI lifespan.
 - Pin the Langfuse SDK in its own PR when it is added.
@@ -174,11 +182,14 @@ Hard limits in code today:
 | Limit | Value | Where |
 |---|---|---|
 | Plant.id / PlantNet call | 20 s, connect 3 s | `clients/http.py` `SPECIALIST_TIMEOUT_S` |
+| Gemini call | 45 s | `clients/gemini.py` `TIMEOUT_MS` |
+| OpenAI-compatible call | 45 s, connect 3 s, `max_retries=1` | `clients/openai_compat.py` `TIMEOUT_S` |
 | Claude call | 60 s, connect 3 s, `max_retries=2` | `clients/claude.py` `llm_client` |
+| Fallback call | the fallback provider's own timeout, inside the job budget | `jobs/diagnose.py` `with_fallback` |
 | Whole diagnose job | 90 s → 504 `diagnosis_timeout` | `jobs/diagnose.py` `DIAGNOSE_BUDGET_S` |
 | api → ai-engine | 100 s | apps/api `AI_ENGINE_TIMEOUT_MS` |
 
-Later (phase 2, "latency and cost tracking"): p50 targets such as specialists ≤ 4 s in parallel, Claude ≤ 8 s, total ≤ 12 s p50 / ≤ 20 s p95, measured per stage.
+Later (phase 2, "latency and cost tracking"): p50 targets such as specialists ≤ 4 s in parallel, the model ≤ 8 s, total ≤ 12 s p50 / ≤ 20 s p95, measured per stage.
 
 Rules:
 - Plant.id and PlantNet always run in parallel (`TaskGroup`). Never chain them.

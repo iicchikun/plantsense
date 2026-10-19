@@ -55,6 +55,8 @@ dependencies = [
   "structlog~=26.1",
   "httpx~=0.28",
   "anthropic>=1.14,<2",
+  "google-genai>=2.31,<3",
+  "openai>=3.35,<4",
   "diagnosis-contract",
 ]
 

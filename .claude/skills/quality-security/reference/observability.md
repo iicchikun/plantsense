@@ -1,6 +1,6 @@
 # Observability: logs, LLM cost, and the phase 2 stack
 
-v1 has structured logs (pino in the api, structlog in the ai-engine) and per-call Claude token and cost logging. Sentry, OpenTelemetry, Langfuse, latency metrics and SLOs are phase 2 (`PLAN.md` "Hardening", `V1_SCOPE.md`); every rule marked "(phase 2)" describes code that does not exist yet. Pick versions when the phase starts.
+v1 has structured logs (pino in the api, structlog in the ai-engine) and per-call LLM token logging, with cost for Claude. Sentry, OpenTelemetry, Langfuse, latency metrics and SLOs are phase 2 (`PLAN.md` "Hardening", `V1_SCOPE.md`); every rule marked "(phase 2)" describes code that does not exist yet. Pick versions when the phase starts.
 
 ## Log JSON with a request id
 
@@ -18,14 +18,17 @@ export const requestLogger = createMiddleware<AppEnv>(async (c, next) => {
 });
 ```
 
-`requestId()` from `hono/request-id` runs first in `createApp`. `rootLogger` redacts `req.headers.cookie`, `req.headers.authorization` and `*.token`. Handlers log through `c.var.log`; unhandled errors are logged once in `app.onError`. The ai-engine logs named structlog events (`ai_engine.start`, `specialist.failed`, `diagnosis.failed`, `llm.usage`) with keyword fields; it does not yet configure a JSON renderer or receive the api's request id, so add both before the first deploy. Never log photo bytes or base64, IPs, prompts, tokens or request bodies.
+`requestId()` from `hono/request-id` runs first in `createApp`. `rootLogger` redacts `req.headers.cookie`, `req.headers.authorization` and `*.token`. Handlers log through `c.var.log`; unhandled errors are logged once in `app.onError`. The ai-engine logs named structlog events (`ai_engine.start`, `specialist.failed`, `diagnosis.failed`, `llm.usage`, `llm.fallback`) with keyword fields; it does not yet configure a JSON renderer or receive the api's request id, so add both before the first deploy. Never log photo bytes or base64, IPs, prompts, tokens or request bodies.
 
-## Log token usage and cost for every Claude call
+## Log token usage for every LLM call, and cost for Claude
 
-**Why:** Each diagnosis spends real money; cost per call is the first number to watch in v1.
+**Why:** Each diagnosis spends real money or free-tier quota; tokens per call are the first number to watch in v1.
 
 ```python
-# apps/ai-engine/src/ai_engine/clients/claude.py
+# apps/ai-engine/src/ai_engine/clients/gemini.py (openai_compat.py logs provider="openai_compatible")
+log.info("llm.usage", provider="gemini", model=model, input_tokens=..., output_tokens=..., thinking_tokens=...)
+
+# apps/ai-engine/src/ai_engine/clients/claude.py: the only provider with a price
 cost = llm_cost_usd(
     model,
     input_tokens=usage.input_tokens + cached + written,
@@ -38,7 +41,7 @@ log.info("llm.usage", model=model, input_tokens=usage.input_tokens, cache_read_i
          cache_creation_input_tokens=written, output_tokens=usage.output_tokens, cost_usd=cost)
 ```
 
-`_log_usage` runs right after `messages.parse` returns, before the stop-reason checks, so refusals and truncations are costed too. Prices live in `PRICES` in `core/cost.py`; add a model there before switching `AIE_DIAGNOSE_MODEL` (`test_cost.py` covers it).
+Every provider logs `llm.usage` right after the call returns, before the refusal and truncation checks, so those are counted too. `cost_usd` exists only for Claude: prices live in `PRICES` in `core/cost.py` (Anthropic models only); add a model there before switching `AIE_CLAUDE_MODEL` (`test_cost.py` covers it). Never log a guessed cost for Gemini, Groq or Ollama. `llm.fallback` (with the error `code`) marks a diagnosis the fallback provider answered.
 
 ## Set Sentry v11 `dataCollection` explicitly (phase 2)
 
@@ -79,9 +82,9 @@ The DSN becomes an `AIE_SENTRY_DSN` setting in `settings.py`.
 
 ## Propagate one trace from web to api to ai-engine (phase 2)
 
-**Why:** "The check took 30 seconds" is only debuggable if the browser submit, the api call, the vendor calls and the Claude call share a trace id.
+**Why:** "The check took 30 seconds" is only debuggable if the browser submit, the api call, the vendor calls and the model call share a trace id.
 
-Later: inject W3C `traceparent` in `createAiEngine`'s `fetch` to `/v1/diagnoses` and extract it in the ai-engine; give vendor calls child spans (`plant_id.assess`, `plantnet.identify`, `claude.reconcile`) with status and duration only. One OTel SDK per process (Sentry v11 builds on OTel); `tracePropagationTargets` never includes third-party origins; never put photo data in span attributes or baggage.
+Later: inject W3C `traceparent` in `createAiEngine`'s `fetch` to `/v1/diagnoses` and extract it in the ai-engine; give vendor calls child spans (`plant_id.assess`, `plantnet.identify`, `gemini.reconcile` / `openai_compat.reconcile` / `claude.reconcile`) with status and duration only. One OTel SDK per process (Sentry v11 builds on OTel); `tracePropagationTargets` never includes third-party origins; never put photo data in span attributes or baggage.
 
 ## Trace every LLM call in Langfuse without photos (phase 2)
 
@@ -90,10 +93,10 @@ Later: inject W3C `traceparent` in `createAiEngine`'s `fetch` to `/v1/diagnoses`
 ```python
 # ❌ @observe() on a function whose arguments are the photos
 # ✅ later: input and output capture off, metadata only
-@observe(name="claude.reconcile", capture_input=False, capture_output=False)
+@observe(name="gemini.reconcile", capture_input=False, capture_output=False)
 ```
 
-Record model, `DIAGNOSE_PROMPT_VERSION`, token usage, cost, stop reason and duration; tag traces with `prompt_version` and `model` so evals and production costs compare.
+Record provider, model, `DIAGNOSE_PROMPT_VERSION`, token usage, cost (Claude only), finish or stop reason, whether the fallback answered, and duration; tag traces with `prompt_version`, `provider` and `model` so evals and production costs compare.
 
 ## Measure diagnosis latency and cost per request (phase 2)
 
@@ -103,11 +106,11 @@ Record model, `DIAGNOSE_PROMPT_VERSION`, token usage, cost, stop reason and dura
 |---|---|---|
 | `diagnosis.duration_ms` | api receives upload → response sent | the api `request` log line already has `ms` |
 | `diagnosis.specialist_duration_ms` | per vendor call, with `vendor` and `status` | ai-engine |
-| `diagnosis.llm_duration_ms` | Claude call start → parsed output | ai-engine |
+| `diagnosis.llm_duration_ms` | model call start → parsed output, per provider (fallback included) | ai-engine |
 | `diagnosis.specialist_failure_rate` | `failed` outcomes / calls, per vendor | `specialist.failed` logs |
-| `diagnosis.cost_usd` | Claude tokens × `PRICES` + vendor call price | `llm.usage` logs |
+| `diagnosis.cost_usd` | Claude tokens × `PRICES` (other providers: tokens only, priced by their plan) + vendor call price | `llm.usage` logs |
 
-Attributes: `health`, `photo_count`, `model`, `prompt_version` and `release` only.
+Attributes: `health`, `photo_count`, `provider`, `model`, `prompt_version` and `release` only.
 
 ## Define SLOs and alert on burn rate (phase 2)
 

@@ -12,7 +12,7 @@ const parsed = DiagnoseResponse.safeParse(await res.json())
 The upload schema reads only `images`; the contract schemas are `z.strictObject`, so extra fields fail validation.
 
 ## Rate limit by IP, stricter on costly flows (API4, API6)
-**Why:** every `POST /v1/diagnoses` pays Plant.id, PlantNet and Claude; one script can burn the budget.
+**Why:** every `POST /v1/diagnoses` pays Plant.id, PlantNet and the diagnosis model; one script can burn the budget.
 ```ts
 // ✅ apps/api/src/features/diagnoses/routes.ts: 20 checks per hour per IP
 const limit = createWindowLimiter({ max: 20, windowMs: 60 * 60_000 })
@@ -75,7 +75,7 @@ res = await fetch(new URL('/v1/diagnoses', url), {
   signal: AbortSignal.timeout(timeoutMs),    // AI_ENGINE_TIMEOUT_MS, default 100_000
 })
 ```
-The timeout sits above ai-engine's own 90 s budget so ai-engine answers first. No retry: "a repeat would bill the plant APIs and Claude twice". Error mapping, all as `DomainError`:
+The timeout sits above ai-engine's own 90 s budget so ai-engine answers first. No retry: a repeat would bill the plant APIs and the diagnosis model twice. Error mapping, all as `DomainError`:
 - `TimeoutError` → 504 `diagnosis_timeout`; other fetch failure → 503 `diagnosis_unavailable`
 - non-2xx with `{ code, message }` and status 422/502/503/504 → passed through; anything else → 502 `diagnosis_failed`
 - 2xx that fails `DiagnoseResponse.safeParse` → 502 `diagnosis_invalid`

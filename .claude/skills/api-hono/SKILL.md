@@ -58,8 +58,8 @@ v1 has no database and no auth. Database (Drizzle/Postgres) and auth (Better Aut
 - Keep each commit green and single-purpose
 
 ## Never do
-1. Never call a plant API (Plant.id, PlantNet) or Claude from apps/api; ask ai-engine over HTTP with a service token and a timeout.
-2. Never send photos or PII anywhere but ai-engine; only ai-engine talks to Plant.id, PlantNet and Anthropic.
+1. Never call a plant API (Plant.id, PlantNet) or an LLM (Gemini, an OpenAI-compatible host, Claude) from apps/api; ask ai-engine over HTTP with a service token and a timeout.
+2. Never send photos or PII anywhere but ai-engine; only ai-engine talks to Plant.id, PlantNet and the configured model provider (Google for Gemini by default, the OpenAI-compatible host such as Groq or Ollama, or Anthropic).
 3. Never trust a photo's Content-Type or file name; check magic bytes (`sniffPhotoType`), count (`MAX_PHOTOS`) and size (`MAX_PHOTO_BYTES`).
 4. Never log photo bytes or base64; log photo count and byte size at most.
 5. Never add a route to a plain `Hono` instance or hand-edit `openapi.json` or the generated client.
