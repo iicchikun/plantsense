@@ -1,0 +1,77 @@
+# LeafCheck: build plan
+
+What ships in v1 (and what is cut) is in `V1_SCOPE.md`.
+
+A phone-first web app: take or pick one to three photos of a plant, get back whether it looks healthy, the likely issues with the evidence for each, and practical next steps. Specialist plant models name the species and suggest diseases; Claude checks those suggestions against the photos and writes the advice.
+
+## Architecture
+
+```
+apps/web (Next.js) ── REST/OpenAPI ──► apps/api (Hono) ── HTTP + service token ──► apps/ai-engine (Python)
+   camera, resize,     api-client        validate, rate limit,                       FastAPI diagnose job
+   result screen                         problem+json                                 ├── Plant.id v3 (species + health)
+                                                                                      ├── Pl@ntNet v2 (species)
+                                                                                      └── Claude (vision, structured output)
+```
+
+- **apps/web** is UI only. It resizes photos in the browser (≤1280 px JPEG) and posts them from the browser straight to apps/api through `@repo/api-client`.
+- **apps/api** is the public edge: upload validation, per-IP rate limits, error shape, the committed OpenAPI spec. It makes no LLM or vendor calls; it asks ai-engine.
+- **apps/ai-engine** owns every model and vendor call, every prompt and every eval. Plant.id and PlantNet run in parallel; either may be skipped (no key) or fail without failing the diagnosis. Claude then reconciles them with the photos and returns a typed `Diagnosis`.
+- **packages/diagnosis-contract** defines the diagnosis result once in Zod. TS imports it directly; JSON Schema and Pydantic models are generated from it, and CI fails if they drift.
+
+## Stack
+
+| Layer | Choice |
+|---|---|
+| Monorepo | pnpm workspaces + Turborepo; uv workspace for Python |
+| Web | Next.js App Router, React, TypeScript, Tailwind, shadcn/ui on Base UI, TanStack Query |
+| API | Hono + @hono/zod-openapi, Zod, pino |
+| AI engine | Python, FastAPI, Anthropic SDK (`claude-sonnet-5-5` with server-side fallback), httpx |
+| Plant models | Plant.id v3 (Kindwise) identification with `health: "all"`, Pl@ntNet v2 identify |
+| Hosting | Vercel (web), Fly/Railway/Cloud Run (api, ai-engine) |
+| Observability | Sentry, OpenTelemetry, Langfuse (later) |
+
+## Repo layout
+
+```
+apps/
+  web/          Next.js
+  api/          Hono REST + OpenAPI
+  ai-engine/    Python: FastAPI diagnose job
+packages/
+  ui/                  Atomic Design components (tokens, atoms, molecules, organisms)
+  validators/          Zod schemas shared by web and api (Problem, Health)
+  diagnosis-contract/  diagnosis result schema → TS + Pydantic
+  api-client/          TS client generated from the api's OpenAPI spec
+  config/              tsconfig, ESLint, Prettier presets
+.claude/skills/        best practices per stack (see CLAUDE.md)
+```
+
+## Diagnose flow
+
+1. web: user adds 1–3 photos (camera or gallery); each is resized to ≤1280 px JPEG in the browser.
+2. web → api `POST /v1/diagnoses` (multipart `images`). api checks count, type (JPEG/PNG by magic bytes) and size, applies a per-IP limit, and forwards to ai-engine.
+3. ai-engine runs Plant.id and PlantNet concurrently, each with its own timeout, and records each as `ok`, `skipped` or `failed`.
+4. ai-engine sends the photos plus the specialist results to Claude with a versioned system prompt and gets a schema-valid `Diagnosis` back (`messages.parse`). Refusal and truncation map to typed errors.
+5. api returns `{ diagnosis, sources }`; web shows the health verdict, issues with evidence and specialist agreement, next steps, retake advice and what each specialist saw.
+
+## ATOM approach
+
+Applied in every app; full method in `.claude/skills/atom-approach`.
+1. **Atomic Design** for UI: tokens → atoms → molecules → organisms → templates → pages. On the backend the same idea follows each stack's own idioms: small single-purpose units composed upward (contracts and pure functions → clients → jobs/services → thin routes).
+2. **Atomic changes:** one logical change per commit, Conventional Commits, every commit green, small PRs, contracts shipped before the code that depends on them.
+
+## Phases
+
+| Phase | Ships | Size |
+|---|---|---|
+| 0. Foundation | Repo scaffold, shared config, skills, CI | 1–2 days |
+| 1. Diagnose v1 | Contract, ai-engine diagnose job, api edge, web camera + result screen | 1 week |
+| 2. Hardening | Eval set of real plant photos, prompt tuning, latency and cost tracking, PWA install, Sentry | 3–5 days |
+| 3. Accounts + history | Better Auth, Postgres + Drizzle, saved scans with opt-in photo storage and deletion | 1–2 weeks |
+
+## Decisions
+
+- **Model:** `claude-sonnet-5-5` with server-side fallback; switch per eval results, not by feel.
+- **No storage in v1:** photos live only for the request. History needs consent, retention and deletion first (phase 3).
+- **Specialists are optional:** the app works with only an Anthropic key, so local dev needs one key.

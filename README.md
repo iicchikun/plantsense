@@ -1,36 +1,41 @@
-This is a [Next.js](https://nextjs.org) project bootstrapped with [`create-next-app`](https://nextjs.org/docs/app/api-reference/cli/create-next-app).
+# LeafCheck
 
-## Getting Started
+Take or pick one to three photos of a plant on your phone and find out whether it looks sick and what to do about it. Specialist plant models (Plant.id, Pl@ntNet) name the species and suggest diseases; Claude checks those suggestions against the photos and writes plain-language advice.
 
-First, run the development server:
+- Architecture and phases: [PLAN.md](PLAN.md)
+- What v1 includes: [V1_SCOPE.md](V1_SCOPE.md)
+- How to work in this repo (and the skills per stack): [CLAUDE.md](CLAUDE.md)
+
+## Run it locally
+
+Needs Node 24, pnpm 11 (via `packageManager`), Python 3.14 and uv 0.13.
 
 ```bash
-npm run dev
-# or
-yarn dev
-# or
-pnpm dev
-# or
-bun dev
+pnpm install && uv sync --all-packages
+cp apps/web/.env.example apps/web/.env
+cp apps/api/.env.example apps/api/.env
+cp apps/ai-engine/.env.example apps/ai-engine/.env
 ```
 
-Open [http://localhost:3000](http://localhost:3000) with your browser to see the result.
+Then fill in:
 
-You can start editing the page by modifying `app/page.tsx`. The page auto-updates as you edit the file.
+| File | Variable | Value |
+|---|---|---|
+| `apps/api/.env` | `AI_ENGINE_TOKEN` | `openssl rand -base64 32` |
+| `apps/ai-engine/.env` | `AIE_SERVICE_TOKEN` | the same value |
+| `apps/ai-engine/.env` | `AIE_ANTHROPIC_API_KEY` | an Anthropic API key (required) |
+| `apps/ai-engine/.env` | `AIE_PLANT_ID_API_KEY` | optional, from [Kindwise](https://admin.kindwise.com) |
+| `apps/ai-engine/.env` | `AIE_PLANTNET_API_KEY` | optional, from [Pl@ntNet](https://my.plantnet.org) |
 
-This project uses [`next/font`](https://nextjs.org/docs/app/building-your-application/optimizing/fonts) to automatically optimize and load [Geist](https://vercel.com/font), a new font family for Vercel.
+```bash
+pnpm dev    # web http://localhost:3400, api :8890 (/docs), ai-engine :8900 (/docs)
+```
 
-## Learn More
+To try it on your phone, open the web app over your LAN (or a tunnel) and add that origin to `WEB_ORIGINS` in `apps/api/.env`. The camera button needs HTTPS on most phones.
 
-To learn more about Next.js, take a look at the following resources:
+## Checks
 
-- [Next.js Documentation](https://nextjs.org/docs) - learn about Next.js features and API.
-- [Learn Next.js](https://nextjs.org/learn) - an interactive Next.js tutorial.
-
-You can check out [the Next.js GitHub repository](https://github.com/vercel/next.js) - your feedback and contributions are welcome!
-
-## Deploy on Vercel
-
-The easiest way to deploy your Next.js app is to use the [Vercel Platform](https://vercel.com/new?utm_medium=default-template&filter=next.js&utm_source=create-next-app&utm_campaign=create-next-app-readme) from the creators of Next.js.
-
-Check out our [Next.js deployment documentation](https://nextjs.org/docs/app/building-your-application/deploying) for more details.
+```bash
+pnpm turbo run lint typecheck test build    # what CI runs
+pnpm codegen                                # regenerate the OpenAPI client and the diagnosis contract
+```
