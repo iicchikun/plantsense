@@ -29,6 +29,8 @@ catalog:
   "@hono/zod-openapi": ~1.6.3
   "@scalar/hono-api-reference": ~0.12.12
   pino: ^10.4.0
+  openapi-typescript: ^7.13.0
+  openapi-fetch: ~0.17.0
   babel-plugin-react-compiler: ^1.0.0
 catalogs:
   react-web:
@@ -43,6 +45,8 @@ peerDependencyRules:
     "eslint-plugin-react>eslint": "10"
     "eslint-plugin-import>eslint": "10"
     "eslint-plugin-jsx-a11y>eslint": "10"
+    # codegen verified on TS 6; the peer range has not been bumped upstream
+    "openapi-typescript>typescript": "6"
 
 allowBuilds:
   esbuild: true
