@@ -20,3 +20,4 @@ updates:
     directory: /
     commit-message: { prefix: "ci(deps)" }
     schedule: { interval: weekly }
+    cooldown: { default-days: 3 }
