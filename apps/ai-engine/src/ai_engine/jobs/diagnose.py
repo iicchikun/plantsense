@@ -102,6 +102,37 @@ def with_fallback(primary: Reconcile, fallback: Reconcile | None) -> Reconcile:
     return run
 
 
+async def gather_sources(
+    photos: Sequence[EncodedPhoto],
+    *,
+    plant_id: Specialist[PlantIdEvidence] | None,
+    plantnet: Specialist[PlantNetEvidence] | None,
+    care_lookup: CareLookup | None = None,
+) -> SpecialistSources:
+    """Photo specialists in parallel, then Perenual by the best species name."""
+    async with asyncio.TaskGroup() as tg:
+        plant_id_task = tg.create_task(
+            _attempt("Plant.id", (lambda: plant_id(photos)) if plant_id else None)
+        )
+        plantnet_task = tg.create_task(
+            _attempt("PlantNet", (lambda: plantnet(photos)) if plantnet else None)
+        )
+    pid, pnet = plant_id_task.result(), plantnet_task.result()
+    plant_id_outcome = (
+        pid if isinstance(pid, SpecialistNotRun) else PlantIdOk(status="ok", data=pid)
+    )
+    plantnet_outcome = (
+        pnet if isinstance(pnet, SpecialistNotRun) else PlantNetOk(status="ok", data=pnet)
+    )
+    # Perenual is looked up by name, so it waits for the photo specialists
+    species = best_species(plant_id_outcome, plantnet_outcome)
+    return SpecialistSources(
+        plant_id=plant_id_outcome,
+        plantnet=plantnet_outcome,
+        perenual=await _care_outcome(care_lookup, species),
+    )
+
+
 async def diagnose(
     photos: Sequence[EncodedPhoto],
     *,
@@ -112,26 +143,8 @@ async def diagnose(
 ) -> DiagnoseResponse:
     try:
         async with asyncio.timeout(DIAGNOSE_BUDGET_S):
-            async with asyncio.TaskGroup() as tg:
-                plant_id_task = tg.create_task(
-                    _attempt("Plant.id", (lambda: plant_id(photos)) if plant_id else None)
-                )
-                plantnet_task = tg.create_task(
-                    _attempt("PlantNet", (lambda: plantnet(photos)) if plantnet else None)
-                )
-            pid, pnet = plant_id_task.result(), plantnet_task.result()
-            plant_id_outcome = (
-                pid if isinstance(pid, SpecialistNotRun) else PlantIdOk(status="ok", data=pid)
-            )
-            plantnet_outcome = (
-                pnet if isinstance(pnet, SpecialistNotRun) else PlantNetOk(status="ok", data=pnet)
-            )
-            # Perenual is looked up by name, so it waits for the photo specialists
-            species = best_species(plant_id_outcome, plantnet_outcome)
-            sources = SpecialistSources(
-                plant_id=plant_id_outcome,
-                plantnet=plantnet_outcome,
-                perenual=await _care_outcome(care_lookup, species),
+            sources = await gather_sources(
+                photos, plant_id=plant_id, plantnet=plantnet, care_lookup=care_lookup
             )
             diagnosis = await reconcile(photos, sources)
     except TimeoutError as e:
