@@ -1,0 +1,68 @@
+/* Mirrors tokens.ts; change a value there and here in the same commit */
+:root {
+  color-scheme: light dark;
+  --background: #ffffff;
+  --foreground: #1b2a1f;
+  --muted: #eef3ec;
+  --muted-foreground: #55655a;
+  --border: #dbe5d8;
+  --input: #a9b8a6;
+  --primary: #2f7d4f;
+  --primary-hover: #256640;
+  --primary-foreground: #ffffff;
+  --success: #2f7d4f;
+  --success-foreground: #ffffff;
+  --warning: #d98a00;
+  --warning-foreground: #1b2a1f;
+  --destructive: #c2410c;
+  --destructive-foreground: #ffffff;
+  --ring: #1b2a1f;
+  --page: #f5f8f3;
+  --radius: 16px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #111813;
+    --foreground: #eef3ec;
+    --muted: #1e2a22;
+    --muted-foreground: #a8b8ac;
+    --border: #2e3d33;
+    --input: #5d6f62;
+    --primary: #4fb37a;
+    --primary-hover: #62c48b;
+    --primary-foreground: #0c1a11;
+    --success: #4fb37a;
+    --success-foreground: #0c1a11;
+    --warning: #f0a92e;
+    --warning-foreground: #1b2a1f;
+    --destructive: #ff8a6a;
+    --destructive-foreground: #2b0d07;
+    --ring: #eef3ec;
+    --page: #0c120e;
+  }
+}
+
+@theme inline {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-muted-foreground: var(--muted-foreground);
+  --color-border: var(--border);
+  --color-input: var(--input);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-success: var(--success);
+  --color-success-foreground: var(--success-foreground);
+  --color-warning: var(--warning);
+  --color-warning-foreground: var(--warning-foreground);
+  --color-destructive: var(--destructive);
+  --color-destructive-foreground: var(--destructive-foreground);
+  --color-ring: var(--ring);
+  --color-page: var(--page);
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 4px);
+  --radius-sm: calc(var(--radius) - 8px);
+  --duration-base: 150ms;
+}

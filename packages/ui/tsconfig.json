@@ -1,0 +1,8 @@
+{
+  "extends": "@repo/config/tsconfig/react-library.json",
+  "compilerOptions": {
+    "types": ["node"],
+    "paths": { "@repo/ui/*": ["./src/*"] }
+  },
+  "include": ["src", "test"]
+}
