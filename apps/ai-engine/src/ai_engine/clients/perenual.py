@@ -74,7 +74,9 @@ def pick(hits: list[_Hit], scientific_name: str) -> _Hit | None:
 def to_care(body: bytes) -> PerenualCare:
     d = _Details.model_validate_json(body)
     bench = d.watering_general_benchmark
-    interval = f"{bench.value} {bench.unit or ''}".strip() if bench and bench.value else None
+    # Perenual wraps the range in literal quotes, e.g. "\"7-10\""
+    value = bench.value.strip('"') if bench and bench.value else None
+    interval = f"{value} {bench.unit or ''}".strip() if bench and value else None
     return PerenualCare(
         species_id=d.id,
         common_name=d.common_name or (d.scientific_name[0] if d.scientific_name else ""),
