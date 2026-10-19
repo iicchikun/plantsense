@@ -178,14 +178,14 @@ export interface components {
                 toxicity: components["schemas"]["ToxicityInfo"];
                 /** @description Two to four practical tips for this plant. */
                 tips: string[];
-            };
+            } | null;
         };
         PlantIdentity: {
             common_name: string;
             scientific_name: string;
             confidence: components["schemas"]["Likelihood"];
             /** @description One or two sentences on what this plant is and where it comes from. */
-            about?: string;
+            about?: string | null;
         };
         /** @enum {string} */
         Likelihood: "low" | "medium" | "high";
@@ -255,7 +255,7 @@ export interface components {
             best_soil_type: string | null;
             toxicity: string | null;
             propagation_methods: string[];
-        };
+        } | null;
         WateringRange: {
             min: number;
             max: number;

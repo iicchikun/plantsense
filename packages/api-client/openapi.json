@@ -58,7 +58,10 @@
             "description": "How to take a better photo, or null when the photos are good enough."
           },
           "care": {
-            "type": "object",
+            "type": [
+              "object",
+              "null"
+            ],
             "properties": {
               "light": {
                 "type": "string"
@@ -120,7 +123,10 @@
             "$ref": "#/components/schemas/Likelihood"
           },
           "about": {
-            "type": "string",
+            "type": [
+              "string",
+              "null"
+            ],
             "description": "One or two sentences on what this plant is and where it comes from."
           }
         },
@@ -388,7 +394,10 @@
         "additionalProperties": false
       },
       "PlantIdCare": {
-        "type": "object",
+        "type": [
+          "object",
+          "null"
+        ],
         "properties": {
           "wiki_url": {
             "type": [
