@@ -1,0 +1,15 @@
+@import "tailwindcss";
+@import "tw-animate-css";
+@import "../tokens/theme.css";
+
+@source "..";
+@source "../../../../apps/web/src";
+
+@layer base {
+  * {
+    @apply border-border;
+  }
+  body {
+    @apply bg-page text-foreground antialiased;
+  }
+}

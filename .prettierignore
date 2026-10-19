@@ -1,0 +1,8 @@
+pnpm-lock.yaml
+uv.lock
+**/src/generated/**
+openapi.json
+.claude/
+*.md
+packages/diagnosis-contract/schema/
+packages/diagnosis-contract/py/

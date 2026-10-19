@@ -1,0 +1,10 @@
+{
+  "extends": ["//"],
+  "tags": ["shared"],
+  "tasks": {
+    "codegen": {
+      "inputs": ["src/**", "scripts/**"],
+      "outputs": ["schema/**", "py/src/diagnosis_contract/models.py"]
+    }
+  }
+}

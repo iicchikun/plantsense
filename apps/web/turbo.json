@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tags": ["app"],
+  "tasks": {
+    "build": {
+      "env": ["NEXT_PUBLIC_*"],
+      "dependsOn": ["^build", "codegen", "typecheck"]
+    },
+    "typecheck": { "env": ["NEXT_PUBLIC_*"] }
+  }
+}

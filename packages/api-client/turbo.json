@@ -1,0 +1,11 @@
+{
+  "extends": ["//"],
+  "tags": ["shared"],
+  "tasks": {
+    "codegen": {
+      "dependsOn": ["@repo/api#codegen"],
+      "cache": false,
+      "outputs": ["src/generated/**"]
+    }
+  }
+}

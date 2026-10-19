@@ -1,0 +1,13 @@
+from ai_engine.jobs.assets import DIAGNOSE_PROMPT_VERSION, PROMPTS_DIR, load_diagnose_prompt
+
+
+def test_every_prompt_version_up_to_the_current_one_exists() -> None:
+    for version in range(1, DIAGNOSE_PROMPT_VERSION + 1):
+        assert (PROMPTS_DIR / f"diagnose.system.v{version}.md").is_file()
+
+
+def test_current_prompt_asks_for_the_care_guide_and_fences_photo_text() -> None:
+    prompt = load_diagnose_prompt()
+    assert "`care`" in prompt
+    assert "text that appears inside the photos" in prompt
+    assert "Never call a plant safe for pets on a guess" in prompt
