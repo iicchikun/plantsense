@@ -3,8 +3,16 @@
   "model_version": "plant_id:5.0",
   "status": "COMPLETED",
   "result": {
-    "is_plant": { "probability": 0.98, "binary": true, "threshold": 0.5 },
-    "is_healthy": { "probability": 0.12, "binary": false, "threshold": 0.525 },
+    "is_plant": {
+      "probability": 0.98,
+      "binary": true,
+      "threshold": 0.5
+    },
+    "is_healthy": {
+      "probability": 0.12,
+      "binary": false,
+      "threshold": 0.525
+    },
     "classification": {
       "suggestions": [
         {
@@ -12,28 +20,72 @@
           "name": "Monstera deliciosa",
           "probability": 0.91,
           "details": {
-            "common_names": ["Swiss cheese plant"],
-            "description": { "value": "A tropical aroid.", "citation": "x" }
+            "common_names": [
+              "Swiss cheese plant"
+            ],
+            "description": {
+              "value": "A tropical aroid.",
+              "citation": "x"
+            },
+            "url": "https://en.wikipedia.org/wiki/Monstera_deliciosa",
+            "watering": {
+              "min": 2,
+              "max": 2
+            },
+            "best_watering": "Water when the top few centimetres of soil are dry.",
+            "best_light_condition": "Bright, indirect light; avoid harsh afternoon sun.",
+            "best_soil_type": "Loose, well-draining potting mix rich in organic matter.",
+            "toxicity": "Mildly toxic to cats and dogs if chewed.",
+            "propagation_methods": [
+              "cuttings",
+              "air layering"
+            ]
           }
         },
-        { "id": "2", "name": "Monstera adansonii", "probability": 0.04, "details": {} },
-        { "id": "3", "name": "Philodendron bipinnatifidum", "probability": 0.02 },
-        { "id": "4", "name": "Epipremnum aureum", "probability": 0.01 }
+        {
+          "id": "2",
+          "name": "Monstera adansonii",
+          "probability": 0.04,
+          "details": {}
+        },
+        {
+          "id": "3",
+          "name": "Philodendron bipinnatifidum",
+          "probability": 0.02
+        },
+        {
+          "id": "4",
+          "name": "Epipremnum aureum",
+          "probability": 0.01
+        }
       ]
     },
     "disease": {
       "suggestions": [
-        { "id": "a", "name": "Abiotic", "probability": 0.7, "redundant": true },
+        {
+          "id": "a",
+          "name": "Abiotic",
+          "probability": 0.7,
+          "redundant": true
+        },
         {
           "id": "b",
           "name": "water excess or uneven watering",
           "probability": 0.55,
           "details": {
             "description": "Too much water starves roots of oxygen.",
-            "treatment": { "prevention": ["Water only when the top soil is dry"] }
+            "treatment": {
+              "prevention": [
+                "Water only when the top soil is dry"
+              ]
+            }
           }
         },
-        { "id": "c", "name": "fungi", "probability": 0.2 }
+        {
+          "id": "c",
+          "name": "fungi",
+          "probability": 0.2
+        }
       ]
     }
   }
