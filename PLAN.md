@@ -2,7 +2,7 @@
 
 What ships in v1 (and what is cut) is in `V1_SCOPE.md`.
 
-A phone-first web app: take or pick one to three photos of a plant, get back whether it looks healthy, the likely issues with the evidence for each, and practical next steps. Specialist plant models name the species and suggest diseases; Claude checks those suggestions against the photos and writes the advice.
+A phone-first web app: take or pick one to three photos of a plant, get back what it is, whether it looks healthy (with the likely issues and the evidence for each), practical next steps, and how to care for it. Specialist plant models name the species, suggest diseases and supply care facts; Claude checks those against the photos and writes the profile, diagnosis and care guide.
 
 ## Architecture
 
@@ -53,7 +53,7 @@ packages/
 2. web → api `POST /v1/diagnoses` (multipart `images`). api checks count, type (JPEG/PNG by magic bytes) and size, applies a per-IP limit, and forwards to ai-engine.
 3. ai-engine runs Plant.id and PlantNet concurrently, each with its own timeout, and records each as `ok`, `skipped` or `failed`.
 4. ai-engine sends the photos plus the specialist results to Claude with a versioned system prompt and gets a schema-valid `Diagnosis` back (`messages.parse`). Refusal and truncation map to typed errors.
-5. api returns `{ diagnosis, sources }`; web shows the health verdict, issues with evidence and specialist agreement, next steps, retake advice and what each specialist saw.
+5. api returns `{ diagnosis, sources }`; web shows the plant profile, the health verdict, issues with evidence and specialist agreement, next steps, the care guide (light, water, soil, climate, toxicity), retake advice and what each specialist saw.
 
 ## ATOM approach
 
@@ -66,7 +66,7 @@ Applied in every app; full method in `.claude/skills/atom-approach`.
 | Phase | Ships | Size |
 |---|---|---|
 | 0. Foundation | Repo scaffold, shared config, skills, CI | 1–2 days |
-| 1. Diagnose v1 | Contract, ai-engine diagnose job, api edge, web camera + result screen | 1 week |
+| 1. Diagnose v1 | Contract, ai-engine diagnose job, api edge, web camera + result screen, plant profile + care guide | 1 week |
 | 2. Hardening | Eval set of real plant photos, prompt tuning, latency and cost tracking, PWA install, Sentry | 3–5 days |
 | 3. Accounts + history | Better Auth, Postgres + Drizzle, saved scans with opt-in photo storage and deletion | 1–2 weeks |
 

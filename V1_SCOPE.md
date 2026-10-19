@@ -1,6 +1,6 @@
 # v1 scope
 
-The smallest app that lets someone photograph a plant on their phone and get a trustworthy, plain-language health check. This file overrides the skills on **scope**; the skills still decide **how** to build what is in scope.
+The smallest app that lets someone photograph a plant on their phone and learn what it is, whether it is healthy, and how to care for it, in plain language. This file overrides the skills on **scope**; the skills still decide **how** to build what is in scope.
 
 ## Must have
 
@@ -9,6 +9,8 @@ The smallest app that lets someone photograph a plant on their phone and get a t
 - [ ] Resize each photo in the browser to ≤1280 px JPEG before upload; show an error for unreadable files
 - [ ] "Check my plant" submits; analysing state; error state with retry
 - [ ] Result: health verdict (healthy / unhealthy / uncertain), plant name + scientific name + confidence, summary, issues with likelihood, evidence and specialist agreement, next steps by urgency, retake advice
+- [ ] Plant profile on every result, healthy or not: what the plant is (one or two sentences), a Wikipedia link when Plant.id has one
+- [ ] Care guide on every result: light, water, soil, temperature and humidity, a few tips, and toxicity for pets and people (with a caution when unknown)
 - [ ] "What the specialists saw": Plant.id and PlantNet top results, or why one was skipped or failed
 - [ ] "Not a lab diagnosis" note; "Check another plant" resets
 - [ ] Light and dark from tokens, 24×24 px minimum targets, one h1, polite live region for the result
@@ -26,6 +28,8 @@ The smallest app that lets someone photograph a plant on their phone and get a t
 - [ ] `POST /v1/diagnoses` behind the service token; `GET /health`
 - [ ] Plant.id v3 client (identification with `health: "all"`, top 3 species and non-redundant diseases) and PlantNet v2 client (top 3 species; 404 = no match), run concurrently, each optional and bounded by a timeout
 - [ ] Claude client: one `AsyncAnthropic` per process, explicit timeout and retries, `messages.parse` into the generated `Diagnosis`, server-side fallback, refusal and truncation mapped to errors
+- [ ] Plant.id care details for the top species (watering, light, soil, toxicity, propagation, Wikipedia link) passed to Claude as evidence
+- [ ] Claude returns the plant profile and care guide with the diagnosis; contract fields are additive (optional) so older clients keep working
 - [ ] Versioned system prompt file; specialist results passed as fenced data
 - [ ] Token usage and cost logged per call (no photo data, no prompts)
 - [ ] Unit tests for clients (mocked transport), the job (fake clients) and the route (ASGI transport)

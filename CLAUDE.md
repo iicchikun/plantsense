@@ -1,6 +1,6 @@
 # PlantSense
 
-PlantSense is a mobile-first web app that tells you whether your plant looks sick from one to three photos, and what to do about it. Read `PLAN.md` for the architecture and `V1_SCOPE.md` for what v1 includes. Build only what is in scope; the skills say how, `V1_SCOPE.md` says what.
+PlantSense is a mobile-first web app that tells you, from one to three photos, what your plant is, whether it looks sick, what to do about it and how to care for it. Read `PLAN.md` for the architecture and `V1_SCOPE.md` for what v1 includes. Build only what is in scope; the skills say how, `V1_SCOPE.md` says what.
 
 ## Skills
 

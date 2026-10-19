@@ -1,6 +1,6 @@
 # PlantSense
 
-Take or pick one to three photos of a plant on your phone and find out whether it looks sick and what to do about it. Specialist plant models (Plant.id, Pl@ntNet) name the species and suggest diseases; Claude checks those suggestions against the photos and writes plain-language advice.
+Take or pick one to three photos of a plant on your phone and find out what it is, whether it looks sick, what to do about it and how to care for it. Specialist plant models (Plant.id, Pl@ntNet) name the species, suggest diseases and supply care facts; Claude checks them against the photos and writes plain-language advice.
 
 - Architecture and phases: [PLAN.md](PLAN.md)
 - What v1 includes: [V1_SCOPE.md](V1_SCOPE.md)
