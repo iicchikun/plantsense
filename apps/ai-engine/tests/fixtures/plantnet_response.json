@@ -1,0 +1,17 @@
+{
+  "query": { "project": "all", "images": ["a"], "organs": ["auto"] },
+  "bestMatch": "Monstera deliciosa Liebm.",
+  "results": [
+    {
+      "score": 0.87,
+      "species": {
+        "scientificNameWithoutAuthor": "Monstera deliciosa",
+        "scientificName": "Monstera deliciosa Liebm.",
+        "commonNames": ["Swiss cheese plant", "Ceriman"],
+        "family": { "scientificNameWithoutAuthor": "Araceae" }
+      }
+    },
+    { "score": 0.05, "species": { "scientificNameWithoutAuthor": "Monstera adansonii" } }
+  ],
+  "remainingIdentificationRequests": 499
+}

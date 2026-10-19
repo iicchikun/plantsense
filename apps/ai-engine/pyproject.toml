@@ -9,6 +9,7 @@ dependencies = [
   "pydantic~=2.14",
   "pydantic-settings~=2.16",
   "structlog~=26.1",
+  "httpx~=0.28",
   "diagnosis-contract",
 ]
 
@@ -20,7 +21,7 @@ build-backend = "uv_build"
 diagnosis-contract = { workspace = true }
 
 [dependency-groups]
-dev = ["httpx~=0.28"]
+dev = []
 
 [tool.pyright]
 pythonVersion = "3.14"

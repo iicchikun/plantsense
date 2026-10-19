@@ -1,0 +1,40 @@
+{
+  "access_token": "abc",
+  "model_version": "plant_id:5.0",
+  "status": "COMPLETED",
+  "result": {
+    "is_plant": { "probability": 0.98, "binary": true, "threshold": 0.5 },
+    "is_healthy": { "probability": 0.12, "binary": false, "threshold": 0.525 },
+    "classification": {
+      "suggestions": [
+        {
+          "id": "1",
+          "name": "Monstera deliciosa",
+          "probability": 0.91,
+          "details": {
+            "common_names": ["Swiss cheese plant"],
+            "description": { "value": "A tropical aroid.", "citation": "x" }
+          }
+        },
+        { "id": "2", "name": "Monstera adansonii", "probability": 0.04, "details": {} },
+        { "id": "3", "name": "Philodendron bipinnatifidum", "probability": 0.02 },
+        { "id": "4", "name": "Epipremnum aureum", "probability": 0.01 }
+      ]
+    },
+    "disease": {
+      "suggestions": [
+        { "id": "a", "name": "Abiotic", "probability": 0.7, "redundant": true },
+        {
+          "id": "b",
+          "name": "water excess or uneven watering",
+          "probability": 0.55,
+          "details": {
+            "description": "Too much water starves roots of oxygen.",
+            "treatment": { "prevention": ["Water only when the top soil is dry"] }
+          }
+        },
+        { "id": "c", "name": "fungi", "probability": 0.2 }
+      ]
+    }
+  }
+}
