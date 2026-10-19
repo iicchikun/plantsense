@@ -1,15 +1,16 @@
 import { createRoute, z } from "@hono/zod-openapi";
 import type { Context } from "hono";
 import { bodyLimit } from "hono/body-limit";
-import { DiagnoseResponse, MAX_PHOTOS, type EncodedPhoto } from "@repo/diagnosis-contract";
+import { DiagnoseResponse, MAX_PHOTOS } from "@repo/diagnosis-contract";
 import type { AiEngine } from "../../clients/ai-engine.js";
 import { clientIp } from "../../http/client-ip.js";
 import type { AppEnv } from "../../http/env.js";
 import { DomainError, problem } from "../../http/problem.js";
 import { jsonResponse, problemResponse } from "../../http/responses.js";
 import { createRouter } from "../../http/router.js";
-import { MAX_PHOTO_BYTES, sniffPhotoType } from "./domain.js";
+import { MAX_PHOTO_BYTES } from "./domain.js";
 import { createWindowLimiter } from "./rate-limit.js";
+import { createDiagnosis } from "./service.js";
 
 const Photo = z.instanceof(File).openapi({ type: "string", format: "binary" });
 
@@ -43,16 +44,6 @@ const postDiagnosisRoute = createRoute({
   },
 });
 
-async function encode(file: File): Promise<EncodedPhoto> {
-  if (file.size > MAX_PHOTO_BYTES) {
-    throw new DomainError(413, "photo_too_large", "Each photo must be 4 MB or smaller");
-  }
-  const bytes = new Uint8Array(await file.arrayBuffer());
-  const mediaType = sniffPhotoType(bytes.subarray(0, 8));
-  if (!mediaType) throw new DomainError(415, "unsupported_photo", "Photos must be JPEG or PNG");
-  return { media_type: mediaType, data: Buffer.from(bytes).toString("base64") };
-}
-
 export interface DiagnosisRouteDeps {
   aiEngine: AiEngine;
   trustedIpHeader: string | undefined;
@@ -78,11 +69,10 @@ export function diagnosisRoutes({ aiEngine, trustedIpHeader }: DiagnosisRouteDep
   });
   return router.openapi(postDiagnosisRoute, async (c) => {
     const { images } = c.req.valid("form");
-    const encoded = await Promise.all(images.map(encode));
     c.var.log.info(
-      { photos: encoded.length, bytes: images.reduce((n, f) => n + f.size, 0) },
+      { photos: images.length, bytes: images.reduce((n, f) => n + f.size, 0) },
       "diagnose",
     );
-    return c.json(await aiEngine.diagnose({ images: encoded }), 200);
+    return c.json(await createDiagnosis(aiEngine, images), 200);
   });
 }
