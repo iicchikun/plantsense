@@ -20,9 +20,7 @@
           "name": "Monstera deliciosa",
           "probability": 0.91,
           "details": {
-            "common_names": [
-              "Swiss cheese plant"
-            ],
+            "common_names": ["Swiss cheese plant"],
             "description": {
               "value": "A tropical aroid.",
               "citation": "x"
@@ -36,10 +34,7 @@
             "best_light_condition": "Bright, indirect light; avoid harsh afternoon sun.",
             "best_soil_type": "Loose, well-draining potting mix rich in organic matter.",
             "toxicity": "Mildly toxic to cats and dogs if chewed.",
-            "propagation_methods": [
-              "cuttings",
-              "air layering"
-            ]
+            "propagation_methods": ["cuttings", "air layering"]
           }
         },
         {
@@ -75,9 +70,7 @@
           "details": {
             "description": "Too much water starves roots of oxygen.",
             "treatment": {
-              "prevention": [
-                "Water only when the top soil is dry"
-              ]
+              "prevention": ["Water only when the top soil is dry"]
             }
           }
         },
