@@ -1,10 +1,34 @@
 # PlantSense
 
-Take or pick one to three photos of a plant on your phone and find out what it is, whether it looks sick, what to do about it and how to care for it. Specialist plant models (Plant.id, Pl@ntNet) name the species, suggest diseases and supply care facts; a vision model (Gemini's free tier by default, or Groq, Ollama or Claude) checks them against the photos and writes plain-language advice.
+Take or pick one to three photos of a plant on your phone and find out what it is, whether it looks sick, what to do about it and how to care for it.
 
-- Architecture and phases: [PLAN.md](PLAN.md)
-- What v1 includes: [V1_SCOPE.md](V1_SCOPE.md)
-- How to work in this repo (and the skills per stack): [CLAUDE.md](CLAUDE.md)
+Specialist plant models (Plant.id, Pl@ntNet) name the species, suggest diseases and supply care facts. A vision LLM (Gemini's free tier by default, or Groq, Ollama or Claude) checks those against the photos and writes plain-language advice.
+
+## What you get
+
+For every photo set, on one phone-friendly screen:
+
+- **What the plant is**: common and scientific name, how sure the match is, a sentence or two about it and a link to its page.
+- **Health check**: healthy, needs attention or not sure yet; each likely issue with the evidence in the photos and whether the specialist models agree; next steps ordered by urgency.
+- **Care guide**: light, water, soil, temperature and humidity, a few tips, and toxicity for pets and people (cautious: "unknown" rather than a guess).
+- **Retake advice** when a better photo would change the answer, and **what each specialist saw** (or why it was skipped).
+
+It is an AI estimate from photos, not a lab diagnosis.
+
+## How it works
+
+```
+apps/web (Next.js) ──► apps/api (Hono) ──► apps/ai-engine (Python, FastAPI)
+  camera, resize          checks photos,       ├── Plant.id + Pl@ntNet, in parallel (optional)
+  result screen           rate limits          └── LLM: Gemini | Groq / Ollama | Claude (+ optional fallback)
+```
+
+- The browser resizes each photo to ≤1280 px JPEG (which also drops GPS and other EXIF) and posts it to the api.
+- The api checks each file is a real JPEG or PNG of ≤4 MB, allows 20 checks an hour per address, and forwards to the ai-engine.
+- The ai-engine asks the specialists, then the LLM, and returns one validated result. A missing or failing specialist never fails the check.
+- The result's shape is defined once in `packages/diagnosis-contract` (Zod), with the Python models generated from it.
+
+More detail: [PLAN.md](PLAN.md) (architecture and phases), [V1_SCOPE.md](V1_SCOPE.md) (what v1 includes), [CLAUDE.md](CLAUDE.md) (how to work in this repo, with best-practice skills per stack in `.claude/skills/`).
 
 ## Run it locally
 
@@ -25,14 +49,32 @@ Then fill in:
 | `apps/ai-engine/.env` | `AIE_SERVICE_TOKEN` | the same value |
 | `apps/ai-engine/.env` | `AIE_GEMINI_API_KEY` | a free key from [Google AI Studio](https://aistudio.google.com/apikey), made with your personal Google account (required with the default `AIE_LLM_PROVIDER=gemini`) |
 | `apps/ai-engine/.env` | `AIE_LLM_FALLBACK`, `AIE_OPENAI_COMPAT_API_KEY` | optional: `openai_compatible` plus a free [Groq](https://console.groq.com/keys) key, used when Gemini is rate limited or down |
-| `apps/ai-engine/.env` | `AIE_PLANT_ID_API_KEY` | optional, from [Kindwise](https://admin.kindwise.com) |
-| `apps/ai-engine/.env` | `AIE_PLANTNET_API_KEY` | optional, from [Pl@ntNet](https://my.plantnet.org) |
+| `apps/ai-engine/.env` | `AIE_PLANT_ID_API_KEY` | optional but recommended, from [Kindwise](https://admin.kindwise.com): much better disease detection and care facts |
+| `apps/ai-engine/.env` | `AIE_PLANTNET_API_KEY` | optional, from [Pl@ntNet](https://my.plantnet.org) (500 free identifications a day) |
 
 ```bash
 pnpm dev    # web http://localhost:3400, api :8890 (/docs), ai-engine :8900 (/docs)
 ```
 
 To try it on your phone, open the web app over your LAN (or a tunnel) and add that origin to `WEB_ORIGINS` in `apps/api/.env`. The camera button needs HTTPS on most phones.
+
+## Choosing the LLM
+
+| `AIE_LLM_PROVIDER` | Key | Cost | Notes |
+|---|---|---|---|
+| `gemini` (default) | `AIE_GEMINI_API_KEY` | free tier | Best free quality. Model: `AIE_GEMINI_MODEL` (`gemini-flash-latest`). |
+| `openai_compatible` | `AIE_OPENAI_COMPAT_API_KEY` | free tier (Groq) or free locally (Ollama) | Groq by default (`qwen/qwen3.6-27b`); for Ollama set `AIE_OPENAI_COMPAT_BASE_URL=http://localhost:11434/v1` and a vision model such as `qwen2.5vl:7b`. |
+| `claude` | `AIE_ANTHROPIC_API_KEY` | paid API credits (separate from a Claude subscription) | Model: `AIE_CLAUDE_MODEL` (`claude-sonnet-5-5`). |
+
+Set `AIE_LLM_FALLBACK` to a second provider to answer when the first is rate limited, down or slow. The ai-engine refuses to start if a chosen provider has no key.
+
+**Privacy:** photos go only to Plant.id, Pl@ntNet and the LLM provider(s) you configure, and are never stored. Gemini's and Groq's free tiers may use inputs to improve their models, so use them for personal testing only; switch to a paid tier, Claude or local Ollama before other people use the app.
+
+## Known limits
+
+- **Without Plant.id, diseases are easy to miss.** In a real test, Gemini alone read powdery mildew on a lobed leaf as a white poplar's naturally felted underside, and correctly answered "not sure yet". Plant.id's health assessment is trained on plant diseases and is what catches these; add its key for real use.
+- Free-tier quotas are per project and change; `AIE_LLM_FALLBACK` keeps checks working when Gemini's quota runs out.
+- A check takes about 15–20 seconds.
 
 ## Checks
 
