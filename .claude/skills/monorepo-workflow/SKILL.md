@@ -1,7 +1,7 @@
 ---
 name: monorepo-workflow
 description: >-
-  How the LeafCheck monorepo is wired and how changes flow through it: pnpm 11 workspaces and catalogs,
+  How the PlantSense monorepo is wired and how changes flow through it: pnpm 11 workspaces and catalogs,
   Turborepo 2.11 tasks, caching, --affected and boundaries, the uv workspace for Python, shared TS/ESLint/Prettier
   presets, internal packages, env validation, OpenAPI and diagnosis-contract codegen with drift checks, GitHub Actions CI,
   Dependabot, the PR-title check and the atomic-change git workflow (hooks and CODEOWNERS later). Use when adding or moving a package,

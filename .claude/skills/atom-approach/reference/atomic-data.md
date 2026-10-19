@@ -1,6 +1,6 @@
 # Atomicity in data
 
-LeafCheck v1 has no database. What still applies: a retry never makes a diagnosis cost twice, network calls stay out of transactions once a DB exists (phase 3), and contracts change in safe steps.
+PlantSense v1 has no database. What still applies: a retry never makes a diagnosis cost twice, network calls stay out of transactions once a DB exists (phase 3), and contracts change in safe steps.
 
 ## Never retry a whole diagnosis
 

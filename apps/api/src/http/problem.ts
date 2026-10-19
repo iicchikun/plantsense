@@ -10,7 +10,7 @@ export function problem(
   errors?: Problem["errors"],
 ) {
   const body: Problem = {
-    type: `https://errors.leafcheck.dev/${code}`,
+    type: `https://errors.plantsense.dev/${code}`,
     title,
     status,
     code,

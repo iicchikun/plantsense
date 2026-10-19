@@ -7,7 +7,7 @@ Target: uv 0.13.x (released 2026-10-09; default stable Python is now 3.15, so pi
 ```toml
 # ❌ root pyproject.toml with [project] turns the repo root into a package
 [project]
-name = "leafcheck"
+name = "plantsense"
 ```
 ```toml
 # ✅ root pyproject.toml

@@ -35,7 +35,7 @@ export default function Home() { /* ... */ }
 
 // ✅ app/page.tsx stays a Server Component; DiagnoseScreen is the client island
 export default function Home() {
-  return <main>...<h1>LeafCheck</h1>...<DiagnoseScreen /></main>;
+  return <main>...<h1>PlantSense</h1>...<DiagnoseScreen /></main>;
 }
 ```
 
@@ -121,9 +121,9 @@ v1 has no proxy and needs none. Rate limits and upload checks live in `apps/api`
 ```tsx
 // app/layout.tsx
 export const metadata: Metadata = {
-  title: "LeafCheck",
+  title: "PlantSense",
   description: "Check whether your plant is healthy from a photo",
-  appleWebApp: { capable: true, title: "LeafCheck" },
+  appleWebApp: { capable: true, title: "PlantSense" },
 };
 ```
 

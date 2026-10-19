@@ -94,7 +94,7 @@ export function PhotoThumb({ src, index, onRemove, disabled }: PhotoThumbProps) 
 // ❌ page.tsx marked "use client" because the screen is interactive
 // ✅ page.tsx stays a Server Component and renders one client organism
 export default function Home() {
-  return <main><h1>LeafCheck</h1><DiagnoseScreen /></main>;
+  return <main><h1>PlantSense</h1><DiagnoseScreen /></main>;
 }
 ```
 

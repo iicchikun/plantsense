@@ -4,7 +4,7 @@ import { Problem } from "./problem.js";
 describe("Problem", () => {
   it("accepts an RFC 9457 body with field errors", () => {
     const body = {
-      type: "https://errors.leafcheck.dev/validation_failed",
+      type: "https://errors.plantsense.dev/validation_failed",
       title: "Invalid request",
       status: 422,
       code: "validation_failed",

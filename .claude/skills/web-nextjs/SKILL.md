@@ -1,7 +1,7 @@
 ---
 name: web-nextjs
 description: >-
-  Rules for the LeafCheck web app (apps/web) and the shared design system (packages/ui): Next.js 16.4 App Router with Cache Components, React 19.3 with the React Compiler, Tailwind CSS v4, shadcn/ui on Base UI, TanStack Query, photos posted from the browser straight to apps/api, mobile-first photo capture and resize, accessibility, Core Web Vitals, Vercel and PWA, plus the Atomic Design structure.
+  Rules for the PlantSense web app (apps/web) and the shared design system (packages/ui): Next.js 16.4 App Router with Cache Components, React 19.3 with the React Compiler, Tailwind CSS v4, shadcn/ui on Base UI, TanStack Query, photos posted from the browser straight to apps/api, mobile-first photo capture and resize, accessibility, Core Web Vitals, Vercel and PWA, plus the Atomic Design structure.
   Use when creating or editing pages, layouts, Server Components, next.config.ts, caching ('use cache', cacheLife), metadata or the manifest, the photo picker, image resize or upload, the diagnosis result screen, feature hooks, queries and mutations, tokens, atoms/molecules/organisms, component tests, or shadcn components; or when adding a dependency or an env var.
 paths:
   - "apps/web/**"

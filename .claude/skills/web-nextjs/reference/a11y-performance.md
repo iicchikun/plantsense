@@ -14,7 +14,7 @@ Targets: WCAG 2.2 AA. Core Web Vitals "good" at p75 on mobile: LCP ≤ 2.5 s, IN
 </Button>
 ```
 
-Button sizes start at `sm` (h-9); `md`, `icon` (44 px) and `lg` (48 px) suit touch. Aim for 44×44 on new touch targets; LeafCheck is phone first.
+Button sizes start at `sm` (h-9); `md`, `icon` (44 px) and `lg` (48 px) suit touch. Aim for 44×44 on new touch targets; PlantSense is phone first.
 
 ## Keep focus visible and never hidden under sticky UI
 
@@ -67,7 +67,7 @@ The `Spinner` atom is `role="status"` with an sr-only label ("Checking your plan
 ```tsx
 // ❌ <div className="text-3xl">Needs attention</div>
 // ✅ app/page.tsx owns the only h1; sections use h2, issues h3/h4
-<h1 className="text-2xl font-semibold">LeafCheck</h1>
+<h1 className="text-2xl font-semibold">PlantSense</h1>
 <h2 id="result-heading">{diagnosis.plant.common_name}</h2>
 ```
 

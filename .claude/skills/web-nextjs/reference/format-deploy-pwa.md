@@ -50,13 +50,13 @@ The CSP has no `connect-src`, `img-src` or script nonce yet. When tightening it,
 
 ## Ship a web app manifest for home-screen install
 
-**Why:** Home-screen install needs a valid manifest and HTTPS; LeafCheck is used outdoors on phones.
+**Why:** Home-screen install needs a valid manifest and HTTPS; PlantSense is used outdoors on phones.
 
 ```ts
 // apps/web/src/app/manifest.ts
 return {
-  name: "LeafCheck",
-  short_name: "LeafCheck",
+  name: "PlantSense",
+  short_name: "PlantSense",
   start_url: "/",
   display: "standalone",
   background_color: color.light.page,

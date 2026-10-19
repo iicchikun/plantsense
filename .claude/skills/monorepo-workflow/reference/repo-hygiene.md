@@ -92,14 +92,14 @@ Do not add Renovate as well; pick one bot.
 There is no CODEOWNERS file yet. When there is more than one team:
 ```text
 # later: .github/CODEOWNERS
-*                                  @leafcheck/core
-/apps/ai-engine/                   @leafcheck/ai
-/packages/diagnosis-contract/      @leafcheck/ai @leafcheck/web
-/packages/api-client/openapi.json  @leafcheck/api
-/.github/                          @leafcheck/core
-/pnpm-workspace.yaml               @leafcheck/core
-/turbo.json                        @leafcheck/core
-/pyproject.toml                    @leafcheck/core
+*                                  @plantsense/core
+/apps/ai-engine/                   @plantsense/ai
+/packages/diagnosis-contract/      @plantsense/ai @plantsense/web
+/packages/api-client/openapi.json  @plantsense/api
+/.github/                          @plantsense/core
+/pnpm-workspace.yaml               @plantsense/core
+/turbo.json                        @plantsense/core
+/pyproject.toml                    @plantsense/core
 ```
 
 ## Skip Changesets until something is published

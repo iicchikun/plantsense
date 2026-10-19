@@ -13,7 +13,7 @@ import { requestLogger } from "./http/logger.js";
 import { DomainError, problem } from "./http/problem.js";
 import { createRouter } from "./http/router.js";
 
-export const openApiInfo = { title: "LeafCheck API", version: "1.0.0" };
+export const openApiInfo = { title: "PlantSense API", version: "1.0.0" };
 
 export interface AppDeps {
   env: Pick<Env, "NODE_ENV" | "WEB_ORIGINS"> & Partial<Pick<Env, "GIT_SHA" | "TRUSTED_IP_HEADER">>;

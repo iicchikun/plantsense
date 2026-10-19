@@ -1,7 +1,7 @@
 # ai-engine
 
 Python 3.14, managed by uv 0.13 from the repo root workspace. One FastAPI process that owns every model and vendor
-call LeafCheck makes.
+call PlantSense makes.
 
 ```bash
 uv sync --locked --all-packages

@@ -3,8 +3,8 @@ import type { MetadataRoute } from "next";
 
 export default function manifest(): MetadataRoute.Manifest {
   return {
-    name: "LeafCheck",
-    short_name: "LeafCheck",
+    name: "PlantSense",
+    short_name: "PlantSense",
     description: "Check whether your plant is healthy from a photo",
     start_url: "/",
     display: "standalone",

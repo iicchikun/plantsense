@@ -101,7 +101,7 @@ Each branch in the stack must build and pass on its own. Merge bottom-up; after 
 
 **Why:** Feature toggles let incomplete slices merge to trunk without users seeing them.
 
-LeafCheck has no flags yet. When a slice cannot ship in one PR, add one as a typed env var, read in one place:
+PlantSense has no flags yet. When a slice cannot ship in one PR, add one as a typed env var, read in one place:
 
 ```ts
 // ✅ apps/web/src/lib/env.ts: add NEXT_PUBLIC_FLAG_CARE_STEPS to client, read it once

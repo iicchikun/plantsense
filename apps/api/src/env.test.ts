@@ -2,7 +2,7 @@ import { beforeAll, describe, expect, it, vi } from "vitest";
 import type { parseEnv as ParseEnv } from "./env.js";
 
 const base = {
-  WEB_ORIGINS: "http://localhost:3400, https://leafcheck.app",
+  WEB_ORIGINS: "http://localhost:3400, https://plantsense.app",
   AI_ENGINE_URL: "http://localhost:8900",
   AI_ENGINE_TOKEN: "x".repeat(32),
 };
@@ -17,7 +17,7 @@ beforeAll(async () => {
 describe("parseEnv", () => {
   it("splits web origins and applies defaults", () => {
     const env = parseEnv(base);
-    expect(env.WEB_ORIGINS).toEqual(["http://localhost:3400", "https://leafcheck.app"]);
+    expect(env.WEB_ORIGINS).toEqual(["http://localhost:3400", "https://plantsense.app"]);
     expect(env).toMatchObject({ PORT: 8890, GIT_SHA: "dev", AI_ENGINE_TIMEOUT_MS: 100_000 });
   });
 

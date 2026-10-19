@@ -81,7 +81,7 @@ app.onError((err, c) => {
   return problem(c, 500, 'internal', 'Internal Server Error')
 })
 ```
-`problem(c, status, code, title, errors?)` and `DomainError(status, code, message)` live in `apps/api/src/http/problem.ts`; `type` is `https://errors.leafcheck.dev/<code>`. Set headers on `c` before throwing (as the rate limiter does with `retry-after`); `problem()` uses `c.body`, so they survive. `err.getResponse()` would drop them.
+`problem(c, status, code, title, errors?)` and `DomainError(status, code, message)` live in `apps/api/src/http/problem.ts`; `type` is `https://errors.plantsense.dev/<code>`. Set headers on `c` before throwing (as the rate limiter does with `retry-after`); `problem()` uses `c.body`, so they survive. `err.getResponse()` would drop them.
 
 ## Return 422 from one shared validation hook
 **Why:** every invalid request gets the same field-level error format.

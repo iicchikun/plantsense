@@ -7,9 +7,9 @@ import { Providers } from "./providers";
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans-next", display: "swap" });
 
 export const metadata: Metadata = {
-  title: "LeafCheck",
+  title: "PlantSense",
   description: "Check whether your plant is healthy from a photo",
-  appleWebApp: { capable: true, title: "LeafCheck" },
+  appleWebApp: { capable: true, title: "PlantSense" },
 };
 
 export const viewport: Viewport = {

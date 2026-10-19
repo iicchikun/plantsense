@@ -1,4 +1,4 @@
-# LeafCheck: build plan
+# PlantSense: build plan
 
 What ships in v1 (and what is cut) is in `V1_SCOPE.md`.
 

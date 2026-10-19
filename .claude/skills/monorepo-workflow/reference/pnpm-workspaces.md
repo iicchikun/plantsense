@@ -6,12 +6,12 @@ Target: pnpm 11.x on Node 24 LTS (pnpm 11 requires Node 22+). Since pnpm 11, alm
 **Why:** Every dev, CI job and Vercel build must resolve the same lockfile with the same pnpm.
 ```jsonc
 // ❌ no pin, so each machine uses whatever pnpm it has
-{ "name": "leafcheck", "private": true }
+{ "name": "plantsense", "private": true }
 ```
 ```jsonc
 // ✅ pnpm/action-setup and Vercel both read packageManager
 {
-  "name": "leafcheck",
+  "name": "plantsense",
   "private": true,
   "packageManager": "pnpm@11.28.2",
   "engines": { "node": ">=24" }

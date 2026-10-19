@@ -1,4 +1,4 @@
-# LeafCheck
+# PlantSense
 
 Take or pick one to three photos of a plant on your phone and find out whether it looks sick and what to do about it. Specialist plant models (Plant.id, Pl@ntNet) name the species and suggest diseases; Claude checks those suggestions against the photos and writes plain-language advice.
 
