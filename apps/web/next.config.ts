@@ -1,4 +1,6 @@
 import type { NextConfig } from "next";
+// Fails the build when an env var is missing or invalid
+import "./src/lib/env";
 
 const contentSecurityPolicy = [
   "frame-ancestors 'none'",
@@ -20,6 +22,7 @@ const nextConfig: NextConfig = {
   partialPrefetching: true,
   reactCompiler: true,
   typedRoutes: true,
+  transpilePackages: ["@repo/ui"],
   async headers() {
     return [{ source: "/(.*)", headers: securityHeaders }];
   },

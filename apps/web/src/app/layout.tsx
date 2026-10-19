@@ -1,26 +1,32 @@
-import type { Metadata } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
-import "./globals.css";
+import { color } from "@repo/ui/tokens";
+import type { Metadata, Viewport } from "next";
+import { Geist } from "next/font/google";
+import "@repo/ui/styles/globals.css";
+import { Providers } from "./providers";
 
-const geistSans = Geist({
-  variable: "--font-geist-sans",
-  subsets: ["latin"],
-});
-
-const geistMono = Geist_Mono({
-  variable: "--font-geist-mono",
-  subsets: ["latin"],
-});
+const sans = Geist({ subsets: ["latin"], variable: "--font-sans-next", display: "swap" });
 
 export const metadata: Metadata = {
   title: "LeafCheck",
   description: "Check whether your plant is healthy from a photo",
+  appleWebApp: { capable: true, title: "LeafCheck" },
+};
+
+export const viewport: Viewport = {
+  width: "device-width",
+  initialScale: 1,
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: color.light.page },
+    { media: "(prefers-color-scheme: dark)", color: color.dark.page },
+  ],
 };
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col">{children}</body>
+    <html lang="en" className={sans.variable}>
+      <body className="flex min-h-dvh flex-col font-sans">
+        <Providers>{children}</Providers>
+      </body>
     </html>
   );
 }
