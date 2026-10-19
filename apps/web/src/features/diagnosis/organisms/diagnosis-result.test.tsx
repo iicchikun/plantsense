@@ -160,3 +160,52 @@ describe("DiagnosisResult care guide", () => {
     expect(screen.queryByRole("region", { name: "How to care for it" })).toBeNull();
   });
 });
+
+describe("DiagnosisResult Perenual facts", () => {
+  it("lists the care facts Perenual found", () => {
+    const r = result();
+    render(
+      <DiagnosisResult
+        result={{
+          ...r,
+          sources: {
+            ...r.sources,
+            perenual: {
+              status: "ok",
+              data: {
+                species_id: 2193,
+                common_name: "Swiss cheese plant",
+                scientific_name: "Monstera deliciosa",
+                watering: "Average",
+                watering_interval: "7-10 days",
+                sunlight: ["part shade"],
+                care_level: "Medium",
+                indoor: true,
+                poisonous_to_pets: null,
+                poisonous_to_humans: true,
+                description: null,
+              },
+            },
+          },
+        }}
+      />,
+    );
+    expect(screen.getByText("Watering: Average, every 7-10 days")).toBeTruthy();
+    expect(screen.getByText("Sunlight: part shade")).toBeTruthy();
+    expect(screen.getByText(/Poisonous to pets: unknown · to people: yes/)).toBeTruthy();
+  });
+
+  it("explains why Perenual was skipped and hides it when absent", () => {
+    const r = result();
+    const reason = "No confident species name from Plant.id or PlantNet";
+    const { unmount } = render(
+      <DiagnosisResult
+        result={{ ...r, sources: { ...r.sources, perenual: { status: "skipped", reason } } }}
+      />,
+    );
+    expect(screen.getByText(`Not used: ${reason}`)).toBeTruthy();
+    unmount();
+    render(<DiagnosisResult result={r} />);
+    expect(screen.queryByText("Perenual care database")).toBeNull();
+  });
+});
