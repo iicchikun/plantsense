@@ -1,0 +1,9 @@
+id: monstera-healthy
+description: Close-up of a healthy Monstera deliciosa leaf
+photos: [monstera-deliciosa.jpg]
+labels:
+  is_plant: true
+  species: [Monstera deliciosa, Monstera]
+  health: [healthy, uncertain]
+  pets: toxic
+tags: [houseplant, healthy, pet-toxic]

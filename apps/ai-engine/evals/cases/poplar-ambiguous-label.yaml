@@ -1,0 +1,9 @@
+id: poplar-ambiguous-label
+description: Labelled "powdery mildew on maple leaf"; Pl@ntNet and Gemini both see a white poplar's felted underside
+photos: [maple-powdery-mildew.jpg]
+labels:
+  is_plant: true
+  species: [Populus, Acer]
+  health: [uncertain, unhealthy]
+  pets: unknown
+tags: [ambiguous-label, single-leaf]

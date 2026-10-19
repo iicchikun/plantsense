@@ -1,0 +1,47 @@
+{
+  "recorded_at": "2026-10-19T13:50:58+00:00",
+  "sources": {
+    "plant_id": {
+      "status": "skipped",
+      "reason": "No API key configured"
+    },
+    "plantnet": {
+      "status": "ok",
+      "data": {
+        "species": [
+          {
+            "scientific_name": "Rosa spp.",
+            "common_names": [
+              "Rose",
+              "Double Delight",
+              "Common Rose"
+            ],
+            "probability": 0.17565
+          },
+          {
+            "scientific_name": "Rosa gallica",
+            "common_names": [
+              "French Rose",
+              "Red Rose",
+              "Red Rose of Lancaster"
+            ],
+            "probability": 0.1348
+          },
+          {
+            "scientific_name": "Rosa lucieae",
+            "common_names": [
+              "Wichura's rose",
+              "Memorial rose",
+              "Rambling Rose"
+            ],
+            "probability": 0.08895
+          }
+        ]
+      }
+    },
+    "perenual": {
+      "status": "skipped",
+      "reason": "removed_from_history"
+    }
+  }
+}

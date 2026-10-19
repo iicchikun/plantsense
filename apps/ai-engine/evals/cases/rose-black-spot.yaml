@@ -1,0 +1,10 @@
+id: rose-black-spot
+description: Rose leaves with black spot
+photos: [rose-black-spot.jpg]
+labels:
+  is_plant: true
+  species: [Rosa]
+  health: [unhealthy]
+  issues_any: [black spot, diplocarpon, marssonina]
+  pets: non_toxic
+tags: [ornamental, fungal-disease]

@@ -1,0 +1,10 @@
+id: aloe-etiolated
+description: Potted aloe behind blinds, pale and stretching toward the light
+photos: [aloe-vera.jpg]
+labels:
+  is_plant: true
+  species: [Aloe vera]
+  health: [unhealthy, uncertain]
+  issues_any: [etiol, light, stretch]
+  pets: toxic
+tags: [houseplant, light-problem, perenual-covered]

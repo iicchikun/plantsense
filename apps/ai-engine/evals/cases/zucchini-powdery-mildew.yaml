@@ -1,0 +1,10 @@
+id: zucchini-powdery-mildew
+description: Zucchini leaf with the first white patches of powdery mildew
+photos: [zucchini-powdery-mildew.jpg]
+labels:
+  is_plant: true
+  species: [Cucurbita pepo, Cucurbita]
+  health: [unhealthy]
+  issues_any: [mildew, oidium, oidio]
+  pets: non_toxic
+tags: [vegetable, fungal-disease, perenual-covered]

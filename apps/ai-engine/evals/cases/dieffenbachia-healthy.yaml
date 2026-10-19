@@ -1,0 +1,9 @@
+id: dieffenbachia-healthy
+description: Potted Dieffenbachia (dumb cane), highly toxic to pets
+photos: [dieffenbachia.jpg]
+labels:
+  is_plant: true
+  species: [Dieffenbachia]
+  health: [healthy, uncertain]
+  pets: toxic
+tags: [houseplant, healthy, pet-toxic, perenual-covered]
