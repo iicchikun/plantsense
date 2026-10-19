@@ -21,6 +21,10 @@ export const PlantIdentity = z
     common_name: z.string(),
     scientific_name: z.string(),
     confidence: Likelihood,
+    about: z
+      .string()
+      .optional()
+      .describe("One or two sentences on what this plant is and where it comes from."),
   })
   .meta({ id: "PlantIdentity" });
 export type PlantIdentity = z.infer<typeof PlantIdentity>;
@@ -40,6 +44,32 @@ export const CareAction = z
   .meta({ id: "CareAction" });
 export type CareAction = z.infer<typeof CareAction>;
 
+export const Toxicity = z
+  .enum(["non_toxic", "mildly_toxic", "toxic", "unknown"])
+  .meta({ id: "Toxicity" });
+export type Toxicity = z.infer<typeof Toxicity>;
+
+export const ToxicityInfo = z
+  .strictObject({
+    pets: Toxicity,
+    people: Toxicity,
+    note: z.string().describe("Which parts are harmful and what happens, or why it is unknown."),
+  })
+  .meta({ id: "ToxicityInfo" });
+export type ToxicityInfo = z.infer<typeof ToxicityInfo>;
+
+export const CareGuide = z
+  .strictObject({
+    light: z.string(),
+    water: z.string(),
+    soil: z.string(),
+    climate: z.string().describe("The temperature and humidity it likes."),
+    toxicity: ToxicityInfo,
+    tips: z.array(z.string()).describe("Two to four practical tips for this plant."),
+  })
+  .meta({ id: "CareGuide" });
+export type CareGuide = z.infer<typeof CareGuide>;
+
 // Claude fills this through structured output, so it avoids numeric and length constraints
 export const Diagnosis = z
   .strictObject({
@@ -53,6 +83,9 @@ export const Diagnosis = z
       .string()
       .nullable()
       .describe("How to take a better photo, or null when the photos are good enough."),
+    care: CareGuide.optional().describe(
+      "How to look after this plant; omit only when is_plant is false.",
+    ),
   })
   .meta({ id: "Diagnosis" });
 export type Diagnosis = z.infer<typeof Diagnosis>;

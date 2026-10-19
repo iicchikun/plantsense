@@ -1,11 +1,14 @@
 import {
   CareAction,
+  CareGuide,
   Diagnosis,
   HealthVerdict,
   Issue,
   Likelihood,
   PlantIdentity,
   SpecialistAgreement,
+  Toxicity,
+  ToxicityInfo,
   Urgency,
 } from "./diagnosis.js";
 import { DiagnoseRequest, EncodedPhoto, PhotoMediaType } from "./request.js";
@@ -13,6 +16,7 @@ import { DiagnoseResponse } from "./response.js";
 import {
   DiseaseCandidate,
   NotRunStatus,
+  PlantIdCare,
   PlantIdEvidence,
   PlantIdOutcome,
   PlantNetEvidence,
@@ -20,6 +24,7 @@ import {
   SpeciesCandidate,
   SpecialistNotRun,
   SpecialistSources,
+  WateringRange,
 } from "./sources.js";
 
 // Everything emitted to JSON Schema for the Python side
@@ -31,9 +36,14 @@ export const contractSchemas = {
   PlantIdentity,
   Issue,
   CareAction,
+  Toxicity,
+  ToxicityInfo,
+  CareGuide,
   Diagnosis,
   SpeciesCandidate,
   DiseaseCandidate,
+  WateringRange,
+  PlantIdCare,
   PlantIdEvidence,
   PlantNetEvidence,
   NotRunStatus,

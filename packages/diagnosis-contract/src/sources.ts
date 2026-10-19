@@ -21,12 +21,33 @@ export const DiseaseCandidate = z
   .meta({ id: "DiseaseCandidate" });
 export type DiseaseCandidate = z.infer<typeof DiseaseCandidate>;
 
+// Plant.id's 1 (dry) to 3 (wet) scale for the soil moisture a species prefers
+export const WateringRange = z
+  .strictObject({ min: z.int().min(1).max(3), max: z.int().min(1).max(3) })
+  .meta({ id: "WateringRange" });
+export type WateringRange = z.infer<typeof WateringRange>;
+
+// Care facts Plant.id holds for its top species; each may be missing
+export const PlantIdCare = z
+  .strictObject({
+    wiki_url: z.string().nullable(),
+    watering: WateringRange.nullable(),
+    best_watering: z.string().nullable(),
+    best_light_condition: z.string().nullable(),
+    best_soil_type: z.string().nullable(),
+    toxicity: z.string().nullable(),
+    propagation_methods: z.array(z.string()),
+  })
+  .meta({ id: "PlantIdCare" });
+export type PlantIdCare = z.infer<typeof PlantIdCare>;
+
 export const PlantIdEvidence = z
   .strictObject({
     is_plant_probability: probability(),
     is_healthy_probability: probability(),
     species: z.array(SpeciesCandidate),
     diseases: z.array(DiseaseCandidate),
+    care: PlantIdCare.optional(),
   })
   .meta({ id: "PlantIdEvidence" });
 export type PlantIdEvidence = z.infer<typeof PlantIdEvidence>;

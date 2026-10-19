@@ -45,6 +45,10 @@
         },
         "confidence": {
           "$ref": "#/$defs/Likelihood"
+        },
+        "about": {
+          "description": "One or two sentences on what this plant is and where it comes from.",
+          "type": "string"
         }
       },
       "required": [
@@ -95,6 +99,73 @@
       ],
       "additionalProperties": false
     },
+    "Toxicity": {
+      "type": "string",
+      "enum": [
+        "non_toxic",
+        "mildly_toxic",
+        "toxic",
+        "unknown"
+      ]
+    },
+    "ToxicityInfo": {
+      "type": "object",
+      "properties": {
+        "pets": {
+          "$ref": "#/$defs/Toxicity"
+        },
+        "people": {
+          "$ref": "#/$defs/Toxicity"
+        },
+        "note": {
+          "type": "string",
+          "description": "Which parts are harmful and what happens, or why it is unknown."
+        }
+      },
+      "required": [
+        "pets",
+        "people",
+        "note"
+      ],
+      "additionalProperties": false
+    },
+    "CareGuide": {
+      "type": "object",
+      "properties": {
+        "light": {
+          "type": "string"
+        },
+        "water": {
+          "type": "string"
+        },
+        "soil": {
+          "type": "string"
+        },
+        "climate": {
+          "type": "string",
+          "description": "The temperature and humidity it likes."
+        },
+        "toxicity": {
+          "$ref": "#/$defs/ToxicityInfo"
+        },
+        "tips": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          },
+          "description": "Two to four practical tips for this plant."
+        }
+      },
+      "required": [
+        "light",
+        "water",
+        "soil",
+        "climate",
+        "toxicity",
+        "tips"
+      ],
+      "additionalProperties": false
+    },
     "Diagnosis": {
       "type": "object",
       "properties": {
@@ -129,6 +200,10 @@
             "string",
             "null"
           ]
+        },
+        "care": {
+          "description": "How to look after this plant; omit only when is_plant is false.",
+          "$ref": "#/$defs/CareGuide"
         }
       },
       "required": [
@@ -212,6 +287,87 @@
       ],
       "additionalProperties": false
     },
+    "WateringRange": {
+      "type": "object",
+      "properties": {
+        "min": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        },
+        "max": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 3
+        }
+      },
+      "required": [
+        "min",
+        "max"
+      ],
+      "additionalProperties": false
+    },
+    "PlantIdCare": {
+      "type": "object",
+      "properties": {
+        "wiki_url": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "watering": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/WateringRange"
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "best_watering": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "best_light_condition": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "best_soil_type": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "toxicity": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "propagation_methods": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        }
+      },
+      "required": [
+        "wiki_url",
+        "watering",
+        "best_watering",
+        "best_light_condition",
+        "best_soil_type",
+        "toxicity",
+        "propagation_methods"
+      ],
+      "additionalProperties": false
+    },
     "PlantIdEvidence": {
       "type": "object",
       "properties": {
@@ -236,6 +392,9 @@
           "items": {
             "$ref": "#/$defs/DiseaseCandidate"
           }
+        },
+        "care": {
+          "$ref": "#/$defs/PlantIdCare"
         }
       },
       "required": [

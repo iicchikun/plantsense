@@ -58,3 +58,10 @@ def test_request_takes_at_most_three_photos() -> None:
     assert len(DiagnoseRequest.model_validate({"images": [photo]}).images) == 1
     with pytest.raises(ValidationError):
         DiagnoseRequest.model_validate({"images": [photo] * 4})
+
+
+def test_care_guide_is_optional_and_shown_to_the_model() -> None:
+    assert Diagnosis.model_validate(DIAGNOSIS).care is None
+    props = Diagnosis.model_json_schema()["properties"]
+    assert "care" in props
+    assert "care" not in Diagnosis.model_json_schema().get("required", [])

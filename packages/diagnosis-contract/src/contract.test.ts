@@ -71,3 +71,28 @@ describe("diagnose request", () => {
     expect(EncodedPhoto.safeParse({ ...photo, data: "not base64!" }).success).toBe(false);
   });
 });
+
+describe("care guide", () => {
+  const care = {
+    light: "Bright, indirect light",
+    water: "When the top 5 cm of soil is dry",
+    soil: "Chunky, well-draining aroid mix",
+    climate: "18–27 °C, humid",
+    toxicity: {
+      pets: "toxic",
+      people: "mildly_toxic",
+      note: "Calcium oxalate in leaves and stems",
+    },
+    tips: ["Wipe the leaves monthly"],
+  };
+
+  it("is optional so older producers stay valid", () => {
+    expect(Diagnosis.safeParse(diagnosis).success).toBe(true);
+    expect(Diagnosis.safeParse({ ...diagnosis, care }).success).toBe(true);
+  });
+
+  it("rejects an unknown toxicity level", () => {
+    const bad = { ...care, toxicity: { ...care.toxicity, pets: "deadly" } };
+    expect(Diagnosis.safeParse({ ...diagnosis, care: bad }).success).toBe(false);
+  });
+});

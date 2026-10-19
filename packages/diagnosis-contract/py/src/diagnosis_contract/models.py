@@ -42,6 +42,12 @@ class PlantIdentity(BaseModel):
     common_name: str
     scientific_name: str
     confidence: Likelihood
+    about: Annotated[
+        str | None,
+        Field(
+            description='One or two sentences on what this plant is and where it comes from.'
+        ),
+    ] = None
 
 
 class Issue(BaseModel):
@@ -64,6 +70,41 @@ class CareAction(BaseModel):
     urgency: Urgency
 
 
+class Toxicity(StrEnum):
+    non_toxic = 'non_toxic'
+    mildly_toxic = 'mildly_toxic'
+    toxic = 'toxic'
+    unknown = 'unknown'
+
+
+class ToxicityInfo(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    pets: Toxicity
+    people: Toxicity
+    note: Annotated[
+        str,
+        Field(
+            description='Which parts are harmful and what happens, or why it is unknown.'
+        ),
+    ]
+
+
+class CareGuide(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    light: str
+    water: str
+    soil: str
+    climate: Annotated[str, Field(description='The temperature and humidity it likes.')]
+    toxicity: ToxicityInfo
+    tips: Annotated[
+        list[str], Field(description='Two to four practical tips for this plant.')
+    ]
+
+
 class Diagnosis(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -83,6 +124,12 @@ class Diagnosis(BaseModel):
             description='How to take a better photo, or null when the photos are good enough.'
         ),
     ]
+    care: Annotated[
+        CareGuide | None,
+        Field(
+            description='How to look after this plant; omit only when is_plant is false.'
+        ),
+    ] = None
 
 
 class SpeciesCandidate(BaseModel):
@@ -104,6 +151,27 @@ class DiseaseCandidate(BaseModel):
     treatment: dict[str, list[str]] | None
 
 
+class WateringRange(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    min: Annotated[int, Field(ge=1, le=3)]
+    max: Annotated[int, Field(ge=1, le=3)]
+
+
+class PlantIdCare(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    wiki_url: str | None
+    watering: WateringRange | None
+    best_watering: str | None
+    best_light_condition: str | None
+    best_soil_type: str | None
+    toxicity: str | None
+    propagation_methods: list[str]
+
+
 class PlantIdEvidence(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
@@ -112,6 +180,7 @@ class PlantIdEvidence(BaseModel):
     is_healthy_probability: Annotated[float, Field(ge=0.0, le=1.0)]
     species: list[SpeciesCandidate]
     diseases: list[DiseaseCandidate]
+    care: PlantIdCare | None = None
 
 
 class PlantNetEvidence(BaseModel):
