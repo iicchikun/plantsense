@@ -10,7 +10,7 @@ from ai_engine.core.errors import DiagnosisError
 from ai_engine.entrypoints.http.deps import open_reconciler
 from ai_engine.jobs.assets import DIAGNOSE_PROMPT_VERSION, load_diagnose_prompt
 from ai_engine.jobs.diagnose import Reconcile
-from ai_engine.settings import LlmProvider, get_settings
+from ai_engine.settings import LlmProvider, Settings, get_settings
 from diagnosis_contract import NotRunStatus, SpecialistNotRun, SpecialistSources
 from evals.manifest import PHOTO_DIR, RECORDINGS_DIR, RUNS_DIR, Case, load_cases
 from evals.photos import encode_photo
@@ -69,6 +69,14 @@ def report(scores: list[CaseScore], title: str) -> str:
     return "\n".join(lines)
 
 
+def model_name(provider: LlmProvider, settings: Settings) -> str:
+    return {
+        "gemini": settings.gemini_model,
+        "openai_compatible": settings.openai_compat_model,
+        "claude": settings.claude_model,
+    }[provider]
+
+
 async def main(
     provider: LlmProvider | None, prompt_version: int, only: set[str] | None, pace_s: float
 ) -> None:
@@ -82,12 +90,14 @@ async def main(
         # One case at a time with a pause: free tiers allow only a few requests a minute
         scores = [await run_case(c, reconcile, pace_s) for c in cases]
     stamp = datetime.now(UTC).strftime("%Y%m%dT%H%M%SZ")
-    title = f"{chosen} · prompt v{prompt_version} · {stamp}"
+    model = model_name(chosen, settings)
+    title = f"{chosen} {model} · prompt v{prompt_version} · {stamp}"
     print(report(scores, title))
     RUNS_DIR.mkdir(parents=True, exist_ok=True)
-    out = RUNS_DIR / f"{stamp}-{chosen}-p{prompt_version}.json"
+    out = RUNS_DIR / f"{stamp}-{model.replace('/', '_')}-p{prompt_version}.json"
     payload = {
         "provider": chosen,
+        "model": model,
         "prompt_version": prompt_version,
         "scores": [asdict(s) for s in scores],
     }
