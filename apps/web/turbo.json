@@ -1,0 +1,7 @@
+{
+  "extends": ["//"],
+  "tags": ["app"],
+  "tasks": {
+    "build": { "dependsOn": ["^build", "codegen", "typecheck"] }
+  }
+}

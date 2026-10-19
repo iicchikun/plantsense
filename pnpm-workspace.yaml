@@ -1,0 +1,41 @@
+packages:
+  - "apps/*"
+  - "packages/*"
+
+strictPeerDependencies: true
+minimumReleaseAge: 1440
+minimumReleaseAgeExclude:
+  - "@repo/*"
+
+catalogMode: strict
+catalog:
+  typescript: ~6.0.3
+  "@types/node": ^24.19.2
+  eslint: ^10.12.0
+  prettier: ^3.9.10
+  "@eslint/js": ^10.0.1
+  typescript-eslint: ^8.71.2
+  eslint-plugin-react-hooks: ^7.1.1
+  eslint-config-next: ~16.4.0
+  turbo: ^2.11.8
+  tailwindcss: ^4.3.3
+  "@tailwindcss/postcss": ^4.3.3
+  next: ~16.4.0
+  babel-plugin-react-compiler: ^1.0.0
+catalogs:
+  react-web:
+    react: ^19.3.0
+    react-dom: ^19.3.0
+    "@types/react": ^19.3.0
+    "@types/react-dom": ^19.3.0
+
+# eslint-config-next's plugins have not declared ESLint 10 peers yet; lint is verified in CI
+peerDependencyRules:
+  allowedVersions:
+    "eslint-plugin-react>eslint": "10"
+    "eslint-plugin-import>eslint": "10"
+    "eslint-plugin-jsx-a11y>eslint": "10"
+
+allowBuilds:
+  # ships prebuilt binaries; its postinstall is only a fallback
+  unrs-resolver: false

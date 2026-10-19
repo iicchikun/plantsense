@@ -1,0 +1,22 @@
+# Keep secrets, local installs and build output out of the build context
+**/.env
+**/.env.*
+!**/.env.example
+**/node_modules
+**/.pnpm-store
+**/.turbo
+**/.next
+**/dist
+**/build
+**/coverage
+**/*.tsbuildinfo
+**/.venv
+**/__pycache__
+**/*.pyc
+**/.pytest_cache
+**/.ruff_cache
+**/.import_linter_cache
+**/.DS_Store
+.git
+.github
+.claude
