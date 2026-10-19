@@ -2,19 +2,42 @@ from collections.abc import AsyncGenerator
 from contextlib import asynccontextmanager
 
 import structlog
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
+from fastapi.responses import JSONResponse
 
-from ai_engine.entrypoints.http.routers import health
+from ai_engine.clients.claude import llm_client
+from ai_engine.clients.http import specialist_http
+from ai_engine.contracts.errors import ErrorResponse
+from ai_engine.core.errors import DiagnosisError
+from ai_engine.entrypoints.http.deps import build_diagnosers
+from ai_engine.entrypoints.http.routers import diagnoses, health
+from ai_engine.jobs.assets import load_diagnose_prompt
 from ai_engine.settings import get_settings
 
 log = structlog.get_logger()
 
 
 @asynccontextmanager
-async def lifespan(_app: FastAPI) -> AsyncGenerator[None]:
+async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
     settings = get_settings()
-    log.info("ai_engine.start", env=settings.env, release=settings.git_sha)
-    yield
+    log.info(
+        "ai_engine.start",
+        env=settings.env,
+        release=settings.git_sha,
+        model=settings.diagnose_model,
+        plant_id=settings.plant_id_api_key is not None,
+        plantnet=settings.plantnet_api_key is not None,
+    )
+    async with specialist_http() as http, llm_client(settings.anthropic_api_key) as llm:
+        app.state.diagnosers = build_diagnosers(settings, http, llm, load_diagnose_prompt())
+        yield
+
+
+async def _diagnosis_error(_request: Request, exc: Exception) -> JSONResponse:
+    assert isinstance(exc, DiagnosisError)  # noqa: S101 (registered for this type only)
+    log.warning("diagnosis.failed", code=exc.code)
+    body = ErrorResponse(code=exc.code, message=exc.message)
+    return JSONResponse(body.model_dump(), status_code=exc.status)
 
 
 def create_app() -> FastAPI:
@@ -27,5 +50,7 @@ def create_app() -> FastAPI:
         docs_url="/docs" if docs else None,
         openapi_url="/openapi.json" if docs else None,
     )
+    app.add_exception_handler(DiagnosisError, _diagnosis_error)
     app.include_router(health.router)
+    app.include_router(diagnoses.router)
     return app

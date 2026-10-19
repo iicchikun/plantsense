@@ -14,6 +14,9 @@ JPEG = EncodedPhoto(media_type=PhotoMediaType.image_jpeg, data="/9j/4AAQSkZJRg==
 def _settings_env(monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("AIE_ENV", "test")
     monkeypatch.setenv("AIE_SERVICE_TOKEN", "test-token")
+    monkeypatch.setenv("AIE_ANTHROPIC_API_KEY", "sk-ant-test")
+    monkeypatch.delenv("AIE_PLANT_ID_API_KEY", raising=False)
+    monkeypatch.delenv("AIE_PLANTNET_API_KEY", raising=False)
     monkeypatch.delenv("AIE_GIT_SHA", raising=False)
     get_settings.cache_clear()
 

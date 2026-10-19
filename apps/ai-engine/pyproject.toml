@@ -10,6 +10,7 @@ dependencies = [
   "pydantic-settings~=2.16",
   "structlog~=26.1",
   "httpx~=0.28",
+  "anthropic>=1.14,<2",
   "diagnosis-contract",
 ]
 

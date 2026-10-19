@@ -15,6 +15,11 @@ class Settings(BaseSettings):
     # The deployed git SHA; /health uses it as the release
     git_sha: str = "dev"
     service_token: SecretStr
+    anthropic_api_key: SecretStr
+    diagnose_model: str = "claude-sonnet-5-5"
+    # Each specialist is skipped while its key is unset
+    plant_id_api_key: SecretStr | None = None
+    plantnet_api_key: SecretStr | None = None
 
 
 @lru_cache
