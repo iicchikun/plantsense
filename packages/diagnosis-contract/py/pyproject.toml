@@ -1,0 +1,13 @@
+[project]
+name = "diagnosis-contract"
+version = "0.0.0"
+description = "Pydantic models generated from packages/diagnosis-contract (do not edit models.py)"
+requires-python = ">=3.14,<3.15"
+dependencies = ["pydantic~=2.14"]
+
+[dependency-groups]
+dev = ["datamodel-code-generator~=0.83"]
+
+[build-system]
+requires = ["uv_build>=0.13,<0.14"]
+build-backend = "uv_build"

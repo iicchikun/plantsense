@@ -1,0 +1,381 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "DiagnosisContract",
+  "$defs": {
+    "Likelihood": {
+      "type": "string",
+      "enum": [
+        "low",
+        "medium",
+        "high"
+      ]
+    },
+    "HealthVerdict": {
+      "type": "string",
+      "enum": [
+        "healthy",
+        "unhealthy",
+        "uncertain"
+      ]
+    },
+    "SpecialistAgreement": {
+      "type": "string",
+      "enum": [
+        "agrees",
+        "disagrees",
+        "not_reported"
+      ]
+    },
+    "Urgency": {
+      "type": "string",
+      "enum": [
+        "now",
+        "this_week",
+        "ongoing"
+      ]
+    },
+    "PlantIdentity": {
+      "type": "object",
+      "properties": {
+        "common_name": {
+          "type": "string"
+        },
+        "scientific_name": {
+          "type": "string"
+        },
+        "confidence": {
+          "$ref": "#/$defs/Likelihood"
+        }
+      },
+      "required": [
+        "common_name",
+        "scientific_name",
+        "confidence"
+      ],
+      "additionalProperties": false
+    },
+    "Issue": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "likelihood": {
+          "$ref": "#/$defs/Likelihood"
+        },
+        "evidence": {
+          "type": "string",
+          "description": "What in the photos points to this issue."
+        },
+        "specialist_agreement": {
+          "$ref": "#/$defs/SpecialistAgreement"
+        }
+      },
+      "required": [
+        "name",
+        "likelihood",
+        "evidence",
+        "specialist_agreement"
+      ],
+      "additionalProperties": false
+    },
+    "CareAction": {
+      "type": "object",
+      "properties": {
+        "step": {
+          "type": "string"
+        },
+        "urgency": {
+          "$ref": "#/$defs/Urgency"
+        }
+      },
+      "required": [
+        "step",
+        "urgency"
+      ],
+      "additionalProperties": false
+    },
+    "Diagnosis": {
+      "type": "object",
+      "properties": {
+        "is_plant": {
+          "type": "boolean"
+        },
+        "plant": {
+          "$ref": "#/$defs/PlantIdentity"
+        },
+        "health": {
+          "$ref": "#/$defs/HealthVerdict"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Two or three plain-language sentences for a home gardener."
+        },
+        "issues": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/Issue"
+          }
+        },
+        "actions": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/CareAction"
+          }
+        },
+        "retake_advice": {
+          "description": "How to take a better photo, or null when the photos are good enough.",
+          "type": [
+            "string",
+            "null"
+          ]
+        }
+      },
+      "required": [
+        "is_plant",
+        "plant",
+        "health",
+        "summary",
+        "issues",
+        "actions",
+        "retake_advice"
+      ],
+      "additionalProperties": false
+    },
+    "SpeciesCandidate": {
+      "type": "object",
+      "properties": {
+        "scientific_name": {
+          "type": "string"
+        },
+        "common_names": {
+          "type": "array",
+          "items": {
+            "type": "string"
+          }
+        },
+        "probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "scientific_name",
+        "common_names",
+        "probability"
+      ],
+      "additionalProperties": false
+    },
+    "DiseaseCandidate": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "description": {
+          "type": [
+            "string",
+            "null"
+          ]
+        },
+        "treatment": {
+          "anyOf": [
+            {
+              "type": "object",
+              "propertyNames": {
+                "type": "string"
+              },
+              "additionalProperties": {
+                "type": "array",
+                "items": {
+                  "type": "string"
+                }
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
+        }
+      },
+      "required": [
+        "name",
+        "probability",
+        "description",
+        "treatment"
+      ],
+      "additionalProperties": false
+    },
+    "PlantIdEvidence": {
+      "type": "object",
+      "properties": {
+        "is_plant_probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        },
+        "is_healthy_probability": {
+          "anyOf": [
+            {
+              "type": "number",
+              "minimum": 0,
+              "maximum": 1
+            },
+            {
+              "type": "null"
+            }
+          ]
+        },
+        "species": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpeciesCandidate"
+          }
+        },
+        "diseases": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/DiseaseCandidate"
+          }
+        }
+      },
+      "required": [
+        "is_plant_probability",
+        "is_healthy_probability",
+        "species",
+        "diseases"
+      ],
+      "additionalProperties": false
+    },
+    "PlantNetEvidence": {
+      "type": "object",
+      "properties": {
+        "species": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/SpeciesCandidate"
+          }
+        }
+      },
+      "required": [
+        "species"
+      ],
+      "additionalProperties": false
+    },
+    "NotRunStatus": {
+      "type": "string",
+      "enum": [
+        "skipped",
+        "failed"
+      ]
+    },
+    "SpecialistNotRun": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "$ref": "#/$defs/NotRunStatus"
+        },
+        "reason": {
+          "type": "string"
+        }
+      },
+      "required": [
+        "status",
+        "reason"
+      ],
+      "additionalProperties": false
+    },
+    "PlantIdOutcome": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PlantIdOk"
+        },
+        {
+          "$ref": "#/$defs/SpecialistNotRun"
+        }
+      ]
+    },
+    "PlantIdOk": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "ok"
+        },
+        "data": {
+          "$ref": "#/$defs/PlantIdEvidence"
+        }
+      },
+      "required": [
+        "status",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "PlantNetOutcome": {
+      "oneOf": [
+        {
+          "$ref": "#/$defs/PlantNetOk"
+        },
+        {
+          "$ref": "#/$defs/SpecialistNotRun"
+        }
+      ]
+    },
+    "PlantNetOk": {
+      "type": "object",
+      "properties": {
+        "status": {
+          "type": "string",
+          "const": "ok"
+        },
+        "data": {
+          "$ref": "#/$defs/PlantNetEvidence"
+        }
+      },
+      "required": [
+        "status",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    "SpecialistSources": {
+      "type": "object",
+      "properties": {
+        "plant_id": {
+          "$ref": "#/$defs/PlantIdOutcome"
+        },
+        "plantnet": {
+          "$ref": "#/$defs/PlantNetOutcome"
+        }
+      },
+      "required": [
+        "plant_id",
+        "plantnet"
+      ],
+      "additionalProperties": false
+    },
+    "DiagnoseResponse": {
+      "type": "object",
+      "properties": {
+        "diagnosis": {
+          "$ref": "#/$defs/Diagnosis"
+        },
+        "sources": {
+          "$ref": "#/$defs/SpecialistSources"
+        }
+      },
+      "required": [
+        "diagnosis",
+        "sources"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

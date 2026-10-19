@@ -1,0 +1,31 @@
+{
+  "name": "@repo/diagnosis-contract",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": {
+      "types": "./src/index.ts",
+      "default": "./dist/index.js"
+    }
+  },
+  "scripts": {
+    "codegen": "tsx scripts/emit-json-schema.ts && uv run --package diagnosis-contract datamodel-codegen --input schema/diagnosis-contract.json --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-annotated --use-standard-collections --use-union-operator --target-python-version 3.14 --disable-timestamp --output py/src/diagnosis_contract/models.py",
+    "build": "tsc -p tsconfig.build.json",
+    "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
+    "typecheck": "tsc --noEmit",
+    "lint": "eslint . && uv run ruff check py/tests",
+    "test": "vitest run && uv run --package diagnosis-contract pytest py/tests -q"
+  },
+  "dependencies": {
+    "zod": "catalog:"
+  },
+  "devDependencies": {
+    "@repo/config": "workspace:*",
+    "@types/node": "catalog:",
+    "eslint": "catalog:",
+    "tsx": "catalog:",
+    "typescript": "catalog:",
+    "vitest": "catalog:"
+  }
+}

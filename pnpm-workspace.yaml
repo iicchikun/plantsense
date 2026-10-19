@@ -20,6 +20,7 @@ catalog:
   eslint-plugin-react-hooks: ^7.1.1
   eslint-config-next: ~16.4.0
   turbo: ^2.11.8
+  tsx: ^4.23.15
   tailwindcss: ^4.3.3
   "@tailwindcss/postcss": ^4.3.3
   next: ~16.4.0
@@ -39,5 +40,6 @@ peerDependencyRules:
     "eslint-plugin-jsx-a11y>eslint": "10"
 
 allowBuilds:
+  esbuild: true
   # ships prebuilt binaries; its postinstall is only a fallback
   unrs-resolver: false
