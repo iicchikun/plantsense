@@ -104,16 +104,12 @@ class DiseaseCandidate(BaseModel):
     treatment: dict[str, list[str]] | None
 
 
-class IsHealthyProbability(RootModel[float]):
-    root: Annotated[float, Field(ge=0.0, le=1.0)]
-
-
 class PlantIdEvidence(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
     is_plant_probability: Annotated[float, Field(ge=0.0, le=1.0)]
-    is_healthy_probability: IsHealthyProbability | None
+    is_healthy_probability: Annotated[float, Field(ge=0.0, le=1.0)]
     species: list[SpeciesCandidate]
     diseases: list[DiseaseCandidate]
 
@@ -174,20 +170,12 @@ class DiagnoseRequest(BaseModel):
     images: Annotated[list[EncodedPhoto], Field(max_length=3, min_length=1)]
 
 
-class PlantIdOutcome(RootModel[PlantIdOk | SpecialistNotRun]):
-    root: PlantIdOk | SpecialistNotRun
-
-
-class PlantNetOutcome(RootModel[PlantNetOk | SpecialistNotRun]):
-    root: PlantNetOk | SpecialistNotRun
-
-
 class SpecialistSources(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
-    plant_id: PlantIdOutcome
-    plantnet: PlantNetOutcome
+    plant_id: PlantIdOk | SpecialistNotRun
+    plantnet: PlantNetOk | SpecialistNotRun
 
 
 class DiagnoseResponse(BaseModel):

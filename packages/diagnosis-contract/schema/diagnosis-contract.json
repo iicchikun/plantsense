@@ -221,16 +221,9 @@
           "maximum": 1
         },
         "is_healthy_probability": {
-          "anyOf": [
-            {
-              "type": "number",
-              "minimum": 0,
-              "maximum": 1
-            },
-            {
-              "type": "null"
-            }
-          ]
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
         },
         "species": {
           "type": "array",

@@ -24,7 +24,7 @@ export type DiseaseCandidate = z.infer<typeof DiseaseCandidate>;
 export const PlantIdEvidence = z
   .strictObject({
     is_plant_probability: probability(),
-    is_healthy_probability: probability().nullable(),
+    is_healthy_probability: probability(),
     species: z.array(SpeciesCandidate),
     diseases: z.array(DiseaseCandidate),
   })

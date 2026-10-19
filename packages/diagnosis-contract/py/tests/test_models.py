@@ -36,7 +36,7 @@ def test_sources_parse_by_status() -> None:
                 "status": "ok",
                 "data": {
                     "is_plant_probability": 0.99,
-                    "is_healthy_probability": None,
+                    "is_healthy_probability": 0.2,
                     "species": [],
                     "diseases": [],
                 },
@@ -44,8 +44,8 @@ def test_sources_parse_by_status() -> None:
             "plantnet": {"status": "skipped", "reason": "No API key configured"},
         }
     )
-    assert isinstance(sources.plant_id.root, PlantIdOk)
-    assert isinstance(sources.plantnet.root, SpecialistNotRun)
+    assert isinstance(sources.plant_id, PlantIdOk)
+    assert isinstance(sources.plantnet, SpecialistNotRun)
 
 
 def test_diagnosis_schema_keeps_descriptions_for_the_model() -> None:

@@ -10,7 +10,7 @@
     }
   },
   "scripts": {
-    "codegen": "tsx scripts/emit-json-schema.ts && uv run --package diagnosis-contract datamodel-codegen --input schema/diagnosis-contract.json --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-annotated --use-standard-collections --use-union-operator --target-python-version 3.14 --disable-timestamp --output py/src/diagnosis_contract/models.py",
+    "codegen": "tsx scripts/emit-json-schema.ts && uv run --package diagnosis-contract datamodel-codegen --input schema/diagnosis-contract.json --input-file-type jsonschema --output-model-type pydantic_v2.BaseModel --use-annotated --collapse-root-models --use-standard-collections --use-union-operator --target-python-version 3.14 --disable-timestamp --output py/src/diagnosis_contract/models.py",
     "build": "tsc -p tsconfig.build.json",
     "dev": "tsc -p tsconfig.build.json --watch --preserveWatchOutput",
     "typecheck": "tsc --noEmit",
