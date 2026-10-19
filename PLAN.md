@@ -11,6 +11,7 @@ apps/web (Next.js) ── REST/OpenAPI ──► apps/api (Hono) ── HTTP + s
    camera, resize,     api-client        validate, rate limit,                       FastAPI diagnose job
    result screen                         problem+json                                 ├── Plant.id v3 (species + health)
                                                                                       ├── Pl@ntNet v2 (species)
+                                                                                      ├── Perenual (care facts by species name)
                                                                                       └── LLM: Gemini | Groq/Ollama | Claude
 ```
 
@@ -51,7 +52,7 @@ packages/
 
 1. web: user adds 1–3 photos (camera or gallery); each is resized to ≤1280 px JPEG in the browser.
 2. web → api `POST /v1/diagnoses` (multipart `images`). api checks count, type (JPEG/PNG by magic bytes) and size, applies a per-IP limit, and forwards to ai-engine.
-3. ai-engine runs Plant.id and PlantNet concurrently, each with its own timeout, and records each as `ok`, `skipped` or `failed`.
+3. ai-engine runs Plant.id and PlantNet concurrently, each with its own timeout, and records each as `ok`, `skipped` or `failed`. It then looks up the most confident species name in Perenual for care facts (free plan: species IDs 1–3000 only).
 4. ai-engine sends the photos plus the specialist results to the configured LLM with a versioned system prompt and gets a schema-valid `Diagnosis` back (structured output for Gemini and Claude, JSON mode plus validation for OpenAI-compatible hosts). Refusal and truncation map to typed errors.
 5. api returns `{ diagnosis, sources }`; web shows the plant profile, the health verdict, issues with evidence and specialist agreement, next steps, the care guide (light, water, soil, climate, toxicity), retake advice and what each specialist saw.
 

@@ -127,7 +127,7 @@ Astral's `ty` is still 0.0.x beta. You can use it in your editor, but CI gates o
 
 ## Model every boundary with pydantic v2
 
-**Why:** The request from apps/api, Plant.id and PlantNet responses and LLM JSON are untrusted until they have been validated.
+**Why:** The request from apps/api, Plant.id, PlantNet and Perenual responses and LLM JSON are untrusted until they have been validated.
 
 ❌ Wrong
 ```python
@@ -174,16 +174,17 @@ class Settings(BaseSettings):
     claude_model: str = "claude-sonnet-5-5"
     plant_id_api_key: SecretStr | None = None  # specialist skipped while unset
     plantnet_api_key: SecretStr | None = None
+    perenual_api_key: SecretStr | None = None  # care facts by species name; free plan 100 requests/day
     # _llm_keys_present (model_validator): refuses to start when a chosen provider has no key
 
 @lru_cache
 def get_settings() -> Settings:
     return Settings()  # pyright: ignore[reportCallIssue]
 ```
-- Env vars: `AIE_ENV`, `AIE_GIT_SHA`, `AIE_SERVICE_TOKEN`, `AIE_LLM_PROVIDER`, `AIE_LLM_FALLBACK`, `AIE_GEMINI_API_KEY`, `AIE_GEMINI_MODEL`, `AIE_OPENAI_COMPAT_API_KEY`, `AIE_OPENAI_COMPAT_BASE_URL`, `AIE_OPENAI_COMPAT_MODEL`, `AIE_ANTHROPIC_API_KEY`, `AIE_CLAUDE_MODEL`, `AIE_PLANT_ID_API_KEY`, `AIE_PLANTNET_API_KEY`. Document each in `.env.example`. `AIE_DIAGNOSE_MODEL` is gone.
+- Env vars: `AIE_ENV`, `AIE_GIT_SHA`, `AIE_SERVICE_TOKEN`, `AIE_LLM_PROVIDER`, `AIE_LLM_FALLBACK`, `AIE_GEMINI_API_KEY`, `AIE_GEMINI_MODEL`, `AIE_OPENAI_COMPAT_API_KEY`, `AIE_OPENAI_COMPAT_BASE_URL`, `AIE_OPENAI_COMPAT_MODEL`, `AIE_ANTHROPIC_API_KEY`, `AIE_CLAUDE_MODEL`, `AIE_PLANT_ID_API_KEY`, `AIE_PLANTNET_API_KEY`, `AIE_PERENUAL_API_KEY`. Document each in `.env.example`. `AIE_DIAGNOSE_MODEL` is gone.
 - Only the keys of the chosen provider and fallback are required; the validator names the provider whose key is missing.
 - `env_ignore_empty=True` makes the blank lines copied from `.env.example` fall back to defaults.
-- Plant API URLs, timeouts and budgets are module constants (`PLANT_ID_URL`, `SPECIALIST_TIMEOUT_S`, `DIAGNOSE_BUDGET_S`), not settings.
+- Plant API URLs, timeouts and budgets are module constants (`PLANT_ID_URL`, `PERENUAL_URL`, `FREE_PLAN_MAX_ID`, `SPECIALIST_TIMEOUT_S`, `DIAGNOSE_BUDGET_S`, `MIN_SPECIES_PROBABILITY`), not settings.
 
 ## Never block the event loop
 
@@ -222,10 +223,15 @@ result = await plant_id.assess(http, key, photos)
 # jobs/diagnose.py
 async with asyncio.timeout(DIAGNOSE_BUDGET_S):  # 90.0
     async with asyncio.TaskGroup() as tg:
-        plant_id_task = tg.create_task(_attempt("Plant.id", plant_id, photos))
-        plantnet_task = tg.create_task(_attempt("PlantNet", plantnet, photos))
+        plant_id_task = tg.create_task(
+            _attempt("Plant.id", (lambda: plant_id(photos)) if plant_id else None)
+        )
+        plantnet_task = tg.create_task(
+            _attempt("PlantNet", (lambda: plantnet(photos)) if plantnet else None)
+        )
+    # then Perenual by species name, still inside the budget
 ```
-Each vendor call also has its own client timeout: 20 s for the specialists (`SPECIALIST_TIMEOUT_S`), 45 s for Gemini and OpenAI-compatible, 60 s for Claude.
+Each vendor call also has its own client timeout: 20 s for the specialists, Perenual included (`SPECIALIST_TIMEOUT_S`), 45 s for Gemini and OpenAI-compatible, 60 s for Claude.
 
 ## Log structured events with context, never with print
 

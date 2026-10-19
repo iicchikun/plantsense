@@ -1,4 +1,4 @@
-import type { SpecialistSources, SpeciesCandidate } from "@repo/diagnosis-contract";
+import type { PerenualCare, SpecialistSources, SpeciesCandidate } from "@repo/diagnosis-contract";
 import { percent } from "../lib/labels";
 
 const SpeciesList = ({ species }: { species: readonly SpeciesCandidate[] }) =>
@@ -15,8 +15,30 @@ const SpeciesList = ({ species }: { species: readonly SpeciesCandidate[] }) =>
     </ul>
   );
 
+const yesNo = (value: boolean | null) => (value === null ? "unknown" : value ? "yes" : "no");
+
+const PerenualFacts = ({ care }: { care: PerenualCare }) => (
+  <ul className="list-disc pl-5">
+    <li>
+      {care.common_name} (<i>{care.scientific_name}</i>)
+    </li>
+    {care.watering && (
+      <li>
+        Watering: {care.watering}
+        {care.watering_interval && `, every ${care.watering_interval}`}
+      </li>
+    )}
+    {care.sunlight.length > 0 && <li>Sunlight: {care.sunlight.join(", ")}</li>}
+    {care.care_level && <li>Care level: {care.care_level}</li>}
+    <li>
+      Poisonous to pets: {yesNo(care.poisonous_to_pets)} · to people:{" "}
+      {yesNo(care.poisonous_to_humans)}
+    </li>
+  </ul>
+);
+
 export function SpecialistEvidence({ sources }: { sources: SpecialistSources }) {
-  const { plant_id: plantId, plantnet } = sources;
+  const { plant_id: plantId, plantnet, perenual } = sources;
   return (
     <details className="rounded-md border p-3 text-sm">
       <summary className="cursor-pointer font-medium">What the specialists saw</summary>
@@ -51,6 +73,18 @@ export function SpecialistEvidence({ sources }: { sources: SpecialistSources }) 
             )}
           </div>
         </section>
+        {perenual && (
+          <section>
+            <h3 className="font-medium">Perenual care database</h3>
+            <div className="text-muted-foreground">
+              {perenual.status === "ok" ? (
+                <PerenualFacts care={perenual.data} />
+              ) : (
+                <p>Not used: {perenual.reason}</p>
+              )}
+            </div>
+          </section>
+        )}
       </div>
     </details>
   );

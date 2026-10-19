@@ -10,6 +10,7 @@ from diagnosis_contract import (
     Diagnosis,
     EncodedPhoto,
     NotRunStatus,
+    PerenualCare,
     PlantIdEvidence,
     PlantIdOk,
     PlantNetEvidence,
@@ -85,3 +86,54 @@ async def test_budget_overrun_is_a_timeout_error(monkeypatch: pytest.MonkeyPatch
     with pytest.raises(DiagnosisError) as raised:
         await job.diagnose([JPEG], plant_id=None, plantnet=None, reconcile=slow)
     assert (raised.value.code, raised.value.status) == ("diagnosis_timeout", 504)
+
+
+async def test_looks_up_care_for_the_most_confident_species() -> None:
+    asked: list[str] = []
+
+    async def lookup(name: str) -> PerenualCare | None:
+        asked.append(name)
+        return PerenualCare(
+            species_id=2193,
+            common_name="Swiss cheese plant",
+            scientific_name=name,
+            watering="Average",
+            watering_interval=None,
+            sunlight=[],
+            care_level=None,
+            indoor=None,
+            poisonous_to_pets=None,
+            poisonous_to_humans=None,
+            description=None,
+        )
+
+    result = await job.diagnose(
+        [JPEG], plant_id=None, plantnet=_plantnet, reconcile=Recorder(), care_lookup=lookup
+    )
+    assert asked == ["Monstera deliciosa"]
+    assert result.sources.perenual is not None
+    assert result.sources.perenual.status == "ok"
+
+
+async def test_skips_care_lookup_without_a_species_name() -> None:
+    async def lookup(_name: str) -> PerenualCare | None:
+        raise AssertionError("must not be called")
+
+    result = await job.diagnose(
+        [JPEG], plant_id=None, plantnet=None, reconcile=Recorder(), care_lookup=lookup
+    )
+    assert result.sources.perenual == SpecialistNotRun(
+        status=NotRunStatus.skipped, reason="No confident species name from Plant.id or PlantNet"
+    )
+
+
+async def test_a_species_outside_the_free_plan_is_skipped_with_a_reason() -> None:
+    async def lookup(_name: str) -> PerenualCare | None:
+        return None
+
+    result = await job.diagnose(
+        [JPEG], plant_id=None, plantnet=_plantnet, reconcile=Recorder(), care_lookup=lookup
+    )
+    assert result.sources.perenual == SpecialistNotRun(
+        status=NotRunStatus.skipped, reason="Not in Perenual's free species list"
+    )

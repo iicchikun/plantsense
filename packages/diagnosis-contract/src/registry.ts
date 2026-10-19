@@ -16,6 +16,8 @@ import { DiagnoseResponse } from "./response.js";
 import {
   DiseaseCandidate,
   NotRunStatus,
+  PerenualCare,
+  PerenualOutcome,
   PlantIdCare,
   PlantIdEvidence,
   PlantIdOutcome,
@@ -50,6 +52,8 @@ export const contractSchemas = {
   SpecialistNotRun,
   PlantIdOutcome,
   PlantNetOutcome,
+  PerenualCare,
+  PerenualOutcome,
   SpecialistSources,
   PhotoMediaType,
   EncodedPhoto,

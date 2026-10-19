@@ -13,12 +13,12 @@ contracts → core (pure helpers) → clients → jobs (composition) → entrypo
 ```
 apps/ai-engine/
   pyproject.toml          # uv.lock and .python-version live at the repo root
-  prompts/                # versioned prompt files: diagnose.system.v1.md, v2.md (current)
+  prompts/                # versioned prompt files: diagnose.system.v1.md, v2.md, v3.md (current)
   src/ai_engine/
     settings.py           # Settings (AIE_*), get_settings()
     contracts/            # app-local models: errors.py ErrorResponse, health.py HealthResponse
     core/                 # pure: errors, photos, prompt, untrusted, cost, tokens
-    clients/              # http.py, plant_id.py, plantnet.py, gemini.py, openai_compat.py, claude.py
+    clients/              # http.py, plant_id.py, plantnet.py, perenual.py, gemini.py, openai_compat.py, claude.py
     jobs/                 # assets.py (prompt loader), diagnose.py
     entrypoints/http/     # app.py, auth.py, deps.py, routers/{diagnoses,health}.py
   tests/                  # conftest.py, factories.py, fixtures/, unit/
@@ -101,8 +101,8 @@ async def assess(
     """Species and health assessment in one Plant.id v3 call."""
 ```
 - Clients are plain async functions that take the shared client and the key; `deps.py` binds them once (`functools.partial` for the specialists, a lambda per model provider's `reconcile`).
-- `plantnet.identify(http, api_key, photos)` and `gemini.reconcile` / `openai_compat.reconcile` / `claude.reconcile(llm, *, model, system, photos, sources)` follow the same shape; the three model clients are interchangeable behind `Reconcile`.
-- URLs are module constants (`PLANT_ID_URL`, `PLANTNET_URL`); keys come from settings.
+- `plantnet.identify(http, api_key, photos)`, `perenual.lookup(http, api_key, scientific_name)` (a species name, never photos) and `gemini.reconcile` / `openai_compat.reconcile` / `claude.reconcile(llm, *, model, system, photos, sources)` follow the same shape; the three model clients are interchangeable behind `Reconcile`.
+- URLs are module constants (`PLANT_ID_URL`, `PLANTNET_URL`, `PERENUAL_URL`); keys come from settings.
 - A vendor error becomes `SpecialistError(f"<Vendor> responded {status}")`: status only, never the URL or key.
 
 ## Jobs: compose, don't implement
@@ -112,6 +112,7 @@ async def assess(
 ```python
 # jobs/diagnose.py
 type Specialist[T] = Callable[[Sequence[EncodedPhoto]], Awaitable[T]]
+type CareLookup = Callable[[str], Awaitable[PerenualCare | None]]
 
 async def diagnose(
     photos: Sequence[EncodedPhoto],
@@ -119,9 +120,10 @@ async def diagnose(
     plant_id: Specialist[PlantIdEvidence] | None,  # None = no key, recorded as skipped
     plantnet: Specialist[PlantNetEvidence] | None,
     reconcile: Reconcile,
+    care_lookup: CareLookup | None = None,
 ) -> DiagnoseResponse: ...
 ```
-The job runs both specialists in a `TaskGroup`, records each as `ok`, `skipped` or `failed`, then calls `reconcile` (the configured model, wrapped by `with_fallback`), all inside `DIAGNOSE_BUDGET_S`. `with_fallback` lives in the job because it only composes two reconcilers.
+The job runs Plant.id and PlantNet in a `TaskGroup` (`_attempt` takes a zero-argument callable), picks the most confident top species (`best_species`, at least `MIN_SPECIES_PROBABILITY` 0.2) and looks it up in Perenual (`_care_outcome`), records each specialist as `ok`, `skipped` or `failed`, then calls `reconcile` (the configured model, wrapped by `with_fallback`), all inside `DIAGNOSE_BUDGET_S`. `with_fallback` lives in the job because it only composes two reconcilers.
 
 ## Entrypoints: build dependencies and start, nothing else
 
@@ -156,7 +158,7 @@ Rules:
 feat(ai-engine/clients): add PlantNet client
 feat(ai-engine/clients): add Gemini diagnosis client
 fix(ai-engine/clients): treat PlantNet 404 as no match
-feat(ai-engine/prompts): diagnose.system v2 – shorter care steps
+feat(ai-engine/prompts): diagnose.system v3 – use Perenual care facts
 feat(ai-engine/jobs): run Plant.id and PlantNet in parallel in diagnose
 feat(diagnosis-contract): add severity to Issue
 chore(ai-engine/deps): bump anthropic 1.14 → 1.15

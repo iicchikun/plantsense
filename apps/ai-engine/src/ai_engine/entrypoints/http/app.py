@@ -27,6 +27,7 @@ async def lifespan(app: FastAPI) -> AsyncGenerator[None]:
         llm_fallback=settings.llm_fallback,
         plant_id=settings.plant_id_api_key is not None,
         plantnet=settings.plantnet_api_key is not None,
+        perenual=settings.perenual_api_key is not None,
     )
     async with AsyncExitStack() as stack:
         http = await stack.enter_async_context(specialist_http())

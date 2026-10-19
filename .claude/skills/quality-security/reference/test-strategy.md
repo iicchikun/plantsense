@@ -77,7 +77,7 @@ from tests.factories import diagnosis, plant_id_evidence
 
 Test images and payloads:
 - Unit tests use a few magic bytes in code (`JPEG_BYTES` in the api, `JPEG` in `apps/ai-engine/tests/conftest.py`); vendors are mocked, so no real image is needed.
-- Recorded vendor payloads (`apps/ai-engine/tests/fixtures/plant_id_response.json`, `plantnet_response.json`) are the one shared-fixture exception: read-only, real shapes, never recorded from user photos.
+- Recorded vendor payloads (`apps/ai-engine/tests/fixtures/plant_id_response.json`, `plantnet_response.json`, `perenual_species_list.json`, `perenual_details.json`) are the one shared-fixture exception: read-only, real shapes, never recorded from user photos.
 - Real photos appear only in the phase 2 eval set: our own or clearly licensed, never people, faces, house numbers or real GPS of a home.
 
 ## Quarantine flaky tests within one day

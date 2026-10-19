@@ -158,6 +158,7 @@ class Settings(BaseSettings):
     # Each specialist is skipped while its key is unset
     plant_id_api_key: SecretStr | None = None
     plantnet_api_key: SecretStr | None = None
+    perenual_api_key: SecretStr | None = None  # care facts by species name, never photos
 ```
 Commit `.env.example` per app, never `.env`. If a turbo task reads the variable at build or test time (as `next build` inlines `NEXT_PUBLIC_*`), add it to that app's `turbo.json` `env` list in the same commit.
 

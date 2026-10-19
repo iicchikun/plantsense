@@ -248,6 +248,9 @@
           },
           "plantnet": {
             "$ref": "#/components/schemas/PlantNetOutcome"
+          },
+          "perenual": {
+            "$ref": "#/components/schemas/PerenualOutcome"
           }
         },
         "required": [
@@ -545,6 +548,115 @@
         },
         "required": [
           "species"
+        ],
+        "additionalProperties": false
+      },
+      "PerenualOutcome": {
+        "oneOf": [
+          {
+            "$ref": "#/components/schemas/PerenualOk"
+          },
+          {
+            "$ref": "#/components/schemas/SpecialistNotRun"
+          },
+          {
+            "type": "null"
+          }
+        ]
+      },
+      "PerenualOk": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "ok"
+            ]
+          },
+          "data": {
+            "$ref": "#/components/schemas/PerenualCare"
+          }
+        },
+        "required": [
+          "status",
+          "data"
+        ],
+        "additionalProperties": false
+      },
+      "PerenualCare": {
+        "type": "object",
+        "properties": {
+          "species_id": {
+            "type": "integer",
+            "exclusiveMinimum": 0
+          },
+          "common_name": {
+            "type": "string"
+          },
+          "scientific_name": {
+            "type": "string"
+          },
+          "watering": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "watering_interval": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "sunlight": {
+            "type": "array",
+            "items": {
+              "type": "string"
+            }
+          },
+          "care_level": {
+            "type": [
+              "string",
+              "null"
+            ]
+          },
+          "indoor": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "poisonous_to_pets": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "poisonous_to_humans": {
+            "type": [
+              "boolean",
+              "null"
+            ]
+          },
+          "description": {
+            "type": [
+              "string",
+              "null"
+            ]
+          }
+        },
+        "required": [
+          "species_id",
+          "common_name",
+          "scientific_name",
+          "watering",
+          "watering_interval",
+          "sunlight",
+          "care_level",
+          "indoor",
+          "poisonous_to_pets",
+          "poisonous_to_humans",
+          "description"
         ],
         "additionalProperties": false
       },
