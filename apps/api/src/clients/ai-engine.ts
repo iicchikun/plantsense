@@ -28,7 +28,7 @@ async function toDomainError(res: Response): Promise<DomainError> {
   return new DomainError(502, "diagnosis_failed", "The diagnosis service failed");
 }
 
-// No retry: a repeat would bill the plant APIs and Claude twice
+// No retry: a repeat would bill the plant APIs and the LLM twice
 export function createAiEngine({ url, token, timeoutMs }: AiEngineConfig): AiEngine {
   return {
     async diagnose(body) {
