@@ -59,7 +59,7 @@ on:
     paths: ["apps/api/**"]
 ```
 ```yaml
-# ✅ filter inside the workflow (turbo --affected or a job-level if:), e.g. a later eval job
+# ✅ filter inside the workflow (turbo --affected or a job-level if:), e.g. the eval job once its quota exists (next)
 jobs:
   ai-engine-eval:
     if: contains(github.event.pull_request.labels.*.name, 'eval')

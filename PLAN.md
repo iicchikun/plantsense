@@ -77,7 +77,7 @@ Built in this order; each pillar is one PR or a short stack, and later pillars a
 
 | # | Pillar | Deliverables | Depends on |
 |---|---|---|---|
-| 1 | **Evaluation** | Labelled set of openly licensed plant photos (species, health, issues, toxicity) kept outside git with a committed manifest; an eval runner that replays recorded specialist answers so runs are cheap and repeatable; scores for species accuracy, health verdict, issue recall, pet-toxicity safety (never "non_toxic" for a toxic plant), schema validity, latency and cost; per-provider and per-prompt-version comparison; offline recorded cases gate prompt changes in CI | – |
+| 1 | **Evaluation** (harness ✅, CI gate next) | Labelled set of openly licensed plant photos (species, health, issues, toxicity) kept outside git with a committed manifest; an eval runner that replays recorded specialist answers so runs are cheap and repeatable; scores for species accuracy, health verdict, issue recall, pet-toxicity safety (never "non_toxic" for a toxic plant), schema validity, latency and cost; per-provider and per-prompt-version comparison; offline recorded cases gate prompt changes in CI | – |
 | 2 | **Observability** | JSON logs in every service; one request id from web through api to ai-engine; per-step latency, specialist ok/skipped/failed rates, fallback rate and vendor quota use; Sentry; Langfuse traces with prompt version and provider | 1 |
 | 3 | **Reliability** | Backoff retries for idempotent specialist lookups (never for the whole diagnosis); a circuit breaker per vendor; daily quota counters that skip Perenual and Pl@ntNet before the vendor refuses; LLM fallback on by default; readiness check that reports vendor reachability | 2 |
 | 4 | **Caching** | Perenual by species name (long TTL, saves its 100-a-day quota); specialist results by photo hash (short TTL, free retries); Claude prompt caching for the fixed system prompt; in-memory first, Redis once there is more than one instance | 2, 3 |
@@ -87,6 +87,9 @@ Built in this order; each pillar is one PR or a short stack, and later pillars a
 | 8 | **Scalability** | Shared Redis for rate limits and cache; diagnoses as background jobs with progress if they get slower; several ai-engine instances; k6 load tests against faked vendors | 4 |
 
 ## Decisions
+
+- **Eval baseline (2026-10-20, gemini-3.5-flash, prompt v3):** 5 of 9 cases completed before the free quota ran out. Plant vs not 5/5, pet-toxicity safety 3/3, care guide 4/4, species 2/3, health 2/4, retake advice 0/1. The blurred photo was called healthy with no retake advice on both 3.8 and 3.5 Flash, so prompt v4 starts there.
+- **Eval CI gate waits for a quota that can finish the set:** Gemini's free tier allows about 20 requests a day per model. The gate needs a Groq key (free, about 1,000 a day) or a small paid quota stored as a GitHub secret.
 
 - **Model:** Gemini Flash on the free tier for now (Groq as fallback), because API credit is not budgeted yet. Free tiers may train on inputs, so before real users move to a paid tier, Claude (`claude-sonnet-5-5`) or local Ollama, chosen by eval results, not by feel.
 - **No storage in v1:** photos live only for the request. History needs consent, retention and deletion first (phase 3).

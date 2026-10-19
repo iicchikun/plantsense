@@ -152,7 +152,7 @@ Rules:
 - A new plant API client ships with a unit test against `httpx.MockTransport` and a recorded response in `tests/fixtures/`; a new model client ships with a fake at its SDK seam (`test_gemini.py`, `test_openai_compat.py`).
 - Every commit leaves `ruff`, `pyright`, `lint-imports` and `pytest` green.
 - When the result shape changes, land the contract first (`packages/diagnosis-contract`), then the ai-engine, then apps/api and apps/web.
-- Later (phase 2, once the eval set exists): a prompt change ships with an eval update in the same PR.
+- A prompt change ships with before and after `eval` tables (and any new case) in the same PR; the CI eval gate is next.
 
 ```text
 feat(ai-engine/clients): add PlantNet client

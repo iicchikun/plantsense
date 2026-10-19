@@ -77,8 +77,21 @@ Set `AIE_LLM_FALLBACK` to a second provider to answer when the first is rate lim
 - **Without Plant.id there is no dedicated disease model.** The LLM judges disease from the photos alone and Pl@ntNet only names species. In a real test with a Wikimedia photo labelled "powdery mildew on maple leaf", Gemini and Pl@ntNet (70%) independently identified a white poplar leaf, whose felted white underside looks like mildew; the label is likely wrong, but the case shows how close the two look. Plant.id's health assessment is trained on plant diseases; add its key for real use.
 - **Perenual's free plan covers species IDs 1–3000, which run alphabetically:** roughly genera A to Fi (Japanese maple yes; Monstera and tomato no). Other plants show "Not in Perenual's free species list" and the LLM writes the care guide on its own.
 - Perenual needs a species name from Plant.id or Pl@ntNet, so without either key it is skipped.
-- Free-tier quotas are per project and change; `AIE_LLM_FALLBACK` keeps checks working when Gemini's quota runs out.
+- **Gemini's free tier is small and per model.** In October 2026, `gemini-flash-latest` (Gemini 3.8 Flash) allowed 20 requests a day per project, and quick bursts got 429 or 503 errors. Each model has its own quota, so `AIE_GEMINI_MODEL` (e.g. `gemini-3.5-flash` or `gemini-flash-lite-latest`) and `AIE_LLM_FALLBACK` keep checks working; check your limits at https://ai.dev/rate-limit.
 - A check takes about 15–20 seconds.
+
+## Evaluation
+
+A labelled set of plant photos (diseases, healthy pet-toxic plants, multi-photo, blurred, not a plant) measures diagnosis quality. Cases live in `apps/ai-engine/evals/cases/`; photos are openly licensed, listed with URL and checksum in `apps/ai-engine/evals/photos.yaml`, and kept out of git in `test-data/eval/`.
+
+```bash
+pnpm --filter @repo/ai-engine eval:fetch     # download and verify the photos
+pnpm --filter @repo/ai-engine eval:record    # re-record Pl@ntNet / Perenual / Plant.id answers (uses their quotas)
+pnpm --filter @repo/ai-engine eval           # run the configured LLM on recorded answers and score it
+AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval -- --only aloe-etiolated
+```
+
+Scores: plant or not, species, health verdict, expected issue found, pet-toxicity safety (a toxic plant is never reported safe), care guide present, retake advice, seconds. Reports are saved in `test-data/eval-runs/`. One case at a time with a pause, because free tiers allow only a few requests a minute.
 
 ## Checks
 

@@ -1,7 +1,7 @@
 # Test strategy: pyramid, ATOM layers, data, flakiness
 
 How much of each test kind we write, where it lives, and the rules that keep the suite fast and trusted.
-Versions in use: Vitest 5.0.x, pytest 9.1.x, pytest-asyncio 1.4.x. Playwright and evals are phase 2.
+Versions in use: Vitest 5.0.x, pytest 9.1.x, pytest-asyncio 1.4.x. Playwright is phase 2; the eval harness exists and runs by hand, its CI gate is next.
 
 ## Follow the pyramid for this repo
 
@@ -13,7 +13,7 @@ Versions in use: Vitest 5.0.x, pytest 9.1.x, pytest-asyncio 1.4.x. Playwright an
 | Integration (organisms, routes, the ai-engine client, vendor clients, the diagnose job with fakes) | Vitest + RTL, `app.request`, pytest + `ASGITransport`/`MockTransport` | some | every PR and main |
 | Contract (OpenAPI, diagnosis-contract) | codegen drift check + Vitest + pytest | small, always on | every PR and main |
 | E2E (photo upload → result, error states) | Playwright, ai-engine faked | critical paths only | phase 2 |
-| Diagnosis evals | pytest + real vendors + judge | golden set | phase 2, on prompt/model/contract change |
+| Diagnosis evals | `apps/ai-engine/evals` (recorded vendors, real model, deterministic scores; judge next) | golden set (9 cases) | by hand on prompt/model/contract change; CI gate next |
 
 ```text
 ❌ 20 Playwright specs that each check one button's label
@@ -38,7 +38,7 @@ There is no database in v1, so there are no repository tests and no Testcontaine
 | api ai-engine client | Vitest with `vi.spyOn(globalThis, "fetch")` |
 | ai-engine core (`wrap_untrusted`, `token_matches`, `llm_cost_usd`) | pytest unit |
 | ai-engine clients, job, routes | `httpx.MockTransport`, fake async callables, `ASGITransport` + `dependency_overrides` |
-| ai-engine diagnosis quality | golden photo evals + judge (phase 2) |
+| ai-engine diagnosis quality | golden photo evals (`pnpm --filter @repo/ai-engine eval`); judge next |
 
 ```ts
 // ❌ testing a domain rule only through the whole route
@@ -78,7 +78,7 @@ from tests.factories import diagnosis, plant_id_evidence
 Test images and payloads:
 - Unit tests use a few magic bytes in code (`JPEG_BYTES` in the api, `JPEG` in `apps/ai-engine/tests/conftest.py`); vendors are mocked, so no real image is needed.
 - Recorded vendor payloads (`apps/ai-engine/tests/fixtures/plant_id_response.json`, `plantnet_response.json`, `perenual_species_list.json`, `perenual_details.json`) are the one shared-fixture exception: read-only, real shapes, never recorded from user photos.
-- Real photos appear only in the phase 2 eval set: our own or clearly licensed, never people, faces, house numbers or real GPS of a home.
+- Real photos appear only in the eval set: openly licensed, registered with url and sha256 in `apps/ai-engine/evals/photos.yaml`, downloaded to `test-data/eval/` and never committed; never people, faces, house numbers or real GPS of a home.
 
 ## Quarantine flaky tests within one day
 
@@ -110,7 +110,8 @@ jobs:
   contracts:  # codegen for api-client + diagnosis-contract, fail on git status changes, uv lock --check
   secrets:    # gitleaks CLI (pinned, sha256-checked) over the full history, --redact
   ci-ok:      # needs all three, if: always(); the one required check
-  # phase 2: e2e (Playwright against a fake ai-engine), evals (only when prompts, jobs, the model clients or diagnosis-contract change)
+  # phase 2: e2e (Playwright against a fake ai-engine)
+  # next: evals (only when prompts, jobs, the model clients, evals/ or diagnosis-contract change; needs a Groq key or paid quota as a secret)
 ```
 
 Rules:
