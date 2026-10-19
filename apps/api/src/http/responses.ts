@@ -11,8 +11,3 @@ export const problemResponse = (description: string) => ({
   description,
   content: { "application/problem+json": { schema: Problem } },
 });
-
-export const jsonBody = <T extends z.ZodType>(schema: T) => ({
-  required: true,
-  content: { "application/json": { schema } },
-});
