@@ -10,7 +10,9 @@ minimumReleaseAgeExclude:
 catalogMode: strict
 catalog:
   typescript: ~6.0.3
+  zod: ^4.6.7
   "@types/node": ^24.19.2
+  vitest: ^5.0.4
   eslint: ^10.12.0
   prettier: ^3.9.10
   "@eslint/js": ^10.0.1
