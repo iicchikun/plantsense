@@ -10,7 +10,7 @@ Claude is one of three diagnosis providers (`AIE_LLM_PROVIDER=claude`; the defau
 
 | Use | Model ID | $ in / out per 1M tokens | Notes |
 |---|---|---|---|
-| Diagnosis: reconcile Plant.id / PlantNet with the photos, write advice | `claude-sonnet-5-5` (`settings.claude_model`, `AIE_CLAUDE_MODEL`) | 2 / 10 | rejects non-default sampling params |
+| Diagnosis: reconcile Plant.id / PlantNet / Perenual with the photos, write advice | `claude-sonnet-5-5` (`settings.claude_model`, `AIE_CLAUDE_MODEL`) | 2 / 10 | rejects non-default sampling params |
 | Later (phase 2, with the eval set): eval judges, prompt authoring help | `claude-opus-5-5` | 4 / 20 | offline only; thinking cannot be disabled |
 
 Use the exact IDs above, with no date suffix. Prices live in `core/cost.py` `PRICES`; update them there when they change.
@@ -64,7 +64,7 @@ resp = await llm.beta.messages.parse(
 ```
 - `Diagnosis` is the generated model from `diagnosis_contract`. Its Zod source avoids numeric and length constraints so structured output accepts it.
 - The call goes through `llm.beta` because server-side fallback (`fallbacks="default"`) is a beta on the Claude API.
-- `system` is the text of `prompts/diagnose.system.v2.md`, the same prompt every provider gets, bound once in `deps.build_diagnosers`.
+- `system` is the text of `prompts/diagnose.system.v3.md`, the same prompt every provider gets, bound once in `deps.build_diagnosers`.
 
 ## Send photos as image blocks before the text
 
@@ -125,7 +125,7 @@ system = f"Today is {datetime.now()}. {prompt}"  # timestamp breaks every cache 
 # the system prompt is the fixed file text; photos and evidence change, so they go last
 messages=[{"role": "user", "content": [*map(_image, photos), evidence]}]
 ```
-- No `cache_control` is set today: the v2 system prompt is a few hundred tokens, below the minimum cacheable prefix.
+- No `cache_control` is set today: the v3 system prompt is a few hundred tokens, below the minimum cacheable prefix.
 - Add a `cache_control` breakpoint on the system block once the stable prefix is long enough, and check `usage.cache_read_input_tokens` (already logged in `llm.usage`).
 
 ## Check stop_reason before reading content
@@ -182,7 +182,7 @@ log.info("llm.usage", model=model, input_tokens=usage.input_tokens,
 - `core/cost.py` `llm_cost_usd` returns `None` for a model missing from `PRICES`; add the price when you add a model.
 - Log `resp.model`, the model that actually answered, since fallback can switch it.
 - Never log prompts, photos or answers.
-- Later (phase 2): send the same numbers plus the prompt version to Langfuse, and count Plant.id and PlantNet calls, which bill per request.
+- Later (phase 2): send the same numbers plus the prompt version to Langfuse, and count Plant.id and PlantNet calls, which bill per request, and Perenual calls (2 per check against the free plan's 100 a day).
 
 ## Count tokens with the API, not a local tokenizer
 

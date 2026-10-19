@@ -2,7 +2,7 @@
 
 Target: React 19.3 (ships with Next.js 16.4), React Compiler 1.0, TanStack Query 5, `MAX_PHOTOS` and result types from `@repo/diagnosis-contract`, `Problem` from `@repo/validators`. No react-hook-form, no Server Actions.
 
-Upload path: browser → `apps/api` `POST /v1/diagnoses` (multipart `images`) through `browserApi` (`@repo/api-client`) inside a TanStack `useMutation` → ai-engine. Nothing passes through a Next server. The browser never calls Plant.id, PlantNet or an LLM provider.
+Upload path: browser → `apps/api` `POST /v1/diagnoses` (multipart `images`) through `browserApi` (`@repo/api-client`) inside a TanStack `useMutation` → ai-engine. Nothing passes through a Next server. The browser never calls Plant.id, PlantNet, Perenual or an LLM provider.
 
 ## Post photos straight to apps/api with browserApi
 
@@ -32,7 +32,7 @@ async function diagnose(photos: readonly Blob[]): Promise<DiagnoseResponse> {
 export const useDiagnosis = () => useMutation({ mutationFn: diagnose });
 ```
 
-`toForm` appends each resized blob as `images` with name `photo-N.jpg`. Never auto-retry: each call bills Plant.id, PlantNet and the diagnosis model. Show `error.message` (the problem `title`) in a `role="alert"` and let the user press "Check my plant" again.
+`toForm` appends each resized blob as `images` with name `photo-N.jpg`. Never auto-retry: each call bills Plant.id, PlantNet and the diagnosis model and spends Perenual's daily quota. Show `error.message` (the problem `title`) in a `role="alert"` and let the user press "Check my plant" again.
 
 ## Capture photos with a plain file input
 

@@ -52,7 +52,7 @@ case "openai_compatible":
 
 **Why:** Switching provider must change who answers, not what they are asked or what shape comes back.
 
-- System prompt: `prompts/diagnose.system.v2.md` (`DIAGNOSE_PROMPT_VERSION`), loaded once by `jobs/assets.py`.
+- System prompt: `prompts/diagnose.system.v3.md` (`DIAGNOSE_PROMPT_VERSION` = 3), loaded once by `jobs/assets.py`.
 - User turn: every photo first, then `core.prompt.render_evidence(sources)` (the specialist results inside `wrap_untrusted`).
 - Output: the generated `Diagnosis`; every provider validates it strictly and never repairs JSON.
 - Never add provider-specific wording to the prompt; a prompt change is a new version for all three.
@@ -149,7 +149,7 @@ log.info("llm.usage", provider="gemini", model=model, input_tokens=..., output_t
 
 - The default (Gemini free tier) and Groq's free tier are for testing with your own photos.
 - Before real users: a paid Gemini or Groq tier, Claude, or a local Ollama.
-- Photos go only to Plant.id, PlantNet and the configured provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or local Ollama) and/or Anthropic. Changing the base URL changes who receives photos; treat it as adding a vendor.
+- Photos go only to Plant.id, PlantNet and the configured provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or local Ollama) and/or Anthropic. Perenual gets only a species name, never photos. Changing the base URL changes who receives photos; treat it as adding a vendor.
 
 ## Fake each SDK at the client seam in tests
 

@@ -12,7 +12,7 @@ const parsed = DiagnoseResponse.safeParse(await res.json())
 The upload schema reads only `images`; the contract schemas are `z.strictObject`, so extra fields fail validation.
 
 ## Rate limit by IP, stricter on costly flows (API4, API6)
-**Why:** every `POST /v1/diagnoses` pays Plant.id, PlantNet and the diagnosis model; one script can burn the budget.
+**Why:** every `POST /v1/diagnoses` pays Plant.id, PlantNet and the diagnosis model and uses 2 of Perenual's 100 free requests a day; one script can burn the budget.
 ```ts
 // ✅ apps/api/src/features/diagnoses/routes.ts: 20 checks per hour per IP
 const limit = createWindowLimiter({ max: 20, windowMs: 60 * 60_000 })

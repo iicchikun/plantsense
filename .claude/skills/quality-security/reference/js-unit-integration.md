@@ -56,7 +56,7 @@ vi.spyOn(globalThis, "fetch").mockResolvedValue(
 );
 ```
 
-Cover in organisms: the picker disables both inputs at `MAX_PHOTOS`, an unreadable file shows the `role="alert"` error, removing a thumbnail, the pending state, and `DiagnosisResult` for `healthy`, `unhealthy`, `uncertain` (with retake advice), `is_plant: false`, and a skipped or failed specialist. `createImageBitmap` and `OffscreenCanvas` do not exist in jsdom: unit-test `fitWithin` and stub `resizePhoto` in organism tests.
+Cover in organisms: the picker disables both inputs at `MAX_PHOTOS`, an unreadable file shows the `role="alert"` error, removing a thumbnail, the pending state, and `DiagnosisResult` for `healthy`, `unhealthy`, `uncertain` (with retake advice), `is_plant: false`, a skipped or failed specialist, and the Perenual section (care facts, "Not used: <reason>", hidden when `perenual` is absent). `createImageBitmap` and `OffscreenCanvas` do not exist in jsdom: unit-test `fitWithin` and stub `resizePhoto` in organism tests.
 
 ## Test Hono routes with `app.request`
 

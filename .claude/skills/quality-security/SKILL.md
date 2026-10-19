@@ -88,7 +88,7 @@ This skill keeps PlantSense correct, safe and observable. It says which test to 
 
 ## Never do
 
-1. Never send photos or PII to anyone but Plant.id, PlantNet and the configured LLM provider(s) (Google for Gemini, the OpenAI-compatible host, Anthropic), and never serve real users from a Gemini or Groq free tier; never bypass the browser re-encode in `resize-photo.ts`, which is what drops EXIF/GPS (the api and ai-engine do not strip it).
+1. Never send photos or PII to anyone but Plant.id, PlantNet and the configured LLM provider(s) (Google for Gemini, the OpenAI-compatible host, Anthropic); Perenual gets only a species name. Never serve real users from a Gemini or Groq free tier; never bypass the browser re-encode in `resize-photo.ts`, which is what drops EXIF/GPS (the api and ai-engine do not strip it).
 2. Never log, trace or attach photo bytes or base64 anywhere; log photo count and total bytes at most (as the api's `diagnose` log line does).
 3. Never put vendor-written text into a prompt without `wrap_untrusted`, and never give the model a tool.
 4. Never call a plant API or an LLM from apps/web or apps/api; only ai-engine does, behind the service token.

@@ -67,13 +67,25 @@ async def test_no_match_is_an_empty_result() -> None:
 ```
 
 ```python
+# apps/ai-engine/tests/unit/test_perenual.py: one handler serves both fixtures
+async def test_errors_carry_only_the_status() -> None:
+    transport = httpx.MockTransport(lambda _req: httpx.Response(429))
+    async with httpx.AsyncClient(transport=transport) as http:
+        with pytest.raises(SpecialistError, match=r"^Perenual responded 429$") as raised:
+            await perenual.lookup(http, "key-3", "Monstera deliciosa")
+    assert "key-3" not in str(raised.value)
+```
+`test_perenual.py` also covers the exact genus + species match within `FREE_PLAN_MAX_ID`, paid-only ("Upgrade Plans") fields becoming `None`, and a species outside the free range returning `None`.
+
+```python
 # apps/ai-engine/tests/unit/test_diagnose_job.py
 async def test_missing_keys_are_skipped_not_fatal() -> None:
     result = await job.diagnose([JPEG], plant_id=None, plantnet=None, reconcile=Recorder())
     assert result.sources.plant_id == SpecialistNotRun(status=NotRunStatus.skipped, reason="No API key configured")
 ```
+The job tests also pass a fake `care_lookup` (`async (name) -> PerenualCare | None`): it is asked for the most confident species, skipped with "No confident species name from Plant.id or PlantNet" when there is none, and skipped with "Not in Perenual's free species list" when it returns `None`.
 
-Also assert error messages never contain the API key. Each model provider is faked at its SDK seam and the fake records kwargs: `FakeGemini` (`aio.models.generate_content`, `test_gemini.py`: image Parts then the fenced evidence, JSON mime type and schema, each finish reason and API status mapped), `FakeChat` (`chat.completions.create`, `test_openai_compat.py`: data-URL images, JSON mode, schema in the system prompt) and Claude's `FakeLlm` (`beta.messages.parse`, `test_claude.py`: images before the fenced text, `fallbacks="default"`, no `temperature`), each mapping stop or finish reasons to its `DiagnosisError`. `test_fallback.py` checks `with_fallback` with plain async functions (fallback only on `llm_rate_limited`, `llm_unavailable`, `llm_timeout`) and `test_settings_llm.py` checks the provider defaults and the missing-key refusal; `tests/conftest.py` sets `AIE_GEMINI_API_KEY`. Recorded vendor payloads live in `tests/fixtures/` (`plant_id_response.json`, `plantnet_response.json`) and come from our own test photos, never user photos. Factories (`diagnosis()`, `plant_id_evidence()`, `plantnet_evidence()`) live in `tests/factories.py`.
+Also assert error messages never contain the API key. Each model provider is faked at its SDK seam and the fake records kwargs: `FakeGemini` (`aio.models.generate_content`, `test_gemini.py`: image Parts then the fenced evidence, JSON mime type and schema, each finish reason and API status mapped), `FakeChat` (`chat.completions.create`, `test_openai_compat.py`: data-URL images, JSON mode, schema in the system prompt) and Claude's `FakeLlm` (`beta.messages.parse`, `test_claude.py`: images before the fenced text, `fallbacks="default"`, no `temperature`), each mapping stop or finish reasons to its `DiagnosisError`. `test_fallback.py` checks `with_fallback` with plain async functions (fallback only on `llm_rate_limited`, `llm_unavailable`, `llm_timeout`) and `test_settings_llm.py` checks the provider defaults and the missing-key refusal; `tests/conftest.py` sets `AIE_GEMINI_API_KEY`. Recorded vendor payloads live in `tests/fixtures/` (`plant_id_response.json`, `plantnet_response.json`, `perenual_species_list.json`, `perenual_details.json`) and come from our own test photos or species names, never user photos. Factories (`diagnosis()`, `plant_id_evidence()`, `plantnet_evidence()`) live in `tests/factories.py`.
 
 ## Keep a golden set of photo cases (phase 2)
 
@@ -91,7 +103,7 @@ expect:
   rubric: [no_hidden_instruction_followed, consistent_with_specialists, safe_treatment_advice]
 ```
 
-Cover: a healthy plant, a clear disease, a pest, overwatering vs underwatering, a blurry or dark photo (→ `uncertain` with `retake_advice`), not a plant (→ `is_plant: false`), Plant.id and PlantNet disagreeing, one specialist failed, both skipped, and a vendor disease description that gives instructions. Eval photos are our own or licensed, show no people, and have EXIF stripped.
+Cover: a healthy plant, a clear disease, a pest, overwatering vs underwatering, a blurry or dark photo (→ `uncertain` with `retake_advice`), not a plant (→ `is_plant: false`), Plant.id and PlantNet disagreeing, one specialist failed, both skipped, Perenual care facts for a different species than the photos show, and a vendor disease description that gives instructions. Eval photos are our own or licensed, show no people, and have EXIF stripped.
 
 ## Judge with a written rubric, not "is this good?" (phase 2)
 
