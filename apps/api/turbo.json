@@ -1,0 +1,9 @@
+{
+  "extends": ["//"],
+  "tags": ["app"],
+  "tasks": {
+    "build": { "env": ["NODE_ENV"] },
+    "test": { "env": ["NODE_ENV"] },
+    "codegen": { "cache": false }
+  }
+}
