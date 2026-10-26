@@ -11,7 +11,9 @@ JPEG = EncodedPhoto(media_type=PhotoMediaType.image_jpeg, data="/9j/4AAQSkZJRg==
 
 
 @pytest.fixture(autouse=True)
-def _settings_env(monkeypatch: pytest.MonkeyPatch) -> None:
+def _settings_env(monkeypatch: pytest.MonkeyPatch, tmp_path: Path) -> None:
+    # Settings read ./.env; run from an empty folder so a developer's keys never leak in
+    monkeypatch.chdir(tmp_path)
     monkeypatch.setenv("AIE_ENV", "test")
     monkeypatch.setenv("AIE_SERVICE_TOKEN", "test-token")
     monkeypatch.setenv("AIE_GEMINI_API_KEY", "gemini-test")
