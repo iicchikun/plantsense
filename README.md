@@ -65,7 +65,7 @@ To try it on your phone, open the web app over your LAN (or a tunnel) and add th
 | `AIE_LLM_PROVIDER` | Key | Cost | Notes |
 |---|---|---|---|
 | `gemini` (default) | `AIE_GEMINI_API_KEY` | free tier | Best free quality. Model: `AIE_GEMINI_MODEL` (`gemini-flash-latest`). |
-| `openai_compatible` | `AIE_OPENAI_COMPAT_API_KEY` | free tier (Groq) or free locally (Ollama) | Groq by default (`qwen/qwen3.6-27b`); for Ollama set `AIE_OPENAI_COMPAT_BASE_URL=http://localhost:11434/v1` and a vision model such as `qwen2.5vl:7b`. |
+| `openai_compatible` | `AIE_OPENAI_COMPAT_API_KEY` | free tier (Groq) or free locally (Ollama) | Groq by default (`qwen/qwen3.8-27b`); for Ollama set `AIE_OPENAI_COMPAT_BASE_URL=http://localhost:11434/v1` and a vision model such as `qwen2.5vl:7b`. |
 | `claude` | `AIE_ANTHROPIC_API_KEY` | paid API credits (separate from a Claude subscription) | Model: `AIE_CLAUDE_MODEL` (`claude-sonnet-5-5`). |
 
 Set `AIE_LLM_FALLBACK` to a second provider to answer when the first is rate limited, down or slow. The ai-engine refuses to start if a chosen provider has no key.
@@ -88,7 +88,7 @@ A labelled set of plant photos (diseases, healthy pet-toxic plants, multi-photo,
 pnpm --filter @repo/ai-engine eval:fetch     # download and verify the photos
 pnpm --filter @repo/ai-engine eval:record    # re-record Pl@ntNet / Perenual / Plant.id answers (uses their quotas)
 pnpm --filter @repo/ai-engine eval           # run the configured LLM on recorded answers and score it
-AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval -- --only aloe-etiolated
+AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval --only aloe-etiolated
 ```
 
 Scores: plant or not, species, health verdict, expected issue found, pet-toxicity safety (a toxic plant is never reported safe), care guide present, retake advice, seconds. Reports are saved in `test-data/eval-runs/`. One case at a time with a pause, because free tiers allow only a few requests a minute.

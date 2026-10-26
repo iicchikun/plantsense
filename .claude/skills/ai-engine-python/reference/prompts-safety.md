@@ -2,7 +2,7 @@
 
 ## Keep prompts in versioned files, never inline strings
 
-**Why:** A prompt change is a behaviour change. It needs a diff, a version number, and an eval run (`pnpm --filter @repo/ai-engine eval -- --prompt-version N`).
+**Why:** A prompt change is a behaviour change. It needs a diff, a version number, and an eval run (`pnpm --filter @repo/ai-engine eval --prompt-version N`).
 
 ❌ Wrong
 ```python

@@ -20,7 +20,7 @@ to `apps/api` over HTTP with a bearer service token, and it owns every model and
 Perenual (care facts by species name, never photos) and the configured diagnosis model. `apps/web` and `apps/api` never call a plant API or a model. Pinned versions as of
 2026-10-15: `fastapi==0.143.1`, `anthropic>=1.14,<2`, `google-genai>=2.31,<3`, `openai>=3.35,<4`, `pydantic~=2.14`,
 `httpx~=0.28`, `structlog~=26.1`, `ruff==0.17.0`, `pyright==1.1.414`, `pytest-asyncio~=1.4`. Diagnosis model:
-`AIE_LLM_PROVIDER` = `gemini` (default, `gemini-flash-latest`), `openai_compatible` (Groq `qwen/qwen3.6-27b` by
+`AIE_LLM_PROVIDER` = `gemini` (default, `gemini-flash-latest`), `openai_compatible` (Groq `qwen/qwen3.8-27b` by
 default, or Ollama) or `claude` (`claude-sonnet-5-5`), plus an optional `AIE_LLM_FALLBACK`. `claude-opus-5-5` only
 for offline work later (eval judges, a next step).
 

@@ -161,7 +161,7 @@ A case passes when it has no error and no check is `False`; `seconds` is the mod
 pnpm --filter @repo/ai-engine eval:fetch                     # photos into test-data/eval/
 pnpm --filter @repo/ai-engine eval:record -- --only <id>     # real vendor keys, spends their quota
 pnpm --filter @repo/ai-engine eval                           # configured provider on recorded answers
-pnpm --filter @repo/ai-engine eval -- --only aloe-etiolated --pace 20
+pnpm --filter @repo/ai-engine eval --only aloe-etiolated --pace 20
 ```
 - `run.py` replays `recordings/<id>.json` and calls only the configured model through `open_reconciler`, so a run measures the model and prompt, not the vendors. A case with no recording runs with both specialists "Not recorded"; record first.
 - Re-record only for a new case or a vendor client change; `record.py` uses `gather_sources` from the diagnose job with the real Plant.id, PlantNet and Perenual keys (Perenual's free plan is 100 requests a day).
@@ -174,9 +174,9 @@ pnpm --filter @repo/ai-engine eval -- --only aloe-etiolated --pace 20
 **Why:** With the specialist answers fixed, a score change has one cause: the model or the prompt.
 
 ```bash
-AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval -- --prompt-version 3
-AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval -- --prompt-version 4
-pnpm --filter @repo/ai-engine eval -- --provider openai_compatible
+AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval --prompt-version 3
+AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval --prompt-version 4
+pnpm --filter @repo/ai-engine eval --provider openai_compatible
 ```
 - Each run saves `test-data/eval-runs/<stamp>-<model>-p<version>.json` with `provider`, `model`, `prompt_version` and every score; compare two files, not two memories.
 - Change one thing per comparison: model, provider or prompt version.

@@ -156,9 +156,9 @@ scores = [await run_case(c, reconcile, pace_s) for c in cases]  # --pace, defaul
 **Why:** With specialist answers fixed, a score change has one cause.
 
 ```bash
-AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval -- --prompt-version 3
-AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval -- --prompt-version 4
-pnpm --filter @repo/ai-engine eval -- --provider openai_compatible --only dieffenbachia-blurred
+AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval --prompt-version 3
+AIE_GEMINI_MODEL=gemini-3.5-flash pnpm --filter @repo/ai-engine eval --prompt-version 4
+pnpm --filter @repo/ai-engine eval --provider openai_compatible --only dieffenbachia-blurred
 ```
 - Change one thing per comparison; put both tables in the PR.
 - Baseline (Oct 2026, `gemini-3.5-flash`, prompt v3, 5 of 9 cases): is_plant 5/5, pets_safe 3/3, care_present 4/4, species 2/3, health 2/4, retake 0/1. Misses: Monstera close-up called *Epipremnum pinnatum*, etiolated aloe and the blurred photo called healthy.
