@@ -1,6 +1,7 @@
 from types import SimpleNamespace
 from typing import Any, cast
 
+import httpx
 import pytest
 from google import genai
 from google.genai import errors, types
@@ -67,6 +68,14 @@ async def test_unusable_answers_raise(finish: types.FinishReason, text: str, cod
     with pytest.raises(DiagnosisError) as raised:
         await _reconcile(FakeGemini(text=text, finish=finish))
     assert raised.value.code == code
+
+
+async def test_an_unreachable_model_is_a_recoverable_error() -> None:
+    llm = FakeGemini()
+    llm.error = httpx.ConnectError("refused")
+    with pytest.raises(DiagnosisError) as raised:
+        await _reconcile(llm)
+    assert raised.value.code == "llm_unavailable"
 
 
 @pytest.mark.parametrize(("status", "code"), [(429, "llm_rate_limited"), (503, "llm_unavailable")])

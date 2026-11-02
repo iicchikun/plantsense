@@ -68,6 +68,8 @@ async def reconcile(
         )
     except httpx.TimeoutException as e:
         raise DiagnosisError("llm_timeout", 504, "The diagnosis took too long") from e
+    except httpx.TransportError as e:
+        raise DiagnosisError("llm_unavailable", 503, "The model is unavailable") from e
     except errors.APIError as e:
         if e.code == 429:  # noqa: PLR2004 (HTTP status)
             raise DiagnosisError("llm_rate_limited", 503, "Too many checks right now") from e

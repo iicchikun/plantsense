@@ -1,11 +1,14 @@
 from types import SimpleNamespace
 from typing import Any, cast
 
+import httpx2
 import openai
 import pytest
+from pydantic import SecretStr
 
-from ai_engine.clients import openai_compat
+from ai_engine.clients import gemini, openai_compat
 from ai_engine.core.errors import DiagnosisError
+from ai_engine.jobs.diagnose import DIAGNOSE_BUDGET_S
 from tests.conftest import JPEG
 from tests.factories import diagnosis, sources
 
@@ -34,6 +37,12 @@ async def _reconcile(llm: FakeChat) -> object:
     )
 
 
+def test_client_fails_fast_so_the_fallback_fits_in_the_budget() -> None:
+    client = openai_compat.openai_compat_client("https://example.test/v1", SecretStr("key"))
+    assert client.max_retries == 0
+    assert openai_compat.TIMEOUT_S + gemini.TIMEOUT_MS / 1000 < DIAGNOSE_BUDGET_S
+
+
 async def test_sends_data_url_images_in_json_mode_with_the_schema() -> None:
     llm = FakeChat(diagnosis().model_dump_json())
     assert await _reconcile(llm) == diagnosis()
@@ -57,3 +66,16 @@ async def test_unusable_answers_raise(content: str | None, finish: str, code: st
     with pytest.raises(DiagnosisError) as raised:
         await _reconcile(FakeChat(content, finish))
     assert raised.value.code == code
+
+
+async def test_an_unreachable_host_is_a_recoverable_error() -> None:
+    llm = FakeChat(None)
+
+    async def refuse(**_kwargs: Any) -> SimpleNamespace:
+        request = httpx2.Request("POST", "https://example.test/v1/chat/completions")
+        raise openai.APIConnectionError(request=request)
+
+    llm.chat = SimpleNamespace(completions=SimpleNamespace(create=refuse))
+    with pytest.raises(DiagnosisError) as raised:
+        await _reconcile(llm)
+    assert raised.value.code == "llm_unavailable"
