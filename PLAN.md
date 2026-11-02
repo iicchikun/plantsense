@@ -2,7 +2,7 @@
 
 What ships in v1 (and what is cut) is in `V1_SCOPE.md`.
 
-A phone-first web app: take or pick one to three photos of a plant, get back what it is, whether it looks healthy (with the likely issues and the evidence for each), practical next steps, and how to care for it. Specialist plant models name the species, suggest diseases and supply care facts; a vision LLM (Gemini by default) checks those against the photos and writes the profile, diagnosis and care guide.
+A phone-first web app: take or pick one to three photos of a plant, get back what it is, whether it looks healthy (with the likely issues and the evidence for each), practical next steps, and how to care for it. Specialist plant models name the species, suggest diseases and supply care facts; a vision LLM (Groq by default, Gemini as fallback) checks those against the photos and writes the profile, diagnosis and care guide.
 
 ## Architecture
 
@@ -27,7 +27,7 @@ apps/web (Next.js) ── REST/OpenAPI ──► apps/api (Hono) ── HTTP + s
 | Monorepo | pnpm workspaces + Turborepo; uv workspace for Python |
 | Web | Next.js App Router, React, TypeScript, Tailwind, shadcn/ui on Base UI, TanStack Query |
 | API | Hono + @hono/zod-openapi, Zod, pino |
-| AI engine | Python, FastAPI, httpx; LLM via google-genai (Gemini, default), openai SDK (Groq, Ollama, OpenRouter) or Anthropic SDK (Claude) |
+| AI engine | Python, FastAPI, httpx; LLM via openai SDK (Groq main; Ollama, OpenRouter), google-genai (Gemini fallback) or Anthropic SDK (Claude) |
 | Plant models | Plant.id v3 (Kindwise) identification with `health: "all"`, Pl@ntNet v2 identify |
 | Hosting | Vercel (web), Fly/Railway/Cloud Run (api, ai-engine) |
 | Observability | Sentry, OpenTelemetry, Langfuse (later) |
@@ -91,6 +91,6 @@ Built in this order; each pillar is one PR or a short stack, and later pillars a
 - **Eval baseline (2026-10-26, prompt v3):** Groq `qwen/qwen3.8-27b` completed 9/9 cases and fully passed 6: plant vs not 9/9, species 6/7, health 6/8, issues 4/4, pet-toxicity safety 3/4, care guide 7/8, retake advice 1/1. Gemini `gemini-flash-latest` completed only 3/9 (6 overload or rate-limit errors) and fully passed 2. Prompt v4 targets: a care guide and toxicity warning even when the species is unsure (Monstera got neither on Groq), "uncertain" on bad photos, and spotting etiolation.
 - **Eval CI gate runs on Groq:** Gemini's free tier allows about 20 requests a day per model and fails under load, so it cannot finish the set. The gate uses a Groq key stored as a GitHub secret.
 
-- **Model:** Gemini Flash on the free tier for now (Groq as fallback), because API credit is not budgeted yet. Free tiers may train on inputs, so before real users move to a paid tier, Claude (`claude-sonnet-5-5`) or local Ollama, chosen by eval results, not by feel.
+- **Model:** Groq `qwen/qwen3.8-27b` on the free tier as the main model, Gemini `gemini-flash-lite-latest` as the fallback, chosen from eval results (2026-11-02: Groq fully passed 6/9 and named 4/4 expected issues; Lite 3/9 and 1/4 but 4/4 on pet-toxicity safety). Free tiers may train on inputs, so before real users move to a paid tier, Claude (`claude-sonnet-5-5`) or local Ollama, again chosen by eval results.
 - **No storage in v1:** photos live only for the request. History needs consent, retention and deletion first (phase 3).
-- **Specialists are optional:** the app works with only the LLM key (a free Gemini key), so local dev needs one key.
+- **Specialists are optional:** the app works with only one LLM key; leave `AIE_LLM_FALLBACK` empty and set `AIE_LLM_PROVIDER` to match.

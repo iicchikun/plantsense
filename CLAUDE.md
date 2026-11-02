@@ -28,7 +28,7 @@ pnpm turbo run lint typecheck test build    # what CI runs
 pnpm codegen                                # OpenAPI spec + TS client, diagnosis-contract Zod → JSON Schema + Pydantic
 ```
 
-Copy each app's `.env.example` to `.env`. The ai-engine needs the key of its diagnosis model (`AIE_LLM_PROVIDER`: Gemini by default, so `AIE_GEMINI_API_KEY`); Plant.id and PlantNet keys are optional and the model works from the photos alone without them. uv must be 0.13.x (root `pyproject.toml` enforces it).
+Copy each app's `.env.example` to `.env`. The ai-engine needs the keys of its diagnosis models (`.env.example` uses Groq, `AIE_OPENAI_COMPAT_API_KEY`, with Gemini as `AIE_LLM_FALLBACK`, `AIE_GEMINI_API_KEY`); Plant.id and PlantNet keys are optional and the model works from the photos alone without them. uv must be 0.13.x (root `pyproject.toml` enforces it).
 
 ## Rules that always apply
 
