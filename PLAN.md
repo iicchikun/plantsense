@@ -88,7 +88,7 @@ Built in this order; each pillar is one PR or a short stack, and later pillars a
 
 ## Decisions
 
-- **Eval baseline (2026-10-26, prompt v3):** Groq `qwen/qwen3.8-27b` completed 9/9 cases and fully passed 6: plant vs not 9/9, species 6/7, health 6/8, issues 4/4, pet-toxicity safety 3/4, care guide 7/8, retake advice 1/1. Gemini `gemini-flash-latest` completed only 3/9 (6 overload or rate-limit errors) and fully passed 2. Prompt v4 targets: a care guide and toxicity warning even when the species is unsure (Monstera got neither on Groq), "uncertain" on bad photos, and spotting etiolation.
+- **Prompt v4 is the default (eval, 2026-11-02, Groq `qwen/qwen3.8-27b`, 2 completed runs per prompt):** pet-toxicity safety 6/8 → 8/8, care guide 14/16 → 15/15, health 11/16 → 14/15, retake advice 1/2 → 2/2, fully passed 10/18 → 12/17; expected issue 7/8 → 6/8 and species 12/14 → 10/13 slipped by one or two cases. The Monstera close-up is still misidentified on every run. Gemini `gemini-flash-latest` completed only 3/9 cases on v3.
 - **Eval CI gate runs on Groq:** Gemini's free tier allows about 20 requests a day per model and fails under load, so it cannot finish the set. The gate uses a Groq key stored as a GitHub secret.
 
 - **Model:** Groq `qwen/qwen3.8-27b` on the free tier as the main model, Gemini `gemini-flash-lite-latest` as the fallback, chosen from eval results (2026-11-02: Groq fully passed 6/9 and named 4/4 expected issues; Lite 3/9 and 1/4 but 4/4 on pet-toxicity safety). Free tiers may train on inputs, so before real users move to a paid tier, Claude (`claude-sonnet-5-5`) or local Ollama, again chosen by eval results.

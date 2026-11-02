@@ -64,7 +64,7 @@ resp = await llm.beta.messages.parse(
 ```
 - `Diagnosis` is the generated model from `diagnosis_contract`. Its Zod source avoids numeric and length constraints so structured output accepts it.
 - The call goes through `llm.beta` because server-side fallback (`fallbacks="default"`) is a beta on the Claude API.
-- `system` is the text of `prompts/diagnose.system.v3.md`, the same prompt every provider gets, bound once in `deps.build_diagnosers`.
+- `system` is the text of `prompts/diagnose.system.v4.md`, the same prompt every provider gets, bound once in `deps.build_diagnosers`.
 
 ## Send photos as image blocks before the text
 
