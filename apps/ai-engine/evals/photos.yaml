@@ -1,0 +1,60 @@
+# Eval photos: never committed. `pnpm --filter @repo/ai-engine eval:fetch` downloads them into
+# test-data/eval/ and checks each sha256; derived photos are rebuilt locally from their source.
+photos:
+  zucchini-powdery-mildew.jpg:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Cucurbita_pepo_%27Zucchini_Grey%27_%28semiller%C3%ADa_Florensa%29_-_first_signs_of_powdery_mildew_%28oidio%29_on_a_%22mottled_leaf%22.jpg/1280px-Cucurbita_pepo_%27Zucchini_Grey%27_%28semiller%C3%ADa_Florensa%29_-_first_signs_of_powdery_mildew_%28oidio%29_on_a_%22mottled_leaf%22.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Cucurbita_pepo_%27Zucchini_Grey%27_(semiller%C3%ADa_Florensa)_-_first_signs_of_powdery_mildew_(oidio)_on_a_%22mottled_leaf%22.jpg"
+    license: CC0
+    author: "RoRo"
+    sha256: 73ba2aa80bc9ea20a32c919764e0bdb3c41efa1311859263cd904933be7c9ba2
+  tomato-late-blight-lesions.jpg:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/Tomato_late_blight_leaf_sporulating_lesions_1_%285816170621%29.jpg/1280px-Tomato_late_blight_leaf_sporulating_lesions_1_%285816170621%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Tomato_late_blight_leaf_sporulating_lesions_1_(5816170621).jpg"
+    license: CC0
+    author: "Scot Nelson from Honolulu,"
+    sha256: 8d138eac1cd820f905cd5f4382c38a895ace481a40b84411814144990e6f6acd
+  tomato-late-blight-curling.jpg:
+    url: "https://upload.wikimedia.org/wikipedia/commons/0/0a/Toomato_late_blight_leaf_curling_%285816170789%29.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Toomato_late_blight_leaf_curling_(5816170789).jpg"
+    license: CC0
+    author: "Scot Nelson from Honolulu,"
+    sha256: 3719597b59e40863b98d8ae2ccbeb19798f57a0056c96639ce2ebe24b2b550a4
+  rose-black-spot.jpg:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Black_spot.jpg/1280px-Black_spot.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Black_spot.jpg"
+    license: Public domain
+    author: ""
+    sha256: 624e73ca96d577a9d2c00757494e3bbbcdef267c4e8300304e78f08ec241274a
+  monstera-deliciosa.jpg:
+    url: "https://upload.wikimedia.org/wikipedia/commons/5/53/Macroscopic_picture_of_Monstera_Deliciosa.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Macroscopic_picture_of_Monstera_Deliciosa.jpg"
+    license: CC BY 4.0
+    author: '<a href="//commons.wikimedia.org/w/index.php?title=User:Iva508&amp;action=edit&a'
+    sha256: 4a2aa6823e5319ad80a92c135921b404724f23e9a951ac9b45217ca3133e3ecb
+  dieffenbachia.jpg:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Dieffenbachia_houseplant.jpg/1280px-Dieffenbachia_houseplant.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Dieffenbachia_houseplant.jpg"
+    license: CC BY-SA 4.0
+    author: '<a href="//commons.wikimedia.org/w/index.php?title=User:ViterbiAlg&amp;action=ed'
+    sha256: cc6504b90904ce4d82bc0c3eee8b8ffec59eb46e7a6000f948a6d6db88eb2183
+  cat-black-sitting.jpg:
+    url: "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Domestic_Cat_Black_Sitting.jpg/1280px-Domestic_Cat_Black_Sitting.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Domestic_Cat_Black_Sitting.jpg"
+    license: CC BY 4.0
+    author: "Anish Anilkumar"
+    sha256: 20c072e555dec811902eb1c07bfda2b1be68429123e1f71af7b7aabceae00b23
+  aloe-vera.jpg:
+    url: "https://upload.wikimedia.org/wikipedia/commons/thumb/d/d9/Aloe_Vera_Plant.JPG/1280px-Aloe_Vera_Plant.JPG"
+    page: "https://commons.wikimedia.org/wiki/File:Aloe_Vera_Plant.JPG"
+    license: CC0
+    author: ""
+    sha256: 9ece843627df7f26e1d11484ee0f820833706ea53e7b6b6e856aac7a306ccd2b
+  maple-powdery-mildew.jpg:
+    url: "https://upload.wikimedia.org/wikipedia/commons/thumb/1/17/Powdery_mildew_on_maple_leaf.jpg/1280px-Powdery_mildew_on_maple_leaf.jpg"
+    page: "https://commons.wikimedia.org/wiki/File:Powdery_mildew_on_maple_leaf.jpg"
+    license: CC BY-SA 4.0
+    author: ""
+    sha256: cdd5e1b8972baaf3d2091368b97af8b0d3fb470e80e5f1746eea8856d3f509ae
+  dieffenbachia-blurred.jpg:
+    derived_from: dieffenbachia.jpg
+    transform: blur

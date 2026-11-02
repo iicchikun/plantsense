@@ -18,3 +18,6 @@ __pycache__/
 .import_linter_cache/
 .DS_Store
 .vercel
+
+# Local eval photos and run reports; never committed (sources are in apps/ai-engine/evals/photos.yaml)
+test-data/

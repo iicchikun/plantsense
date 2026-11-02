@@ -169,7 +169,7 @@ class Settings(BaseSettings):
     gemini_model: str = "gemini-flash-latest"
     openai_compat_base_url: str = "https://api.groq.com/openai/v1"
     openai_compat_api_key: SecretStr | None = None
-    openai_compat_model: str = "qwen/qwen3.6-27b"
+    openai_compat_model: str = "qwen/qwen3.8-27b"
     anthropic_api_key: SecretStr | None = None
     claude_model: str = "claude-sonnet-5-5"
     plant_id_api_key: SecretStr | None = None  # specialist skipped while unset

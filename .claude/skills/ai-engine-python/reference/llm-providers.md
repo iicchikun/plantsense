@@ -5,7 +5,7 @@ The diagnosis is written by one configured model. `AIE_LLM_PROVIDER` picks it: `
 | Provider | Client module | Key | Model setting (default) | Other settings |
 |---|---|---|---|---|
 | `gemini` | `clients/gemini.py` (google-genai) | `AIE_GEMINI_API_KEY` | `AIE_GEMINI_MODEL` (`gemini-flash-latest`) | |
-| `openai_compatible` | `clients/openai_compat.py` (openai `AsyncOpenAI`) | `AIE_OPENAI_COMPAT_API_KEY` | `AIE_OPENAI_COMPAT_MODEL` (`qwen/qwen3.6-27b`) | `AIE_OPENAI_COMPAT_BASE_URL` (`https://api.groq.com/openai/v1`; Ollama: `http://localhost:11434/v1`) |
+| `openai_compatible` | `clients/openai_compat.py` (openai `AsyncOpenAI`) | `AIE_OPENAI_COMPAT_API_KEY` | `AIE_OPENAI_COMPAT_MODEL` (`qwen/qwen3.8-27b`) | `AIE_OPENAI_COMPAT_BASE_URL` (`https://api.groq.com/openai/v1`; Ollama: `http://localhost:11434/v1`) |
 | `claude` | `clients/claude.py` (anthropic) | `AIE_ANTHROPIC_API_KEY` | `AIE_CLAUDE_MODEL` (`claude-sonnet-5-5`) | |
 
 ## Pick the provider in settings and refuse to start without its key
@@ -149,6 +149,7 @@ log.info("llm.usage", provider="gemini", model=model, input_tokens=..., output_t
 
 - The default (Gemini free tier) and Groq's free tier are for testing with your own photos.
 - Before real users: a paid Gemini or Groq tier, Claude, or a local Ollama.
+- Gemini's free tier is about 20 requests a day per project per model (Oct 2026, `gemini-flash-latest`) and bursts get 429/503; each model has its own quota, and `gemini-2.5-*` is closed to new users. Groq's free tier allows about 1,000 a day.
 - Photos go only to Plant.id, PlantNet and the configured provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or local Ollama) and/or Anthropic. Perenual gets only a species name, never photos. Changing the base URL changes who receives photos; treat it as adding a vendor.
 
 ## Fake each SDK at the client seam in tests

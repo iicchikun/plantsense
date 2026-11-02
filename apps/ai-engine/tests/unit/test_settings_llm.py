@@ -22,4 +22,4 @@ def test_accepts_groq_as_fallback_when_its_key_is_set(monkeypatch: pytest.Monkey
     monkeypatch.setenv("AIE_OPENAI_COMPAT_API_KEY", "gsk-test")
     settings = Settings()  # pyright: ignore[reportCallIssue]
     assert settings.openai_compat_base_url == "https://api.groq.com/openai/v1"
-    assert settings.openai_compat_model == "qwen/qwen3.6-27b"
+    assert settings.openai_compat_model == "qwen/qwen3.8-27b"

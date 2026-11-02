@@ -11,7 +11,7 @@ Claude is one of three diagnosis providers (`AIE_LLM_PROVIDER=claude`; the defau
 | Use | Model ID | $ in / out per 1M tokens | Notes |
 |---|---|---|---|
 | Diagnosis: reconcile Plant.id / PlantNet / Perenual with the photos, write advice | `claude-sonnet-5-5` (`settings.claude_model`, `AIE_CLAUDE_MODEL`) | 2 / 10 | rejects non-default sampling params |
-| Later (phase 2, with the eval set): eval judges, prompt authoring help | `claude-opus-5-5` | 4 / 20 | offline only; thinking cannot be disabled |
+| Later (next step for the eval harness): eval judges, prompt authoring help | `claude-opus-5-5` | 4 / 20 | offline only; thinking cannot be disabled |
 
 Use the exact IDs above, with no date suffix. Prices live in `core/cost.py` `PRICES`; update them there when they change.
 

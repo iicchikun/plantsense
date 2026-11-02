@@ -1,0 +1,47 @@
+{
+  "recorded_at": "2026-10-19T13:50:52+00:00",
+  "sources": {
+    "plant_id": {
+      "status": "skipped",
+      "reason": "No API key configured"
+    },
+    "plantnet": {
+      "status": "ok",
+      "data": {
+        "species": [
+          {
+            "scientific_name": "Dieffenbachia seguine",
+            "common_names": [
+              "Dumb cane",
+              "Dumbcane",
+              "Mother in-law-plant"
+            ],
+            "probability": 0.24967
+          },
+          {
+            "scientific_name": "Spathiphyllum wallisii",
+            "common_names": [
+              "Peace lily",
+              "اسپاتی فیلوم",
+              "Peach lily"
+            ],
+            "probability": 0.13824
+          },
+          {
+            "scientific_name": "Spathiphyllum blandum",
+            "common_names": [
+              "Peace Lily",
+              "Entisar",
+              "Oblong peace lily"
+            ],
+            "probability": 0.07085
+          }
+        ]
+      }
+    },
+    "perenual": {
+      "status": "skipped",
+      "reason": "removed_from_history"
+    }
+  }
+}

@@ -1,0 +1,47 @@
+{
+  "recorded_at": "2026-10-19T13:50:57+00:00",
+  "sources": {
+    "plant_id": {
+      "status": "skipped",
+      "reason": "No API key configured"
+    },
+    "plantnet": {
+      "status": "ok",
+      "data": {
+        "species": [
+          {
+            "scientific_name": "Populus alba",
+            "common_names": [
+              "White poplar",
+              "Silver leaf Poplar",
+              "Silver poplar"
+            ],
+            "probability": 0.73263
+          },
+          {
+            "scientific_name": "Populus × canescens",
+            "common_names": [
+              "Grey poplar",
+              "Gray poplar",
+              "Matchwood poplar"
+            ],
+            "probability": 0.19722
+          },
+          {
+            "scientific_name": "Platanus racemosa",
+            "common_names": [
+              "California sycamore",
+              "Western sycamore",
+              "California Buttonwood"
+            ],
+            "probability": 0.00866
+          }
+        ]
+      }
+    },
+    "perenual": {
+      "status": "skipped",
+      "reason": "removed_from_history"
+    }
+  }
+}

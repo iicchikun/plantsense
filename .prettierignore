@@ -6,3 +6,4 @@ openapi.json
 *.md
 packages/diagnosis-contract/schema/
 packages/diagnosis-contract/py/
+test-data/

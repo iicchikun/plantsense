@@ -33,7 +33,7 @@ def _required(secret: SecretStr | None) -> SecretStr:
     return secret
 
 
-async def _reconciler(
+async def open_reconciler(
     provider: LlmProvider, settings: Settings, system: str, stack: AsyncExitStack
 ) -> Reconcile:
     """Opens the provider's client on the stack, so the lifespan closes it."""
@@ -68,9 +68,9 @@ async def build_diagnosers(
 ) -> Diagnosers:
     plant_id_key, plantnet_key = _key(settings.plant_id_api_key), _key(settings.plantnet_api_key)
     perenual_key = _key(settings.perenual_api_key)
-    primary = await _reconciler(settings.llm_provider, settings, system, stack)
+    primary = await open_reconciler(settings.llm_provider, settings, system, stack)
     fallback = (
-        await _reconciler(settings.llm_fallback, settings, system, stack)
+        await open_reconciler(settings.llm_fallback, settings, system, stack)
         if settings.llm_fallback and settings.llm_fallback != settings.llm_provider
         else None
     )

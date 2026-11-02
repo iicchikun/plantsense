@@ -27,7 +27,7 @@ class FakeChat:
 async def _reconcile(llm: FakeChat) -> object:
     return await openai_compat.reconcile(
         cast("openai.AsyncOpenAI", llm),
-        model="qwen/qwen3.6-27b",
+        model="qwen/qwen3.8-27b",
         system="system",
         photos=[JPEG],
         sources=sources(),

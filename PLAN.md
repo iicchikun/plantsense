@@ -64,14 +64,32 @@ Applied in every app; full method in `.claude/skills/atom-approach`.
 
 ## Phases
 
-| Phase | Ships | Size |
+| Phase | Ships | Status |
 |---|---|---|
-| 0. Foundation | Repo scaffold, shared config, skills, CI | 1–2 days |
-| 1. Diagnose v1 | Contract, ai-engine diagnose job, api edge, web camera + result screen, plant profile + care guide | 1 week |
-| 2. Hardening | Eval set of real plant photos, prompt tuning, latency and cost tracking, PWA install, Sentry | 3–5 days |
-| 3. Accounts + history | Better Auth, Postgres + Drizzle, saved scans with opt-in photo storage and deletion | 1–2 weeks |
+| 0. Foundation | Repo scaffold, shared config, skills, CI | ✅ merged (#1) |
+| 1. Diagnose v1 | Contract, ai-engine diagnose job, api edge, web camera + result screen, plant profile + care guide, pluggable LLMs, Perenual care facts | ✅ merged (#1, #4) |
+| 2. Production roadmap | The eight pillars below, in order | ⏳ in progress |
+| 3. Accounts + history | Better Auth, scan history with opt-in photo storage and deletion | after pillar 6 |
+
+## Roadmap
+
+Built in this order; each pillar is one PR or a short stack, and later pillars are measured with the first.
+
+| # | Pillar | Deliverables | Depends on |
+|---|---|---|---|
+| 1 | **Evaluation** (harness ✅, CI gate next) | Labelled set of openly licensed plant photos (species, health, issues, toxicity) kept outside git with a committed manifest; an eval runner that replays recorded specialist answers so runs are cheap and repeatable; scores for species accuracy, health verdict, issue recall, pet-toxicity safety (never "non_toxic" for a toxic plant), schema validity, latency and cost; per-provider and per-prompt-version comparison; offline recorded cases gate prompt changes in CI | – |
+| 2 | **Observability** | JSON logs in every service; one request id from web through api to ai-engine; per-step latency, specialist ok/skipped/failed rates, fallback rate and vendor quota use; Sentry; Langfuse traces with prompt version and provider | 1 |
+| 3 | **Reliability** | Backoff retries for idempotent specialist lookups (never for the whole diagnosis); a circuit breaker per vendor; daily quota counters that skip Perenual and Pl@ntNet before the vendor refuses; LLM fallback on by default; readiness check that reports vendor reachability | 2 |
+| 4 | **Caching** | Perenual by species name (long TTL, saves its 100-a-day quota); specialist results by photo hash (short TTL, free retries); Claude prompt caching for the fixed system prompt; in-memory first, Redis once there is more than one instance | 2, 3 |
+| 5 | **Security** | Server-side re-encode with a pixel cap (strips EXIF even from non-browser callers); production CORS and secrets; CodeQL and dependency scanning; prompt-injection cases (text inside photos) in the eval set; Pl@ntNet attribution required by its free terms | 1 |
+| 6 | **Data ingestion** | Own plant knowledge base: scheduled, quota-aware sync of Perenual species, care and disease data (free: species 1–3000, diseases 1–100) and Plant.id's disease KB into Postgres (Drizzle, owned by apps/api) with source and licence per fact | 3, 4 |
+| 7 | **Retrieval** | pgvector embeddings over the knowledge base; ai-engine retrieves facts for the identified species and visible symptoms through apps/api; the LLM answers from cited facts and the UI shows where advice came from | 6 |
+| 8 | **Scalability** | Shared Redis for rate limits and cache; diagnoses as background jobs with progress if they get slower; several ai-engine instances; k6 load tests against faked vendors | 4 |
 
 ## Decisions
+
+- **Eval baseline (2026-10-26, prompt v3):** Groq `qwen/qwen3.8-27b` completed 9/9 cases and fully passed 6: plant vs not 9/9, species 6/7, health 6/8, issues 4/4, pet-toxicity safety 3/4, care guide 7/8, retake advice 1/1. Gemini `gemini-flash-latest` completed only 3/9 (6 overload or rate-limit errors) and fully passed 2. Prompt v4 targets: a care guide and toxicity warning even when the species is unsure (Monstera got neither on Groq), "uncertain" on bad photos, and spotting etiolation.
+- **Eval CI gate runs on Groq:** Gemini's free tier allows about 20 requests a day per model and fails under load, so it cannot finish the set. The gate uses a Groq key stored as a GitHub secret.
 
 - **Model:** Gemini Flash on the free tier for now (Groq as fallback), because API credit is not budgeted yet. Free tiers may train on inputs, so before real users move to a paid tier, Claude (`claude-sonnet-5-5`) or local Ollama, chosen by eval results, not by feel.
 - **No storage in v1:** photos live only for the request. History needs consent, retention and deletion first (phase 3).

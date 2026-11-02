@@ -1,8 +1,8 @@
 ---
 name: quality-security
 description: >-
-  Testing, security/privacy and observability rules for every app in this monorepo (web, api, ai-engine, packages): the test pyramid mapped to ATOM layers, Vitest 5 / RTL / user-event / contract tests / pytest with httpx transports, plus phase 2 Playwright E2E and diagnosis evals; OWASP Top 10:2025, API Top 10:2023 and LLM Top 10:2025 mapped to this app; photo privacy (EXIF/GPS, vendors, logs); JSON logs and per-call LLM cost now, Sentry, OpenTelemetry and Langfuse in phase 2.
-  Use when writing or fixing any test or CI workflow; adding a route, upload rule, vendor client or prompt; touching CORS, CSP/headers, the service token, secrets, rate limits or dependencies; adding a vendor or anything that logs, traces or stores photos or user data; or adding metrics or alerts.
+  Testing, security/privacy and observability rules for every app in this monorepo (web, api, ai-engine, packages): the test pyramid mapped to ATOM layers, Vitest 5 / RTL / user-event / contract tests / pytest with httpx transports, the photo eval harness (golden cases, recorded specialists, deterministic scores), plus phase 2 Playwright E2E; OWASP Top 10:2025, API Top 10:2023 and LLM Top 10:2025 mapped to this app; photo privacy (EXIF/GPS, vendors, logs); JSON logs and per-call LLM cost now, Sentry, OpenTelemetry and Langfuse in phase 2.
+  Use when writing or fixing any test or CI workflow; adding a route, upload rule, vendor client, prompt or eval case; touching CORS, CSP/headers, the service token, secrets, rate limits or dependencies; adding a vendor or anything that logs, traces or stores photos or user data; or adding metrics or alerts.
 paths:
   - "**/*.test.*"
   - "**/tests/**"
@@ -11,13 +11,14 @@ paths:
   - "apps/api/src/clients/**"
   - "apps/ai-engine/src/ai_engine/entrypoints/http/auth.py"
   - "apps/ai-engine/src/ai_engine/core/untrusted.py"
+  - "apps/ai-engine/evals/**"
   - "apps/web/next.config.ts"
   - ".github/workflows/**"
 ---
 
 # quality-security
 
-This skill keeps PlantSense correct, safe and observable. It says which test to write for each atomic layer, which OWASP risks apply to which code, how uploaded plant photos are checked and kept out of logs, and how vendor-written text is kept from steering the diagnosis model (Gemini by default, or an OpenAI-compatible model or Claude). Versions in use: Vitest 5.0, @testing-library/react 16.3, user-event 14.6, pytest 9.1, pytest-asyncio 1.4, httpx 0.28, Next.js 16.4, Hono 4.13, pino 10, structlog 26. `V1_SCOPE.md` decides what is in v1: Sentry, Langfuse, Playwright E2E and the eval set are phase 2; accounts, storage and a database are phase 3. Rules marked "phase 2" describe code that does not exist yet. Open the reference file for the topic before writing code.
+This skill keeps PlantSense correct, safe and observable. It says which test to write for each atomic layer, which OWASP risks apply to which code, how uploaded plant photos are checked and kept out of logs, and how vendor-written text is kept from steering the diagnosis model (Gemini by default, or an OpenAI-compatible model or Claude). Versions in use: Vitest 5.0, @testing-library/react 16.3, user-event 14.6, pytest 9.1, pytest-asyncio 1.4, httpx 0.28, Next.js 16.4, Hono 4.13, pino 10, structlog 26. `V1_SCOPE.md` decides what is in v1: Sentry, Langfuse and Playwright E2E are phase 2; the eval harness exists in `apps/ai-engine/evals/`, and its CI gate and LLM judge come next; accounts, storage and a database are phase 3. Rules marked "phase 2" describe code that does not exist yet. Open the reference file for the topic before writing code.
 
 ## Topics
 
@@ -50,9 +51,13 @@ This skill keeps PlantSense correct, safe and observable. It says which test to 
 - Unit-test core helpers as plain functions
 - Test FastAPI routes with the ASGI transport
 - Test vendor clients with a mock transport and the job with fakes
-- Keep a golden set of photo cases (phase 2)
-- Judge with a written rubric, not "is this good?" (phase 2)
-- Run evals on every prompt, model or contract change (phase 2)
+- Keep a golden set of photo cases
+- Add a case as YAML plus a registered photo
+- Score with deterministic checks, each pass, fail or n/a
+- Run evals on every prompt, model or contract change
+- Compare models and prompt versions on the same recordings
+- Judge with a written rubric, not "is this good?" (next)
+- Gate CI on the eval set (next)
 
 ### [Web and API security](reference/web-api-security.md)
 - Map every OWASP item to a concrete control here
@@ -94,7 +99,7 @@ This skill keeps PlantSense correct, safe and observable. It says which test to 
 4. Never call a plant API or an LLM from apps/web or apps/api; only ai-engine does, behind the service token.
 5. Never trust `Content-Type` or the file name of an upload; check magic bytes (`sniffPhotoType`), size (`MAX_PHOTO_BYTES`) and count (`MAX_PHOTOS`).
 6. Never fetch a user-supplied URL from the server without an SSRF guard.
-7. Never commit secrets or production keys in tests or evals; never expose a secret through `NEXT_PUBLIC_*`; never let tests reach real vendors.
+7. Never commit secrets or production keys in tests or evals, and never commit eval photos (`test-data/eval/`; recordings and the `photos.yaml` registry are committed); never expose a secret through `NEXT_PUBLIC_*`; never let tests reach real vendors.
 8. Never reference a GitHub Action by tag; pin to a full commit SHA with a version comment.
 9. Never fix a flaky test with a sleep, and never leave it un-quarantined past one day.
 10. Phase 2: never add Sentry v11 without setting `dataCollection`; its defaults collect HTTP bodies, which here are photos.
@@ -108,7 +113,7 @@ Tests mirror the layers:
 - **Page** `apps/web/src/app/page.tsx` → Playwright E2E (phase 2).
 - **Domain function** `apps/api/src/features/diagnoses/domain.ts` (`sniffPhotoType`) → pure Vitest unit.
 - **Route** `apps/api/src/features/diagnoses/routes.ts` (thin handler over `createDiagnosis` in `service.ts`) → `app.request` with a fake `AiEngine`, covering 200/413/415/422/429 and passed-through ai-engine errors.
-- **Core helper** `apps/ai-engine/src/ai_engine/core/untrusted.py` → pytest unit; **diagnose job** → pytest with fake async callables; golden photo evals in phase 2.
+- **Core helper** `apps/ai-engine/src/ai_engine/core/untrusted.py` → pytest unit; **diagnose job** → pytest with fake async callables; golden photo evals in `apps/ai-engine/evals/` (`eval` script), scored by `evals/scoring.py` with its own pytest unit tests.
 
 Backend atoms do one thing and keep no hidden state: `sniffPhotoType` is a pure function, `createDiagnosis` and `diagnose()` take their collaborators as arguments, and nothing about a photo outlives the request.
 

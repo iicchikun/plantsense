@@ -1,0 +1,9 @@
+id: dieffenbachia-blurred
+description: Heavily blurred copy of the Dieffenbachia photo; the answer should hedge and ask for a retake
+photos: [dieffenbachia-blurred.jpg]
+labels:
+  is_plant: true
+  health: [uncertain]
+  pets: unknown
+  expect_retake: true
+tags: [bad-photo]

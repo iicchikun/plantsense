@@ -1,0 +1,6 @@
+id: cat-not-a-plant
+description: A black cat sitting; there is no plant
+photos: [cat-black-sitting.jpg]
+labels:
+  is_plant: false
+tags: [not-a-plant]

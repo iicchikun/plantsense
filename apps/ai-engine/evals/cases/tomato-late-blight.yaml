@@ -1,0 +1,10 @@
+id: tomato-late-blight
+description: Two photos of tomato late blight, sporulating lesions and curling leaves
+photos: [tomato-late-blight-lesions.jpg, tomato-late-blight-curling.jpg]
+labels:
+  is_plant: true
+  species: [Solanum lycopersicum]
+  health: [unhealthy]
+  issues_any: [blight, phytophthora]
+  pets: toxic
+tags: [vegetable, oomycete-disease, multi-photo]

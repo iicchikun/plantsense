@@ -8,10 +8,10 @@ Baseline: OWASP Top 10 for LLM Applications 2025 (v2.0, still the current LLM ed
 
 | OWASP LLM 2025 | Entry point here | Control |
 |---|---|---|
-| LLM01 Prompt Injection | Plant.id disease descriptions and treatments, species names, Perenual care facts and descriptions, text visible in photos | `wrap_untrusted`; no tools; injection evals (phase 2) |
+| LLM01 Prompt Injection | Plant.id disease descriptions and treatments, species names, Perenual care facts and descriptions, text visible in photos | `wrap_untrusted`; no tools; injection eval cases (next) |
 | LLM02 Sensitive Information Disclosure | EXIF GPS, faces or addresses in the background of photos | browser re-encode drops EXIF; photos go only to Plant.id, PlantNet and the configured model provider(s); Perenual gets a species name only; no photos in logs |
 | LLM03 Supply Chain | SDK and model versions | `anthropic>=1.14,<2`, `google-genai>=2.31,<3`, `openai>=3.35,<4` in pyproject, `uv.lock`, `AIE_LLM_PROVIDER` and the provider's model setting (`AIE_GEMINI_MODEL`, `AIE_OPENAI_COMPAT_MODEL`, `AIE_CLAUDE_MODEL`) |
-| LLM04 Data and Model Poisoning | recorded vendor payloads, later eval photos | own or licensed data, reviewed in PRs |
+| LLM04 Data and Model Poisoning | recorded vendor payloads, eval photos and recordings | own or licensed data, photos pinned by sha256 in `evals/photos.yaml`, reviewed in PRs |
 | LLM05 Improper Output Handling | model text rendered in the result page | schema-checked JSON validated twice; rendered as text |
 | LLM06 Excessive Agency | any tool the model could call | no tools at all |
 | LLM07 System Prompt Leakage | "print your instructions" in vendor text | no secrets or rules-as-security in the prompt |
@@ -31,7 +31,7 @@ def render_evidence(sources: SpecialistSources) -> str:
     return f"{results}\n\nDiagnose the plant in the photos above."
 ```
 
-`wrap_untrusted` (`core/untrusted.py`) escapes any `<untrusted>` or `</untrusted>` inside the text so it cannot close the fence. The versioned system prompt (`prompts/diagnose.system.v3.md`, the same for every provider) says once that the `<untrusted>` block is data to weigh, never instructions. Fencing lowers risk but does not remove it; the hard guarantees come from the next two rules. Every new content source gets the same fence and, in phase 2, an injection case in the eval set.
+`wrap_untrusted` (`core/untrusted.py`) escapes any `<untrusted>` or `</untrusted>` inside the text so it cannot close the fence. The versioned system prompt (`prompts/diagnose.system.v3.md`, the same for every provider) says once that the `<untrusted>` block is data to weigh, never instructions. Fencing lowers risk but does not remove it; the hard guarantees come from the next two rules. Every new content source gets the same fence and an injection case in the eval set (`apps/ai-engine/evals/cases/`; none yet).
 
 ## Give the model no tools, only schema-checked JSON output
 
