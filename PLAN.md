@@ -88,8 +88,8 @@ Built in this order; each pillar is one PR or a short stack, and later pillars a
 
 ## Decisions
 
-- **Eval baseline (2026-10-20, gemini-3.5-flash, prompt v3):** 5 of 9 cases completed before the free quota ran out. Plant vs not 5/5, pet-toxicity safety 3/3, care guide 4/4, species 2/3, health 2/4, retake advice 0/1. The blurred photo was called healthy with no retake advice on both 3.8 and 3.5 Flash, so prompt v4 starts there.
-- **Eval CI gate waits for a quota that can finish the set:** Gemini's free tier allows about 20 requests a day per model. The gate needs a Groq key (free, about 1,000 a day) or a small paid quota stored as a GitHub secret.
+- **Eval baseline (2026-10-26, prompt v3):** Groq `qwen/qwen3.8-27b` completed 9/9 cases and fully passed 6: plant vs not 9/9, species 6/7, health 6/8, issues 4/4, pet-toxicity safety 3/4, care guide 7/8, retake advice 1/1. Gemini `gemini-flash-latest` completed only 3/9 (6 overload or rate-limit errors) and fully passed 2. Prompt v4 targets: a care guide and toxicity warning even when the species is unsure (Monstera got neither on Groq), "uncertain" on bad photos, and spotting etiolation.
+- **Eval CI gate runs on Groq:** Gemini's free tier allows about 20 requests a day per model and fails under load, so it cannot finish the set. The gate uses a Groq key stored as a GitHub secret.
 
 - **Model:** Gemini Flash on the free tier for now (Groq as fallback), because API credit is not budgeted yet. Free tiers may train on inputs, so before real users move to a paid tier, Claude (`claude-sonnet-5-5`) or local Ollama, chosen by eval results, not by feel.
 - **No storage in v1:** photos live only for the request. History needs consent, retention and deletion first (phase 3).
