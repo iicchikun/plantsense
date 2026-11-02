@@ -12,7 +12,8 @@ from diagnosis_contract import Diagnosis, EncodedPhoto, SpecialistSources
 
 log = structlog.get_logger()
 
-TIMEOUT_S: Final = 45.0
+# Fail fast so the fallback model still fits in the job budget
+TIMEOUT_S: Final = 30.0
 
 
 def openai_compat_client(base_url: str, api_key: SecretStr) -> openai.AsyncOpenAI:
@@ -21,7 +22,7 @@ def openai_compat_client(base_url: str, api_key: SecretStr) -> openai.AsyncOpenA
         base_url=base_url,
         api_key=api_key.get_secret_value(),
         timeout=openai.Timeout(TIMEOUT_S, connect=3.0),
-        max_retries=1,
+        max_retries=0,
     )
 
 
@@ -58,7 +59,7 @@ async def reconcile(
         raise DiagnosisError("llm_rate_limited", 503, "Too many checks right now") from e
     except openai.APITimeoutError as e:
         raise DiagnosisError("llm_timeout", 504, "The diagnosis took too long") from e
-    except openai.InternalServerError as e:
+    except (openai.InternalServerError, openai.APIConnectionError) as e:
         raise DiagnosisError("llm_unavailable", 503, "The model is unavailable") from e
 
     log.info(

@@ -3,7 +3,7 @@ name: ai-engine-python
 description: >-
   How to build apps/ai-engine, the Python service that diagnoses plant photos. Covers the uv/ruff/pyright setup on
   Python 3.14, the FastAPI app that serves the diagnose job to apps/api, the Plant.id, PlantNet and Perenual clients, the three
-  diagnosis model providers (Gemini by default via google-genai, any OpenAI-compatible host such as Groq or Ollama,
+  diagnosis model providers (any OpenAI-compatible host, Groq first in `.env.example`, or Ollama; Gemini as fallback via google-genai;
   and Claude 5.5 via the Anthropic SDK 1.x) with the fallback rules, versioned prompts, prompt-injection, photo
   metadata and PII safety, tests, the photo eval harness (apps/ai-engine/evals) and latency budgets. Use when editing anything under
   apps/ai-engine, adding or changing a prompt, a vendor or model client, the diagnose job or a FastAPI route, bumping
@@ -20,7 +20,7 @@ to `apps/api` over HTTP with a bearer service token, and it owns every model and
 Perenual (care facts by species name, never photos) and the configured diagnosis model. `apps/web` and `apps/api` never call a plant API or a model. Pinned versions as of
 2026-10-15: `fastapi==0.143.1`, `anthropic>=1.14,<2`, `google-genai>=2.31,<3`, `openai>=3.35,<4`, `pydantic~=2.14`,
 `httpx~=0.28`, `structlog~=26.1`, `ruff==0.17.0`, `pyright==1.1.414`, `pytest-asyncio~=1.4`. Diagnosis model:
-`AIE_LLM_PROVIDER` = `gemini` (default, `gemini-flash-latest`), `openai_compatible` (Groq `qwen/qwen3.8-27b` by
+`AIE_LLM_PROVIDER` = `gemini` (code default when unset, `gemini-flash-lite-latest`; `.env.example`'s fallback), `openai_compatible` (Groq `qwen/qwen3.8-27b` by
 default, or Ollama) or `claude` (`claude-sonnet-5-5`), plus an optional `AIE_LLM_FALLBACK`. `claude-opus-5-5` only
 for offline work later (eval judges, a next step).
 
@@ -129,7 +129,7 @@ for offline work later (eval judges, a next step).
   `prompt.with_json_instructions`, `untrusted.wrap_untrusted`, `cost.llm_cost_usd`, `tokens.token_matches`) →
   `clients/` (`http.py`, `plant_id.py` `assess`, `plantnet.py` `identify`, `perenual.py` `lookup`, `gemini.py` / `openai_compat.py` / `claude.py` `reconcile`: one thin wrapper per
   vendor) → `jobs/` (`diagnose.py`: Plant.id and PlantNet in parallel, then Perenual care facts for the most confident
-  species name, then the configured model (Gemini by default) reconciles, through `with_fallback`; `assets.py` loads the prompt) → `entrypoints/http/` (FastAPI app,
+  species name, then the configured model (Groq, then Gemini on outages) reconciles, through `with_fallback`; `assets.py` loads the prompt) → `entrypoints/http/` (FastAPI app,
   `POST /v1/diagnoses` behind `ServiceAuth`, `GET /health`).
 - **No side effects to repeat:** the ai-engine owns no database and writes nothing. apps/api never retries a
   diagnosis, because a repeat would bill the plant APIs and the model twice.

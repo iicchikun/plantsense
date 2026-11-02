@@ -4,7 +4,7 @@ Baseline: OWASP Top 10 for LLM Applications 2025 (v2.0, still the current LLM ed
 
 ## Map the LLM Top 10 to the diagnosis
 
-**Why:** The diagnosis model (Gemini by default, or an OpenAI-compatible model or Claude) sees user photos and vendor-written text, and its answer is shown to the user; each risk has a concrete entry point.
+**Why:** The diagnosis model (Groq first with Gemini as fallback, or Ollama or Claude) sees user photos and vendor-written text, and its answer is shown to the user; each risk has a concrete entry point.
 
 | OWASP LLM 2025 | Entry point here | Control |
 |---|---|---|
@@ -89,7 +89,7 @@ res = await http.post(PLANTNET_URL, params={"api-key": api_key, "lang": "en"}, f
 await http.get(f"{PERENUAL_URL}/species-list", params={"key": api_key, "q": binomial(scientific_name)})
 ```
 
-The LLM recipients are whichever of these `AIE_LLM_PROVIDER` and `AIE_LLM_FALLBACK` select: Google (Gemini, the default), the OpenAI-compatible host at `AIE_OPENAI_COMPAT_BASE_URL` (Groq by default, or a local Ollama, which sends photos nowhere) and/or Anthropic (Claude). Gemini's and Groq's free tiers may use inputs to improve their models: they are for personal testing only, and a paid tier, Claude or Ollama is the choice before real users. Pointing the base URL at a new host adds a vendor. Perenual (plant care database) is a vendor too, but it only receives the species name Plant.id or PlantNet gave, never photos, user data or free text.
+The LLM recipients are whichever of these `AIE_LLM_PROVIDER` and `AIE_LLM_FALLBACK` select: Google (Gemini), the OpenAI-compatible host at `AIE_OPENAI_COMPAT_BASE_URL` (Groq by default, or a local Ollama, which sends photos nowhere) and/or Anthropic (Claude). Gemini's and Groq's free tiers may use inputs to improve their models: they are for personal testing only, and a paid tier, Claude or Ollama is the choice before real users. Pointing the base URL at a new host adds a vendor. Perenual (plant care database) is a vendor too, but it only receives the species name Plant.id or PlantNet gave, never photos, user data or free text.
 
 Rules: EXIF/GPS is dropped only by the browser canvas re-encode (`apps/web/src/features/diagnosis/lib/resize-photo.ts`); the api and ai-engine pass bytes through unchanged, so never bypass `resizePhoto`, and stripping on the server is a later hardening step. We send no user id, IP, location or free text with the photos. Check each vendor's data-use and retention settings and record them. Create `docs/privacy/sub-processors.md` (it does not exist yet) with the first PR that adds a vendor: Kindwise (Plant.id), Pl@ntNet, Google (Gemini), Groq (or another OpenAI-compatible host), Anthropic, Perenual (species names only, free plan for personal, non-commercial use), each with its tier and data-use setting, hosting, and later any error or tracing tool with exactly what it receives (never photos).
 

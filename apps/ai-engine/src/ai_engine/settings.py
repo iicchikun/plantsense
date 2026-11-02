@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     llm_provider: LlmProvider = "gemini"
     llm_fallback: LlmProvider | None = None
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-flash-latest"
+    gemini_model: str = "gemini-flash-lite-latest"
     # Any OpenAI-compatible endpoint: Groq by default, Ollama or OpenRouter by changing these
     openai_compat_base_url: str = "https://api.groq.com/openai/v1"
     openai_compat_api_key: SecretStr | None = None

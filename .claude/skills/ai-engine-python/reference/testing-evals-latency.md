@@ -214,7 +214,7 @@ Hard limits in code today:
 |---|---|---|
 | Plant.id / PlantNet / Perenual call | 20 s, connect 3 s | `clients/http.py` `SPECIALIST_TIMEOUT_S` |
 | Gemini call | 45 s | `clients/gemini.py` `TIMEOUT_MS` |
-| OpenAI-compatible call | 45 s, connect 3 s, `max_retries=1` | `clients/openai_compat.py` `TIMEOUT_S` |
+| OpenAI-compatible call | 30 s, connect 3 s, `max_retries=0` | `clients/openai_compat.py` `TIMEOUT_S` |
 | Claude call | 60 s, connect 3 s, `max_retries=2` | `clients/claude.py` `llm_client` |
 | Fallback call | the fallback provider's own timeout, inside the job budget | `jobs/diagnose.py` `with_fallback` |
 | Whole diagnose job | 90 s → 504 `diagnosis_timeout` | `jobs/diagnose.py` `DIAGNOSE_BUDGET_S` |

@@ -18,7 +18,7 @@ paths:
 
 # quality-security
 
-This skill keeps PlantSense correct, safe and observable. It says which test to write for each atomic layer, which OWASP risks apply to which code, how uploaded plant photos are checked and kept out of logs, and how vendor-written text is kept from steering the diagnosis model (Gemini by default, or an OpenAI-compatible model or Claude). Versions in use: Vitest 5.0, @testing-library/react 16.3, user-event 14.6, pytest 9.1, pytest-asyncio 1.4, httpx 0.28, Next.js 16.4, Hono 4.13, pino 10, structlog 26. `V1_SCOPE.md` decides what is in v1: Sentry, Langfuse and Playwright E2E are phase 2; the eval harness exists in `apps/ai-engine/evals/`, and its CI gate and LLM judge come next; accounts, storage and a database are phase 3. Rules marked "phase 2" describe code that does not exist yet. Open the reference file for the topic before writing code.
+This skill keeps PlantSense correct, safe and observable. It says which test to write for each atomic layer, which OWASP risks apply to which code, how uploaded plant photos are checked and kept out of logs, and how vendor-written text is kept from steering the diagnosis model (Groq first with Gemini as fallback, or Ollama or Claude). Versions in use: Vitest 5.0, @testing-library/react 16.3, user-event 14.6, pytest 9.1, pytest-asyncio 1.4, httpx 0.28, Next.js 16.4, Hono 4.13, pino 10, structlog 26. `V1_SCOPE.md` decides what is in v1: Sentry, Langfuse and Playwright E2E are phase 2; the eval harness exists in `apps/ai-engine/evals/`, and its CI gate and LLM judge come next; accounts, storage and a database are phase 3. Rules marked "phase 2" describe code that does not exist yet. Open the reference file for the topic before writing code.
 
 ## Topics
 

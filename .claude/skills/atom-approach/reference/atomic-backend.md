@@ -139,7 +139,7 @@ async def create_diagnosis(body: DiagnoseRequest, diagnosers: DiagnosersDep) -> 
                           care_lookup=diagnosers.care_lookup)
 
 # jobs/diagnose.py: photo specialists in parallel, then Perenual by species name,
-# then the configured model (Gemini by default) reconciles
+# then the configured model (Groq, then Gemini on outages) reconciles
 async with asyncio.TaskGroup() as tg:
     plant_id_task = tg.create_task(
         _attempt("Plant.id", (lambda: plant_id(photos)) if plant_id else None)
