@@ -192,7 +192,7 @@ Baseline (Oct 2026, `gemini-3.5-flash`, prompt v3, 5 of 9 cases before the free 
 | health | 2/4 | etiolated aloe and blurred photo called healthy |
 | retake | 0/1 | blurred photo |
 
-The blurred-photo miss happened on both 3.8 and 3.5 Flash, so it is the first target for prompt v4.
+The blurred-photo miss on both 3.8 and 3.5 Flash led to prompt v4. Measured on Groq `qwen/qwen3.8-27b` over 2 completed runs each (2026-11-02): pets_safe 6/8 → 8/8, care_present 14/16 → 15/15, health 11/16 → 14/15, retake 1/2 → 2/2, issues 7/8 → 6/8, species 12/14 → 10/13. Answers vary between runs, so compare at least two runs per version and drop runs killed by rate limits.
 
 ## Judge with a written rubric, not "is this good?" (next)
 

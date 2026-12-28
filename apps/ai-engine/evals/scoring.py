@@ -25,6 +25,8 @@ class CaseScore:
     seconds: float
     answer: str
     error: str | None = None
+    # The full answer, kept in the local report so a failure can be read
+    diagnosis: dict[str, object] | None = None
 
     @property
     def checks(self) -> dict[str, bool | None]:
@@ -73,6 +75,7 @@ def score(case_id: str, labels: Labels, diagnosis: Diagnosis, seconds: float) ->
         retake=diagnosis.retake_advice is not None if labels.expect_retake else None,
         seconds=seconds,
         answer=f"{diagnosis.plant.scientific_name} / {diagnosis.health}",
+        diagnosis=diagnosis.model_dump(mode="json"),
     )
 
 
