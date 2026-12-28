@@ -111,7 +111,7 @@ Atomic Design layout:
 packages/ui/src/tokens/theme.css, tokens.ts                        sub-atomic
 packages/ui/src/atoms/{button,badge,spinner}.tsx                   shadcn base-nova atoms
 apps/web/src/features/diagnosis/molecules/{photo-thumb,issue-item}.tsx
-apps/web/src/features/diagnosis/organisms/photo-picker.tsx         also specialist-evidence, diagnosis-result
+apps/web/src/features/diagnosis/organisms/photo-picker.tsx         also evidence-sources, diagnosis-result
 apps/web/src/features/diagnosis/organisms/diagnose-screen.tsx      "use client"; usePhotos + useDiagnosis
 apps/web/src/app/page.tsx                                          page = route segment, owns the h1
 ```

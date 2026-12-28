@@ -133,7 +133,7 @@ Query by role and label, assert what the user sees and what callbacks fire. Ther
 // ❌ one "flexible" result with boolean props for every case
 <DiagnosisResult showSources compact hideActions withPhotos ... />
 // ✅ small organisms built from the same atoms
-<DiagnosisResult />  <SpecialistEvidence />
+<DiagnosisResult />  <EvidenceSources />
 ```
 
 Copy once, extract on the third real use. Compose with `children` and slots instead of boolean props.

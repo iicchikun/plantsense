@@ -7,7 +7,7 @@ Phase 2 (see `V1_SCOPE.md`): nothing here exists yet; there is no Playwright, no
 **Why:** E2E is the slowest, flakiest layer; it proves pages are wired, not that rules are right.
 
 Covered journeys only:
-1. add 1–3 photos ("Take photo" or "Choose") → thumbnails → "Check my plant" → pending state → result with verdict, issues, "What to do" and "What the specialists saw" (Plant.id, PlantNet and, when present, Perenual care facts)
+1. add 1–3 photos ("Take photo" or "Choose") → thumbnails → "Check my plant" → pending state → result with verdict, issues, "What to do" and "What we checked" (Plant.id, PlantNet and, when present, Perenual care facts)
 2. ai-engine fails or times out → error state → retry → result
 3. not a plant → the result says so and stops; "Check another plant" resets
 4. over the per-IP limit (20 per hour) → "Too many checks, try again later"
