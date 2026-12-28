@@ -13,7 +13,7 @@ export function PhotoThumb({ src, index, onRemove, disabled }: PhotoThumbProps) 
         variant="outline"
         size="icon"
         aria-label={`Remove photo ${index + 1}`}
-        className="absolute top-1.5 right-1.5 size-9 bg-background/90"
+        className="absolute top-1.5 right-1.5 bg-background/90"
         onClick={onRemove}
         disabled={disabled}
       >
