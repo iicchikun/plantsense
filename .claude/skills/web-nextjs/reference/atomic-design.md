@@ -20,7 +20,7 @@ apps/web/src/
     hooks/                   use-photos, use-diagnosis
     lib/                     resize-photo, labels
     molecules/               photo-thumb, issue-item
-    organisms/               photo-picker, specialist-evidence, diagnosis-result, diagnose-screen
+    organisms/               photo-picker, evidence-sources, diagnosis-result, diagnose-screen
   lib/                       env.ts, public-env.ts, api/{browser,problem}.ts, query/get-query-client.ts
 ```
 

@@ -5,7 +5,7 @@ import { cn } from "../lib/utils";
 
 // shadcn base-nova Badge with our status variants
 export const badgeVariants = cva(
-  "group/badge inline-flex h-6 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2.5 text-xs font-medium whitespace-nowrap transition-colors focus-visible:ring-3 focus-visible:ring-ring/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "group/badge inline-flex min-h-6 w-fit max-w-full items-center justify-center gap-1 overflow-hidden rounded-full border border-transparent px-2.5 text-xs font-medium transition-colors focus-visible:ring-3 focus-visible:ring-ring/70 [&>svg]:pointer-events-none [&>svg]:size-3!",
   {
     variants: {
       variant: {

@@ -43,7 +43,7 @@ v1 has no drag-and-drop or reordering. If you add a drop zone, keep the real fil
 // ✅ a Base UI Dialog molecule with a title (visually hidden if needed)
 ```
 
-v1 uses native `<details>` for "What the specialists saw" (Plant.id, PlantNet and, when `sources.perenual` is present, the "Perenual care database" section) and has no dialogs.
+v1 uses native `<details>` for "What we checked" (Plant.id, PlantNet and, when `sources.perenual` is present, the "Perenual care database" section) and has no dialogs.
 
 ## Announce diagnosis updates through live regions, politely
 

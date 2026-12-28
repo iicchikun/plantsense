@@ -50,24 +50,39 @@ describe("DiagnosisResult", () => {
     const issues = screen.getByRole("region", { name: "What might be wrong" });
     expect(within(issues).getByText("Overwatering")).toBeTruthy();
     expect(within(issues).getByText("Very likely")).toBeTruthy();
-    expect(within(issues).getByText("Specialists agree")).toBeTruthy();
+    expect(within(issues).getByText("Other plant tools agree")).toBeTruthy();
   });
 
-  it("orders steps by urgency", () => {
+  it("leads with the most urgent step and lists the rest after it", () => {
     render(<DiagnosisResult result={result()} />);
-    const steps = within(screen.getByRole("region", { name: "What to do" })).getAllByRole(
+    const first = screen.getByRole("region", { name: "Do this first" });
+    expect(within(first).getByText("Let the top 5 cm of soil dry out")).toBeTruthy();
+    const steps = within(screen.getByRole("region", { name: "Next steps" })).getAllByRole(
       "listitem",
     );
-    expect(steps.map((s) => s.textContent)).toEqual([
-      "NowLet the top 5 cm of soil dry out",
-      "OngoingCheck monthly for new spots",
-    ]);
+    expect(steps.map((s) => s.textContent)).toEqual(["OngoingCheck monthly for new spots"]);
+    const issues = screen.getByRole("region", { name: "What might be wrong" });
+    expect(first.compareDocumentPosition(issues)).toBe(Node.DOCUMENT_POSITION_FOLLOWING);
   });
 
-  it("explains a skipped specialist and shows the other's matches", () => {
+  it("moves focus to the answer", () => {
     render(<DiagnosisResult result={result()} />);
-    expect(screen.getByText("Not used: No API key configured")).toBeTruthy();
+    expect(document.activeElement).toBe(screen.getByRole("heading", { level: 2 }));
+  });
+
+  it("leaves out sources that were not asked and never shows developer reasons", () => {
+    render(<DiagnosisResult result={result()} />);
+    expect(screen.queryByText("Plant.id")).toBeNull();
+    expect(screen.queryByText(/API key/)).toBeNull();
     expect(screen.getByText(/Ceriman/)).toBeTruthy();
+  });
+
+  it("says plainly when a source could not be reached", () => {
+    const r = result();
+    const plantnet = { status: "failed" as const, reason: "PlantNet responded 500" };
+    render(<DiagnosisResult result={{ ...r, sources: { ...r.sources, plantnet } }} />);
+    expect(screen.getByText("Couldn't be reached this time.")).toBeTruthy();
+    expect(screen.queryByText(/500/)).toBeNull();
   });
 
   it("says so when the photo is not a plant", () => {
@@ -195,17 +210,10 @@ describe("DiagnosisResult Perenual facts", () => {
     expect(screen.getByText(/Poisonous to pets: unknown · to people: yes/)).toBeTruthy();
   });
 
-  it("explains why Perenual was skipped and hides it when absent", () => {
+  it("is left out when it was skipped", () => {
     const r = result();
-    const reason = "No confident species name from Plant.id or PlantNet";
-    const { unmount } = render(
-      <DiagnosisResult
-        result={{ ...r, sources: { ...r.sources, perenual: { status: "skipped", reason } } }}
-      />,
-    );
-    expect(screen.getByText(`Not used: ${reason}`)).toBeTruthy();
-    unmount();
-    render(<DiagnosisResult result={r} />);
+    const perenual = { status: "skipped" as const, reason: "No confident species name" };
+    render(<DiagnosisResult result={{ ...r, sources: { ...r.sources, perenual } }} />);
     expect(screen.queryByText("Perenual care database")).toBeNull();
   });
 });

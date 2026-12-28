@@ -11,7 +11,7 @@ The smallest app that lets someone photograph a plant on their phone and learn w
 - [ ] Result: health verdict (healthy / unhealthy / uncertain), plant name + scientific name + confidence, summary, issues with likelihood, evidence and specialist agreement, next steps by urgency, retake advice
 - [ ] Plant profile on every result, healthy or not: what the plant is (one or two sentences), a Wikipedia link when Plant.id has one
 - [ ] Care guide on every result: light, water, soil, temperature and humidity, a few tips, and toxicity for pets and people (with a caution when unknown)
-- [ ] "What the specialists saw": Plant.id and PlantNet top results, or why one was skipped or failed
+- [ ] "What we checked": Plant.id and PlantNet top results, or why one was skipped or failed
 - [ ] "Not a lab diagnosis" note; "Check another plant" resets
 - [ ] Light and dark from tokens, 24×24 px minimum targets, one h1, polite live region for the result
 - [ ] Web app manifest and icon so it can be added to the home screen

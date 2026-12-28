@@ -40,7 +40,7 @@ function PickButton({
     <label
       className={cn(
         buttonVariants({ variant: "outline", size: "lg" }),
-        "flex-1 cursor-pointer has-disabled:pointer-events-none has-disabled:opacity-50 has-focus-visible:ring-3 has-focus-visible:ring-ring/40",
+        "flex-1 cursor-pointer has-disabled:pointer-events-none has-disabled:opacity-50 has-focus-visible:ring-3 has-focus-visible:ring-ring/70",
       )}
     >
       {icon}

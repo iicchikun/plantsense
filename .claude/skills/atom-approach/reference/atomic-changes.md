@@ -144,7 +144,7 @@ Same for the API: change the route's zod/OpenAPI schema, run `pnpm codegen` to r
 ✅ 4. ai-engine: POST /v1/diagnoses behind the service token
 ✅ 5. api: POST /v1/diagnoses with magic-byte checks, body limit and per-IP rate limit
 ✅ 6. web: PhotoPicker with in-browser resize
-✅ 7. web: DiagnosisResult and SpecialistEvidence
+✅ 7. web: DiagnosisResult and EvidenceSources
 ```
 
 Use a layer × feature grid: each cell is one task. Every task has a done-check (a test or a visible behaviour).

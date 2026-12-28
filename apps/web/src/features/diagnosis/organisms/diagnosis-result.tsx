@@ -1,48 +1,126 @@
-import type { DiagnoseResponse } from "@repo/diagnosis-contract";
-import { Badge } from "@repo/ui/atoms";
-import { ExternalLinkIcon } from "@repo/ui/icons";
-import { HEALTH, LIKELIHOOD, URGENCY, URGENCY_ORDER, safeHttpsUrl } from "../lib/labels";
+import type { CareAction, DiagnoseResponse } from "@repo/diagnosis-contract";
+import { Badge, Button } from "@repo/ui/atoms";
+import { ExternalLinkIcon, PawPrintIcon } from "@repo/ui/icons";
+import { cn } from "@repo/ui/lib/utils";
+import { useEffect, useRef } from "react";
+import { HEALTH, LIKELIHOOD, URGENCY, URGENCY_ORDER, petAdvice, safeHttpsUrl } from "../lib/labels";
 import { IssueItem } from "../molecules/issue-item";
 import { CareGuide } from "./care-guide";
-import { SpecialistEvidence } from "./specialist-evidence";
+import { EvidenceSources } from "./evidence-sources";
 
-export function DiagnosisResult({ result }: { result: DiagnoseResponse }) {
+type DiagnosisResultProps = {
+  result: DiagnoseResponse;
+  photoUrls?: readonly string[];
+  onRetake?: () => void;
+};
+
+const Steps = ({ actions }: { actions: readonly CareAction[] }) => (
+  <section aria-labelledby="actions-heading" className="flex flex-col gap-2">
+    <h3 id="actions-heading" className="font-medium">
+      Next steps
+    </h3>
+    <ol className="flex flex-col gap-2">
+      {actions.map((action) => (
+        <li key={action.step} className="flex gap-3">
+          <span className="w-20 shrink-0 text-sm font-medium text-muted-foreground">
+            {URGENCY[action.urgency]}
+          </span>
+          <span>{action.step}</span>
+        </li>
+      ))}
+    </ol>
+  </section>
+);
+
+export function DiagnosisResult({ result, photoUrls = [], onRetake }: DiagnosisResultProps) {
   const { diagnosis, sources } = result;
+  const { plant, is_plant: isPlant } = diagnosis;
+  const heading = useRef<HTMLHeadingElement>(null);
   const health = HEALTH[diagnosis.health];
+  const unsure = !isPlant || diagnosis.health === "uncertain";
+  const pets = petAdvice(diagnosis);
   const wikiUrl = safeHttpsUrl(
     sources.plant_id.status === "ok" ? sources.plant_id.data.care?.wiki_url : null,
   );
-  const actions = URGENCY_ORDER.flatMap((u) => diagnosis.actions.filter((a) => a.urgency === u));
+  const [first, ...rest] = URGENCY_ORDER.flatMap((u) =>
+    diagnosis.actions.filter((a) => a.urgency === u),
+  );
+
+  // Moves screen readers and the page to the answer once it arrives
+  useEffect(() => heading.current?.focus(), []);
+
+  const retake = (diagnosis.retake_advice || unsure) && (
+    <div className="flex flex-col items-start gap-3 rounded-md bg-muted p-3 text-sm">
+      {diagnosis.retake_advice && (
+        <p>
+          <span className="font-medium">For a better answer: </span>
+          {diagnosis.retake_advice}
+        </p>
+      )}
+      {onRetake && (
+        <Button variant={unsure ? "primary" : "outline"} onClick={onRetake}>
+          Add a better photo
+        </Button>
+      )}
+    </div>
+  );
 
   return (
     <article aria-labelledby="result-heading" className="flex flex-col gap-5">
-      <header className="flex flex-col gap-2">
-        <Badge variant={health.tone} className="h-7 px-3 text-sm">
-          {diagnosis.is_plant ? health.label : "No plant found"}
-        </Badge>
-        <h2 id="result-heading" className="text-xl font-semibold">
-          {diagnosis.is_plant ? diagnosis.plant.common_name : "We couldn't see a plant"}
-        </h2>
-        {diagnosis.is_plant && (
-          <p className="text-sm text-muted-foreground">
-            <i>{diagnosis.plant.scientific_name}</i> · {LIKELIHOOD[diagnosis.plant.confidence]}{" "}
-            match
-          </p>
-        )}
-        {diagnosis.plant.about && <p className="text-sm">{diagnosis.plant.about}</p>}
-        {wikiUrl && (
-          <a
-            href={wikiUrl}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="inline-flex w-fit items-center gap-1 text-sm text-primary underline underline-offset-4"
-          >
-            More about this plant
-            <ExternalLinkIcon className="size-3.5" aria-hidden />
-          </a>
-        )}
+      <header className="flex flex-col gap-3">
+        <div className="flex items-start gap-3">
+          {photoUrls[0] && (
+            // Local object URL; next/image cannot optimise it
+            // eslint-disable-next-line @next/next/no-img-element
+            <img src={photoUrls[0]} alt="" className="size-20 shrink-0 rounded-md object-cover" />
+          )}
+          <div className="flex min-w-0 flex-col gap-1">
+            <Badge variant={isPlant ? health.tone : "warning"} className="px-3 py-1 text-sm">
+              {isPlant ? health.label : "No plant found"}
+            </Badge>
+            <h2
+              id="result-heading"
+              ref={heading}
+              tabIndex={-1}
+              className="scroll-mt-4 text-xl font-semibold outline-none"
+            >
+              {isPlant ? plant.common_name : "We couldn't see a plant"}
+            </h2>
+            {isPlant && (
+              <p className="text-sm text-muted-foreground">
+                <i>{plant.scientific_name}</i> · {LIKELIHOOD[plant.confidence]} match
+              </p>
+            )}
+          </div>
+        </div>
         <p>{diagnosis.summary}</p>
       </header>
+
+      {unsure && retake}
+
+      {first && (
+        <section
+          aria-labelledby="first-heading"
+          className="flex flex-col gap-1 rounded-md border-2 border-primary p-3"
+        >
+          <h3 id="first-heading" className="text-sm font-medium text-primary">
+            Do this first
+          </h3>
+          <p className="font-medium">{first.step}</p>
+        </section>
+      )}
+
+      {isPlant && (
+        <p
+          className={cn(
+            "flex items-center gap-2 rounded-md bg-muted p-3 text-sm font-medium",
+            pets.tone === "destructive" && "text-destructive",
+          )}
+        >
+          <PawPrintIcon className="size-5 shrink-0" aria-hidden />
+          {pets.text}
+        </p>
+      )}
 
       {diagnosis.issues.length > 0 && (
         <section aria-labelledby="issues-heading" className="flex flex-col gap-2">
@@ -57,37 +135,37 @@ export function DiagnosisResult({ result }: { result: DiagnoseResponse }) {
         </section>
       )}
 
-      {actions.length > 0 && (
-        <section aria-labelledby="actions-heading" className="flex flex-col gap-2">
-          <h3 id="actions-heading" className="font-medium">
-            What to do
+      {rest.length > 0 && <Steps actions={rest} />}
+
+      {!unsure && retake}
+
+      {isPlant && diagnosis.care && <CareGuide care={diagnosis.care} />}
+
+      {isPlant && (plant.about || wikiUrl) && (
+        <section aria-labelledby="about-heading" className="flex flex-col gap-1 text-sm">
+          <h3 id="about-heading" className="text-base font-medium">
+            About this plant
           </h3>
-          <ol className="flex flex-col gap-2">
-            {actions.map((action) => (
-              <li key={action.step} className="flex gap-3">
-                <span className="w-20 shrink-0 text-sm font-medium text-muted-foreground">
-                  {URGENCY[action.urgency]}
-                </span>
-                <span>{action.step}</span>
-              </li>
-            ))}
-          </ol>
+          {plant.about && <p>{plant.about}</p>}
+          {wikiUrl && (
+            <a
+              href={wikiUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="inline-flex min-h-6 w-fit items-center gap-1 text-primary underline underline-offset-4"
+            >
+              More about this plant
+              <ExternalLinkIcon className="size-3.5" aria-hidden />
+            </a>
+          )}
         </section>
       )}
 
-      {diagnosis.is_plant && diagnosis.care && <CareGuide care={diagnosis.care} />}
-
-      {diagnosis.retake_advice && (
-        <p className="rounded-md bg-muted p-3 text-sm">
-          <span className="font-medium">For a better answer: </span>
-          {diagnosis.retake_advice}
-        </p>
-      )}
-
-      <SpecialistEvidence sources={sources} />
+      <EvidenceSources sources={sources} />
 
       <p className="text-xs text-muted-foreground">
-        An AI estimate from photos, not a lab diagnosis. For anything serious, ask a local nursery.
+        This is an AI estimate from photos and can be wrong. Don&apos;t use it to decide if a plant
+        is safe to eat. If a pet or person has eaten a plant, call a vet, doctor or poison line now.
       </p>
     </article>
   );
