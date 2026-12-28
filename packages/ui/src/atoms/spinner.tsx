@@ -16,7 +16,7 @@ export function Spinner({ className, label = "Loading", ...props }: SpinnerProps
       className={cn("inline-flex items-center", className)}
       {...props}
     >
-      <Loader2Icon className="size-5 animate-spin" aria-hidden />
+      <Loader2Icon className="size-5 motion-safe:animate-spin" aria-hidden />
       <span className="sr-only">{label}</span>
     </span>
   );
