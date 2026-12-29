@@ -79,6 +79,26 @@ describe("POST /v1/diagnoses", () => {
     expect((await post(app, [jpeg()], "10.9.9.10")).status).toBe(200);
   });
 
+  it("refuses visitors the free Gemini tier may not serve, only while COUNTRY_HEADER is set", async () => {
+    const { calls, app: open } = setup();
+    const gated = createApp({
+      env: { ...env, COUNTRY_HEADER: "x-vercel-ip-country" },
+      aiEngine: { diagnose: () => Promise.resolve(diagnoseResponse()) },
+    });
+    const from = (app: typeof open, country: string) => {
+      const body = new FormData();
+      body.append("images", jpeg());
+      const headers = { "fly-client-ip": `10.1.0.${++ip}`, "x-vercel-ip-country": country };
+      return app.request("/v1/diagnoses", { method: "POST", body, headers });
+    };
+    const refused = await from(gated, "DE");
+    expect(refused.status).toBe(451);
+    expect(await refused.json()).toMatchObject({ code: "region_unavailable" });
+    expect((await from(gated, "ID")).status).toBe(200);
+    expect((await from(open, "DE")).status).toBe(200);
+    expect(calls).toHaveLength(1);
+  });
+
   it("refuses with 429 and spends nothing once today's checks are used up", async () => {
     const { app, calls } = setup(undefined, () => Promise.resolve(false));
     const res = await post(app, [jpeg()]);

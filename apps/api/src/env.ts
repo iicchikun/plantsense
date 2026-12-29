@@ -17,6 +17,12 @@ const EnvFields = z.object({
     .string()
     .regex(/^[a-z0-9-]+$/, { error: "Use a lowercase header name" })
     .optional(),
+  // Set while Gemini runs on its free tier: refuses checks from the EU, EEA, UK and Switzerland
+  // by this header (x-vercel-ip-country on Vercel)
+  COUNTRY_HEADER: z
+    .string()
+    .regex(/^[a-z0-9-]+$/, { error: "Use a lowercase header name" })
+    .optional(),
   AI_ENGINE_URL: z.url(),
   // Same value as AIE_SERVICE_TOKEN in apps/ai-engine
   AI_ENGINE_TOKEN: z.string().min(16),

@@ -16,7 +16,8 @@ import { createRouter } from "./http/router.js";
 export const openApiInfo = { title: "PlantSense API", version: "1.0.0" };
 
 export interface AppDeps {
-  env: Pick<Env, "NODE_ENV" | "WEB_ORIGINS"> & Partial<Pick<Env, "GIT_SHA" | "TRUSTED_IP_HEADER">>;
+  env: Pick<Env, "NODE_ENV" | "WEB_ORIGINS"> &
+    Partial<Pick<Env, "GIT_SHA" | "TRUSTED_IP_HEADER" | "COUNTRY_HEADER">>;
   aiEngine: AiEngine;
   // Claims one of today's checks, false when none are left; no limit when unset
   takeDailyCheck?: () => Promise<boolean>;
@@ -37,7 +38,11 @@ export function createApp(deps: AppDeps) {
   app.route("/health", healthRoutes(env.GIT_SHA ?? "dev"));
   app.route(
     "/v1/diagnoses",
-    diagnosisRoutes({ ...diagnosisDeps, trustedIpHeader: env.TRUSTED_IP_HEADER }),
+    diagnosisRoutes({
+      ...diagnosisDeps,
+      trustedIpHeader: env.TRUSTED_IP_HEADER,
+      countryHeader: env.COUNTRY_HEADER,
+    }),
   );
 
   // Public docs widen the attack surface (OWASP API9); the spec is committed instead

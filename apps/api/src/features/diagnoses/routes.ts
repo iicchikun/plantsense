@@ -8,6 +8,7 @@ import { DomainError, problem } from "../../http/problem.js";
 import { jsonResponse, problemResponse } from "../../http/responses.js";
 import { createRouter } from "../../http/router.js";
 import { MAX_PHOTO_BYTES } from "./domain.js";
+import { isFreeTierCountry } from "./region.js";
 import { createWindowLimiter } from "./rate-limit.js";
 import { createDiagnosis, type DiagnosisDeps } from "./service.js";
 
@@ -37,6 +38,7 @@ const postDiagnosisRoute = createRoute({
     415: problemResponse("A file is not a JPEG or PNG"),
     422: problemResponse("Invalid upload, or the photos could not be analysed"),
     429: problemResponse("Too many checks from this address, or none left today for everyone"),
+    451: problemResponse("Checks aren't available in the visitor's country"),
     502: problemResponse("The diagnosis service failed"),
     503: problemResponse("The diagnosis service is unavailable"),
     504: problemResponse("The diagnosis took too long"),
@@ -45,11 +47,19 @@ const postDiagnosisRoute = createRoute({
 
 export interface DiagnosisRouteDeps extends DiagnosisDeps {
   trustedIpHeader: string | undefined;
+  countryHeader: string | undefined;
 }
 
-export function diagnosisRoutes({ trustedIpHeader, ...deps }: DiagnosisRouteDeps) {
+export function diagnosisRoutes({ trustedIpHeader, countryHeader, ...deps }: DiagnosisRouteDeps) {
   const limit = createWindowLimiter({ max: 20, windowMs: 60 * 60_000 });
   const router = createRouter();
+  // First, so a photo we may not check is never read
+  router.use("/", async (c, next) => {
+    if (countryHeader && !isFreeTierCountry(c.req.header(countryHeader))) {
+      throw new DomainError(451, "region_unavailable", "Checks aren't available in your country");
+    }
+    await next();
+  });
   router.use(
     "/",
     bodyLimit({

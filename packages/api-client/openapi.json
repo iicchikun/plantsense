@@ -754,6 +754,16 @@
               }
             }
           },
+          "451": {
+            "description": "Checks aren't available in the visitor's country",
+            "content": {
+              "application/problem+json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Problem"
+                }
+              }
+            }
+          },
           "502": {
             "description": "The diagnosis service failed",
             "content": {
