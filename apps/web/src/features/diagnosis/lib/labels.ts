@@ -2,6 +2,7 @@ import type {
   Diagnosis,
   HealthVerdict,
   Likelihood,
+  PlantIdentity,
   Toxicity,
   Urgency,
 } from "@repo/diagnosis-contract";
@@ -60,3 +61,11 @@ export const petAdvice = ({ plant, care }: Diagnosis) => {
   const shown = level === "non_toxic" && plant.confidence === "low" ? "unknown" : level;
   return { text: PET_ADVICE[shown], tone: TOXICITY[shown].tone };
 };
+
+/** Care advice is only as good as the name it is based on, so say when that is a guess. */
+export function careNote({ common_name: name, confidence }: PlantIdentity): string | undefined {
+  if (confidence !== "low") return undefined;
+  return /^un(known|identified)/i.test(name)
+    ? "General advice, because we're not sure which plant this is."
+    : `Based on our best guess: ${name}.`;
+}

@@ -190,6 +190,17 @@ describe("DiagnosisResult care guide", () => {
     expect(screen.queryByRole("link", { name: /More about this plant/ })).toBeNull();
   });
 
+  it.each([
+    ["Pine", "low", "Based on our best guess: Pine."],
+    ["Unknown", "low", "General advice, because we're not sure which plant this is."],
+    ["Pine", "medium", null],
+  ] as const)("says what the advice for %s (%s) is based on", (name, confidence, note) => {
+    const plant = { common_name: name, scientific_name: "Pinus", confidence };
+    render(<DiagnosisResult result={result({ care, plant })} />);
+    if (note) expect(screen.getByText(note)).toBeTruthy();
+    else expect(screen.queryByText(/best guess|General advice/)).toBeNull();
+  });
+
   it("leaves the care guide out when there is none", () => {
     render(<DiagnosisResult result={result()} />);
     expect(screen.queryByRole("region", { name: "How to care for it" })).toBeNull();

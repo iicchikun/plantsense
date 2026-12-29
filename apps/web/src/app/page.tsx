@@ -14,8 +14,11 @@ export default function Home() {
           </div>
         </div>
       </header>
-      <main className="mx-auto flex w-full max-w-lg flex-1 flex-col px-4 pt-6 pb-12 lg:max-w-5xl lg:pb-8 xl:px-0">
-        <DiagnoseScreen />
+      {/* Same padding and width as the header, so their edges line up at every size */}
+      <main className="flex flex-1 flex-col px-4 pt-6 pb-12 lg:px-8 lg:pb-8">
+        <div className="mx-auto flex w-full max-w-lg flex-1 flex-col lg:max-w-5xl">
+          <DiagnoseScreen />
+        </div>
       </main>
     </>
   );

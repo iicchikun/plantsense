@@ -3,7 +3,15 @@ import { Badge, Button } from "@repo/ui/atoms";
 import { ExternalLinkIcon, PawPrintIcon } from "@repo/ui/icons";
 import { cn } from "@repo/ui/lib/utils";
 import { useEffect, useRef } from "react";
-import { HEALTH, LIKELIHOOD, URGENCY, URGENCY_ORDER, petAdvice, safeHttpsUrl } from "../lib/labels";
+import {
+  HEALTH,
+  LIKELIHOOD,
+  URGENCY,
+  URGENCY_ORDER,
+  careNote,
+  petAdvice,
+  safeHttpsUrl,
+} from "../lib/labels";
 import { IssueItem } from "../molecules/issue-item";
 import { CareGuide } from "./care-guide";
 import { EvidenceSources } from "./evidence-sources";
@@ -158,7 +166,7 @@ export function DiagnosisResult({
 
         {!unsure && retake}
 
-        {isPlant && diagnosis.care && <CareGuide care={diagnosis.care} />}
+        {isPlant && diagnosis.care && <CareGuide care={diagnosis.care} note={careNote(plant)} />}
 
         {isPlant && (plant.about || wikiUrl) && (
           <section aria-labelledby="about-heading" className="flex flex-col gap-1 text-sm">

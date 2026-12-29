@@ -22,7 +22,9 @@ const CareIcon = ({ icon: Icon, tone, motion }: CareIconProps) => (
   </span>
 );
 
-export function CareGuide({ care }: { care: CareGuideData }) {
+type CareGuideProps = { care: CareGuideData; note?: string };
+
+export function CareGuide({ care, note }: CareGuideProps) {
   const pets = TOXICITY[care.toxicity.pets];
   const people = TOXICITY[care.toxicity.people];
   const rows = [
@@ -60,6 +62,7 @@ export function CareGuide({ care }: { care: CareGuideData }) {
       <h3 id="care-heading" className="font-serif text-xl font-medium">
         How to care for it
       </h3>
+      {note && <p className="text-sm text-muted-foreground">{note}</p>}
       <div className="rounded-lg border bg-background">
         {rows.map(({ title, text, ...icon }) => (
           <Disclosure key={title} title={title} icon={<CareIcon {...icon} />}>
