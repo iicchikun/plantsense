@@ -1,5 +1,5 @@
 import { MAX_PHOTOS } from "@repo/diagnosis-contract";
-import { useEffect, useRef, useState } from "react";
+import { useState } from "react";
 import { resizePhoto } from "../lib/resize-photo";
 
 export type Photo = { id: string; blob: Blob; previewUrl: string };
@@ -7,25 +7,14 @@ export type Photo = { id: string; blob: Blob; previewUrl: string };
 export function usePhotos() {
   const [photos, setPhotos] = useState<Photo[]>([]);
   const [error, setError] = useState<string | null>(null);
-  // Preview URLs hold the image in memory until revoked
-  const previewUrls = useRef(new Set<string>());
-
-  useEffect(() => {
-    const urls = previewUrls.current;
-    return () => urls.forEach((url) => URL.revokeObjectURL(url));
-  }, []);
-
-  const revoke = (url: string) => {
-    URL.revokeObjectURL(url);
-    previewUrls.current.delete(url);
-  };
 
   const toPhoto = async (file: File): Promise<Photo> => {
     const blob = await resizePhoto(file);
-    const previewUrl = URL.createObjectURL(blob);
-    previewUrls.current.add(previewUrl);
-    return { id: crypto.randomUUID(), blob, previewUrl };
+    return { id: crypto.randomUUID(), blob, previewUrl: URL.createObjectURL(blob) };
   };
+
+  // Not on unmount: Next.js runs effect cleanups when it hides this page, and photos must survive that
+  const revoke = (photo: Photo) => URL.revokeObjectURL(photo.previewUrl);
 
   const add = async (files: FileList | null) => {
     const picked = Array.from(files ?? []).slice(0, MAX_PHOTOS - photos.length);
@@ -40,12 +29,12 @@ export function usePhotos() {
   };
 
   const remove = (id: string) => {
-    photos.filter((p) => p.id === id).forEach((p) => revoke(p.previewUrl));
+    photos.filter((p) => p.id === id).forEach(revoke);
     setPhotos((current) => current.filter((p) => p.id !== id));
   };
 
   const clear = () => {
-    photos.forEach((p) => revoke(p.previewUrl));
+    photos.forEach(revoke);
     setPhotos([]);
   };
 
