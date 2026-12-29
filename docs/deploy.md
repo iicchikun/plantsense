@@ -19,7 +19,9 @@ The browser calls the api directly; only the api may call the AI service (bearer
 - **Neon:** a free project in AWS `ap-southeast-1`, Postgres 18.
 - **Gemini billing:** turn it on for the `plantsense` Google project and set a monthly spend cap. The free tier may not serve people in the EEA, UK or Switzerland, and may use the photos.
 - **Groq:** the default model is a preview, not meant for production. Leave `AIE_LLM_FALLBACK` unset online; the backup Gemini model still answers when the main one is busy.
-- **Privacy note:** the site must tell visitors that photos go to Google and Pl@ntNet before it is public.
+- **Gemini logging off:** in Google AI Studio, open the `plantsense` project's Logs settings and turn logging off. Projects created since 26 October 2026 keep every prompt, photos included, for up to 55 days, which would make our privacy page untrue.
+- **Privacy page:** `/privacy` names Google, Pl@ntNet and Vercel. Setting a Plant.id, Groq or Claude key sends photos to someone else, so change the page first. Google's terms also rule out apps aimed at people under 18.
+- **Contact address:** choose one you are happy to publish. The website doesn't build on Vercel without it.
 
 ## 2. Create the database table
 
@@ -65,6 +67,7 @@ Make the two shared secrets with `openssl rand -base64 32`. Paste keys straight 
 | Variable | Value |
 |---|---|
 | `NEXT_PUBLIC_API_URL` | `https://plantsense-api.vercel.app` |
+| `NEXT_PUBLIC_PRIVACY_EMAIL` | the contact address shown on the privacy page |
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1` |
 
 Then turn on the rate limit: `plantsense-api` → Firewall → new rule → path `/v1/diagnoses`, rate limit by IP, 10 requests per 10 minutes, action 429.
