@@ -11,28 +11,17 @@
         "species": [
           {
             "scientific_name": "Solanum lycopersicum",
-            "common_names": [
-              "Garden Tomato",
-              "Tomato",
-              "Cherry Tomato"
-            ],
+            "common_names": ["Garden Tomato", "Tomato", "Cherry Tomato"],
             "probability": 0.8147
           },
           {
             "scientific_name": "Solanum melongena",
-            "common_names": [
-              "Eggplant",
-              "Aubergine",
-              "Brinjal"
-            ],
+            "common_names": ["Eggplant", "Aubergine", "Brinjal"],
             "probability": 0.09548
           },
           {
             "scientific_name": "Aristolochia pentandra",
-            "common_names": [
-              "Marsh's dutchman's pipe",
-              "Chan wah-koh"
-            ],
+            "common_names": ["Marsh's dutchman's pipe", "Chan wah-koh"],
             "probability": 0.03709
           }
         ],

@@ -11,29 +11,17 @@
         "species": [
           {
             "scientific_name": "Populus alba",
-            "common_names": [
-              "White poplar",
-              "Silver leaf Poplar",
-              "Silver poplar"
-            ],
+            "common_names": ["White poplar", "Silver leaf Poplar", "Silver poplar"],
             "probability": 0.73263
           },
           {
             "scientific_name": "Populus × canescens",
-            "common_names": [
-              "Gray poplar",
-              "Grey poplar",
-              "Matchwood poplar"
-            ],
+            "common_names": ["Gray poplar", "Grey poplar", "Matchwood poplar"],
             "probability": 0.19721
           },
           {
             "scientific_name": "Platanus racemosa",
-            "common_names": [
-              "California sycamore",
-              "Western sycamore",
-              "California Buttonwood"
-            ],
+            "common_names": ["California sycamore", "Western sycamore", "California Buttonwood"],
             "probability": 0.00866
           }
         ],

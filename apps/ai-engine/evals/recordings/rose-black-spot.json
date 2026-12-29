@@ -11,29 +11,17 @@
         "species": [
           {
             "scientific_name": "Rosa spp.",
-            "common_names": [
-              "Rose",
-              "Double Delight",
-              "Common Rose"
-            ],
+            "common_names": ["Rose", "Double Delight", "Common Rose"],
             "probability": 0.17565
           },
           {
             "scientific_name": "Rosa gallica",
-            "common_names": [
-              "French Rose",
-              "Red Rose",
-              "Red Rose of Lancaster"
-            ],
+            "common_names": ["French Rose", "Red Rose", "Red Rose of Lancaster"],
             "probability": 0.1348
           },
           {
             "scientific_name": "Rosa lucieae",
-            "common_names": [
-              "Wichura's rose",
-              "Memorial rose",
-              "Rambling Rose"
-            ],
+            "common_names": ["Wichura's rose", "Memorial rose", "Rambling Rose"],
             "probability": 0.08895
           }
         ],

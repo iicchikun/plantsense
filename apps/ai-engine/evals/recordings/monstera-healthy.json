@@ -11,11 +11,7 @@
         "species": [
           {
             "scientific_name": "Pinellia ternata",
-            "common_names": [
-              "Crowdipper",
-              "Pinellia",
-              "East African arum"
-            ],
+            "common_names": ["Crowdipper", "Pinellia", "East African arum"],
             "probability": 0.08782
           },
           {
@@ -25,11 +21,7 @@
           },
           {
             "scientific_name": "Epipremnum pinnatum",
-            "common_names": [
-              "Pothos",
-              "Centipede tongavine",
-              "Devil's Ivy"
-            ],
+            "common_names": ["Pothos", "Centipede tongavine", "Devil's Ivy"],
             "probability": 0.02494
           }
         ],
