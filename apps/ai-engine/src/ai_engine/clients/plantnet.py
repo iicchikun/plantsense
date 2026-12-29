@@ -14,8 +14,8 @@ PLANTNET_URL: Final = "https://my-api.plantnet.org/v2/identify/all"
 TOP_N: Final = 3
 NO_MATCH: Final = 404
 DISEASES_URL: Final = "https://my-api.plantnet.org/v2/diseases/identify"
-# Healthy test plants scored up to 0.05; weaker guesses would only mislead the model
-MIN_DISEASE_SCORE: Final = 0.1
+# Wrong guesses on disease-free test photos reached 0.07, a correct one was only 0.098
+MIN_DISEASE_SCORE: Final = 0.08
 
 log = structlog.get_logger()
 
