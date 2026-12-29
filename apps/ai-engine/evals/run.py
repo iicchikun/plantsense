@@ -6,6 +6,7 @@ from contextlib import AsyncExitStack
 from dataclasses import asdict
 from datetime import UTC, datetime
 
+from ai_engine.core.answer import settle
 from ai_engine.core.errors import DiagnosisError
 from ai_engine.entrypoints.http.deps import open_reconciler
 from ai_engine.jobs.assets import DIAGNOSE_PROMPT_VERSION, load_diagnose_prompt
@@ -36,7 +37,7 @@ async def run_case(case: Case, reconcile: Reconcile, pace_s: float) -> CaseScore
     for delay in (*RETRY_DELAYS_S, None):
         start = time.perf_counter()
         try:
-            diagnosis = await reconcile(photos, sources)
+            diagnosis = settle(await reconcile(photos, sources))
         except DiagnosisError as e:
             if e.code not in RETRYABLE or delay is None:
                 return failed(case.id, e.code, time.perf_counter() - start)

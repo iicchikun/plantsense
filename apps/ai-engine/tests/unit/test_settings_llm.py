@@ -1,6 +1,7 @@
 import pytest
 from pydantic import ValidationError
 
+from ai_engine.entrypoints.http.deps import models_in_order
 from ai_engine.settings import Settings
 
 
@@ -24,3 +25,16 @@ def test_accepts_groq_as_fallback_when_its_key_is_set(monkeypatch: pytest.Monkey
     settings = Settings()  # pyright: ignore[reportCallIssue]
     assert settings.openai_compat_base_url == "https://api.groq.com/openai/v1"
     assert settings.openai_compat_model == "qwen/qwen3.8-27b"
+
+
+def test_gemini_brings_its_backup_model_before_the_fallback(
+    monkeypatch: pytest.MonkeyPatch,
+) -> None:
+    monkeypatch.setenv("AIE_LLM_FALLBACK", "openai_compatible")
+    monkeypatch.setenv("AIE_OPENAI_COMPAT_API_KEY", "gsk-test")
+    models = models_in_order(Settings())  # pyright: ignore[reportCallIssue]
+    assert [p for p, _ in models] == ["gemini", "gemini", "openai_compatible"]
+    assert [s.gemini_model for _, s in models[:2]] == [
+        "gemini-3.5-flash-lite",
+        "gemini-3.1-flash-lite",
+    ]

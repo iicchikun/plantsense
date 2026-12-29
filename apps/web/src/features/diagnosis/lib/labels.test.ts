@@ -3,6 +3,7 @@ import { describe, expect, it } from "vitest";
 import { petAdvice } from "./labels";
 
 const diagnosis = (confidence: Likelihood, pets?: Toxicity): Diagnosis => ({
+  photo_quality: "good",
   is_plant: true,
   plant: { common_name: "Fern", scientific_name: "Nephrolepis", confidence },
   health: "healthy",

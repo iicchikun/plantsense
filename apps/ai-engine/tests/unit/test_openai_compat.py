@@ -40,7 +40,8 @@ async def _reconcile(llm: FakeChat) -> object:
 def test_client_fails_fast_so_the_fallback_fits_in_the_budget() -> None:
     client = openai_compat.openai_compat_client("https://example.test/v1", SecretStr("key"))
     assert client.max_retries == 0
-    assert openai_compat.TIMEOUT_S + gemini.TIMEOUT_MS / 1000 < DIAGNOSE_BUDGET_S
+    # Two Gemini models, then Groq
+    assert openai_compat.TIMEOUT_S + 2 * gemini.TIMEOUT_MS / 1000 < DIAGNOSE_BUDGET_S
 
 
 async def test_sends_data_url_images_in_json_mode_with_the_schema() -> None:
@@ -109,3 +110,10 @@ def test_logs_only_the_name_of_the_limit() -> None:
     message = "Rate limit reached in organization `org_1` on tokens per day (TPD): Limit 200000"
     assert openai_compat.limit_name(message) == "tokens per day"
     assert openai_compat.limit_name("slow down") is None
+
+
+@pytest.mark.parametrize(("header", "seconds"), [("724.5", 724.5), (None, None), ("soon", None)])
+def test_reads_when_the_provider_will_answer_again(
+    header: str | None, seconds: float | None
+) -> None:
+    assert openai_compat.retry_after(header) == seconds

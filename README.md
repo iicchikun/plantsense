@@ -73,7 +73,7 @@ Set `AIE_LLM_FALLBACK` to a second provider to answer when the first is rate lim
 ## Known limits
 
 - **Disease hints are only hints.** Pl@ntNet suggests diseases by name. On our test photos it was right for tomato late blight and zucchini powdery mildew, missed rose black spot, and wrongly suggested a rot on an aloe that only lacked light. The LLM checks each one against the photos. In a real test with a Wikimedia photo labelled "powdery mildew on maple leaf", Gemini and Pl@ntNet (70%) independently identified a white poplar leaf, whose felted white underside looks like mildew; the label is likely wrong, but the case shows how close the two look. Plant.id's health assessment is trained on plant diseases; add its key for real use.
-- **Free tiers are small and sometimes busy.** In December 2026 about 1 in 7 first requests to `gemini-3.5-flash-lite` got a 503, and the larger Flash models did not answer at all. Groq's free daily tokens ran out after two to three eval runs. When both fail, the app asks you to try again. Check your Gemini limits at https://ai.dev/rate-limit.
+- **Free tiers are small and sometimes busy.** In December 2026 about 1 in 7 first requests to `gemini-3.5-flash-lite` got a 503, and the larger Flash models did not answer at all. Groq's free daily tokens ran out after two to three eval runs. So a busy Gemini is retried once, then `gemini-3.1-flash-lite` and Groq are asked, and a model over its limit is skipped for a while. If all fail, the app asks you to try again. Check your Gemini limits at https://ai.dev/rate-limit.
 - A check takes about 15–20 seconds.
 
 ## Evaluation

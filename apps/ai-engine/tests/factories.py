@@ -3,6 +3,7 @@ from diagnosis_contract import (
     HealthVerdict,
     Likelihood,
     NotRunStatus,
+    PhotoQuality,
     PlantIdentity,
     PlantIdEvidence,
     PlantNetEvidence,
@@ -14,6 +15,7 @@ from diagnosis_contract import (
 
 def diagnosis(**overrides: object) -> Diagnosis:
     base = Diagnosis(
+        photo_quality=PhotoQuality.good,
         is_plant=True,
         plant=PlantIdentity(
             common_name="Monstera",

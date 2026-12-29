@@ -9,12 +9,14 @@ import { errorMessage } from "../lib/error-message";
 import { PlantDrawing } from "../atoms/plant-drawing";
 import { WaitStatus } from "../molecules/wait-status";
 import { DiagnosisResult } from "./diagnosis-result";
+import { ExampleResult } from "./example-result";
 import { PhotoPicker } from "./photo-picker";
 
 export function DiagnoseScreen() {
   const { photos, error, add, remove, clear, isFull } = usePhotos();
   const diagnosis = useDiagnosis();
   const [retakeAdvice, setRetakeAdvice] = useState<string | null>(null);
+  const [showExample, setShowExample] = useState(false);
 
   // Keeps the photos, so a better one adds to them instead of starting over
   const retake = () => {
@@ -27,6 +29,8 @@ export function DiagnoseScreen() {
     setRetakeAdvice(null);
     diagnosis.reset();
   };
+
+  if (showExample) return <ExampleResult onClose={() => setShowExample(false)} />;
 
   if (diagnosis.isSuccess) {
     return (
@@ -52,7 +56,7 @@ export function DiagnoseScreen() {
           photos.length > 0 && "hidden lg:flex",
         )}
       >
-        <PlantDrawing className="h-48 lg:h-72" growing={diagnosis.isPending} />
+        <PlantDrawing className="h-39 lg:h-72" growing={diagnosis.isPending} />
         <p className="font-serif text-3xl leading-tight font-medium text-balance lg:text-4xl">
           What is your plant telling you?
         </p>
@@ -92,6 +96,11 @@ export function DiagnoseScreen() {
             >
               {diagnosis.isPending && <Spinner label="Checking your plant" />}
               {!diagnosis.isPending && (diagnosis.isError ? "Try again" : "Check my plant")}
+            </Button>
+          )}
+          {photos.length === 0 && (
+            <Button variant="outline" size="lg" onClick={() => setShowExample(true)}>
+              Try an example
             </Button>
           )}
           {diagnosis.isPending ? (

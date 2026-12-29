@@ -207,10 +207,10 @@ Hard limits in code today:
 | Limit | Value | Where |
 |---|---|---|
 | Plant.id / PlantNet call | 20 s, connect 3 s | `clients/http.py` `SPECIALIST_TIMEOUT_S` |
-| Gemini call | 45 s | `clients/gemini.py` `TIMEOUT_MS` |
+| Gemini call | 20 s | `clients/gemini.py` `TIMEOUT_MS` |
 | OpenAI-compatible call | 30 s, connect 3 s, `max_retries=0` | `clients/openai_compat.py` `TIMEOUT_S` |
 | Claude call | 60 s, connect 3 s, `max_retries=2` | `clients/claude.py` `llm_client` |
-| Fallback call | the fallback provider's own timeout, inside the job budget | `jobs/diagnose.py` `with_fallback` |
+| Backup models | each provider's own timeout, inside the job budget | `jobs/model_chain.py` |
 | Whole diagnose job | 90 s → 504 `diagnosis_timeout` | `jobs/diagnose.py` `DIAGNOSE_BUDGET_S` |
 | api → ai-engine | 100 s | apps/api `AI_ENGINE_TIMEOUT_MS` |
 

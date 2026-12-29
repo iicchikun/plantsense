@@ -3,6 +3,7 @@ import {
   CareGuide,
   Diagnosis,
   HealthVerdict,
+  PhotoQuality,
   Issue,
   Likelihood,
   PlantIdentity,
@@ -32,6 +33,7 @@ import {
 export const contractSchemas = {
   Likelihood,
   HealthVerdict,
+  PhotoQuality,
   SpecialistAgreement,
   Urgency,
   PlantIdentity,

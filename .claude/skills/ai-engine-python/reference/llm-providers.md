@@ -4,7 +4,7 @@ The diagnosis is written by one configured model. `AIE_LLM_PROVIDER` picks it: `
 
 | Provider | Client module | Key | Model setting (default) | Other settings |
 |---|---|---|---|---|
-| `gemini` | `clients/gemini.py` (google-genai) | `AIE_GEMINI_API_KEY` | `AIE_GEMINI_MODEL` (`gemini-3.5-flash-lite`) | |
+| `gemini` | `clients/gemini.py` (google-genai) | `AIE_GEMINI_API_KEY` | `AIE_GEMINI_MODEL` (`gemini-3.5-flash-lite`), `AIE_GEMINI_BACKUP_MODEL` (`gemini-3.1-flash-lite`) | |
 | `openai_compatible` | `clients/openai_compat.py` (openai `AsyncOpenAI`) | `AIE_OPENAI_COMPAT_API_KEY` | `AIE_OPENAI_COMPAT_MODEL` (`qwen/qwen3.8-27b`) | `AIE_OPENAI_COMPAT_BASE_URL` (`https://api.groq.com/openai/v1`; Ollama: `http://localhost:11434/v1`) |
 | `claude` | `clients/claude.py` (anthropic) | `AIE_ANTHROPIC_API_KEY` | `AIE_CLAUDE_MODEL` (`claude-sonnet-5-5`) | |
 
@@ -44,7 +44,7 @@ case "gemini":
 case "openai_compatible":
     compat = await stack.enter_async_context(openai_compat.openai_compat_client(base_url, key))
 ```
-- `build_diagnosers` builds the primary and, when it differs, the fallback, then returns `with_fallback(primary, fallback)` as `Diagnosers.reconcile`.
+- `models_in_order` lists the models to ask: the provider, `AIE_GEMINI_BACKUP_MODEL` right after Gemini, then the fallback provider. `build_diagnosers` opens each one and joins them with `model_chain`.
 - Each reconciler is a lambda binding client, model and system prompt, so the job sees only `(photos, sources) -> Diagnosis`.
 - Never build a provider client at import time or per request.
 
@@ -52,7 +52,7 @@ case "openai_compatible":
 
 **Why:** Switching provider must change who answers, not what they are asked or what shape comes back.
 
-- System prompt: `prompts/diagnose.system.v7.md` (`DIAGNOSE_PROMPT_VERSION` = 4), loaded once by `jobs/assets.py`.
+- System prompt: `prompts/diagnose.system.v8.md` (`DIAGNOSE_PROMPT_VERSION`), loaded once by `jobs/assets.py`.
 - User turn: every photo first, then `core.prompt.render_evidence(sources, len(photos))` (the specialist results inside `wrap_untrusted`).
 - Output: the generated `Diagnosis`; every provider validates it strictly and never repairs JSON.
 - Never add provider-specific wording to the prompt; a prompt change is a new version for all three.
@@ -116,21 +116,19 @@ resp = await llm.chat.completions.create(
 
 ## Fall back only when the primary is rate limited, down, slow or unreadable
 
-**Why:** A refusal or a bad answer would be the same from a second model; only capacity problems are worth a second paid call.
+**Why:** A refusal would be the same from a second model; capacity problems and unreadable answers are worth a second call.
 
 ```python
-# jobs/diagnose.py
-RECOVERABLE: Final = frozenset(
-    {"llm_rate_limited", "llm_unavailable", "llm_timeout", "llm_unparseable"}
-)
-
-def with_fallback(primary: Reconcile, fallback: Reconcile | None) -> Reconcile:
-    ...  # on a RECOVERABLE DiagnosisError: log "llm.fallback" with the code, ask the fallback once
+# jobs/model_chain.py
+def model_chain(first: Reconcile, *others: Reconcile) -> Reconcile:
+    return reduce(with_fallback, map(with_cooldown, others), with_cooldown(with_retry(first)))
 ```
 ❌ Wrong: retrying the whole `diagnose` job or falling back on `llm_refused`.
-✅ Right: one fallback call inside the same `DIAGNOSE_BUDGET_S`, with the specialists' results reused.
-- No fallback configured, or the same provider as the primary: `with_fallback` returns the primary unchanged.
-- The fallback's own errors propagate as they are; there is no third try.
+✅ Right: the next model is asked inside the same `DIAGNOSE_BUDGET_S`, with the specialists' results reused.
+- `with_retry` asks the first model once more after 1 s, only on `llm_unavailable` that failed within 5 s.
+- `with_cooldown` skips a model after `llm_rate_limited`, for the provider's `retry-after` (60 s when absent, 30 min at most). It is kept in memory, so each process learns it separately.
+- `with_fallback` moves on only on a code in `RECOVERABLE`; the last model's error propagates.
+- Every model's timeout must fit: two Gemini calls (20 s each) and Groq (30 s) stay under the 90 s budget.
 - Claude's server-side `fallbacks="default"` is separate and stays on.
 
 ## Log llm.usage for every provider, with cost only for Claude
@@ -167,7 +165,7 @@ assert await gemini.reconcile(cast("genai.Client", llm), model=..., system="syst
 # tests/unit/test_openai_compat.py: FakeChat exposes chat.completions.create
 ```
 - Assert the request shape (image parts or data URLs first, then the fenced evidence; JSON mode or schema config) and each finish reason or error mapped to its code.
-- `tests/unit/test_fallback.py` tests `with_fallback` with plain async functions: fallback on the four recoverable codes, never on refused or truncated. Groq reports its own invalid JSON as a 400 `json_validate_failed`, which `openai_compat` maps to `llm_unparseable`.
+- `tests/unit/test_fallback.py` tests the model chain with plain async functions and a fake clock: fallback on the four recoverable codes, never on refused or truncated. Groq reports its own invalid JSON as a 400 `json_validate_failed`, which `openai_compat` maps to `llm_unparseable`.
 - `tests/conftest.py` sets `AIE_GEMINI_API_KEY` and clears the other provider variables, so `Settings()` builds with the default provider.
 - Never patch SDK internals, and never let a unit test reach a real provider.
 

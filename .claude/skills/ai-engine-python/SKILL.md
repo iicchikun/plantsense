@@ -126,10 +126,10 @@ for offline work later (eval judges, a next step).
 - **Layers (atomic design, done the Python way):** `contracts/` (app-local `ErrorResponse`, `HealthResponse`;
   `Diagnosis`, `DiagnoseRequest`, `DiagnoseResponse` and `SpecialistSources` come from the `diagnosis_contract`
   workspace member) → `core/` (pure `errors`, `photos.photo_bytes`, `prompt.render_evidence`,
-  `prompt.with_json_instructions`, `untrusted.wrap_untrusted`, `cost.llm_cost_usd`, `tokens.token_matches`) →
+  `prompt.with_json_instructions`, `answer.settle`, `untrusted.wrap_untrusted`, `cost.llm_cost_usd`, `tokens.token_matches`) →
   `clients/` (`http.py`, `plant_id.py` `assess`, `plantnet.py` `assess`, `gemini.py` / `openai_compat.py` / `claude.py` `reconcile`: one thin wrapper per
   vendor) → `jobs/` (`diagnose.py`: Plant.id and PlantNet in parallel,
-  then the configured model (Groq, then Gemini on outages) reconciles, through `with_fallback`; `assets.py` loads the prompt) → `entrypoints/http/` (FastAPI app,
+  then the configured model reconciles; `model_chain.py`: retry, cooldown and the order of backup models; `assets.py` loads the prompt) → `entrypoints/http/` (FastAPI app,
   `POST /v1/diagnoses` behind `ServiceAuth`, `GET /health`).
 - **No side effects to repeat:** the ai-engine owns no database and writes nothing. apps/api never retries a
   diagnosis, because a repeat would bill the plant APIs and the model twice.
