@@ -1,0 +1,24 @@
+# Fixed project name so containers and volumes don't depend on the folder name
+name: plantsense
+
+services:
+  postgres:
+    image: postgres:18
+    environment:
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: app
+      POSTGRES_DB: plantsense
+    ports:
+      - "127.0.0.1:5462:5432"
+    volumes:
+      - pgdata:/var/lib/postgresql
+      # runs only on a fresh volume
+      - ./docker/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app -d plantsense"]
+      interval: 2s
+      timeout: 3s
+      retries: 30
+
+volumes:
+  pgdata:

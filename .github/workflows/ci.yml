@@ -31,6 +31,8 @@ jobs:
         with: { version: "0.13.1", enable-cache: true }
       - run: pnpm install --frozen-lockfile
       - run: uv sync --locked --all-packages
+      - name: Start Postgres 18
+        run: docker compose up -d --wait postgres
       - run: pnpm turbo boundaries
       - run: pnpm format:check
       - name: Lint, typecheck, test and build (everything on main)

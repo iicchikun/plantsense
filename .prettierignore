@@ -7,3 +7,4 @@ openapi.json
 packages/diagnosis-contract/schema/
 packages/diagnosis-contract/py/
 test-data/
+packages/db/migrations/

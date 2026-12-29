@@ -15,9 +15,11 @@
   "dependencies": {
     "@hono/node-server": "catalog:",
     "@hono/zod-openapi": "catalog:",
+    "@repo/db": "workspace:*",
     "@repo/diagnosis-contract": "workspace:*",
     "@repo/validators": "workspace:*",
     "@scalar/hono-api-reference": "catalog:",
+    "drizzle-orm": "catalog:",
     "hono": "catalog:",
     "pino": "catalog:",
     "zod": "catalog:"
