@@ -67,25 +67,13 @@ async def test_no_match_is_an_empty_result() -> None:
 ```
 
 ```python
-# apps/ai-engine/tests/unit/test_perenual.py: one handler serves both fixtures
-async def test_errors_carry_only_the_status() -> None:
-    transport = httpx.MockTransport(lambda _req: httpx.Response(429))
-    async with httpx.AsyncClient(transport=transport) as http:
-        with pytest.raises(SpecialistError, match=r"^Perenual responded 429$") as raised:
-            await perenual.lookup(http, "key-3", "Monstera deliciosa")
-    assert "key-3" not in str(raised.value)
-```
-`test_perenual.py` also covers the exact genus + species match within `FREE_PLAN_MAX_ID`, paid-only ("Upgrade Plans") fields becoming `None`, and a species outside the free range returning `None`.
-
-```python
 # apps/ai-engine/tests/unit/test_diagnose_job.py
 async def test_missing_keys_are_skipped_not_fatal() -> None:
     result = await job.diagnose([JPEG], plant_id=None, plantnet=None, reconcile=Recorder())
     assert result.sources.plant_id == SpecialistNotRun(status=NotRunStatus.skipped, reason="No API key configured")
 ```
-The job tests also pass a fake `care_lookup` (`async (name) -> PerenualCare | None`): it is asked for the most confident species, skipped with "No confident species name from Plant.id or PlantNet" when there is none, and skipped with "Not in Perenual's free species list" when it returns `None`.
 
-Also assert error messages never contain the API key. Each model provider is faked at its SDK seam and the fake records kwargs: `FakeGemini` (`aio.models.generate_content`, `test_gemini.py`: image Parts then the fenced evidence, JSON mime type and schema, each finish reason and API status mapped), `FakeChat` (`chat.completions.create`, `test_openai_compat.py`: data-URL images, JSON mode, schema in the system prompt) and Claude's `FakeLlm` (`beta.messages.parse`, `test_claude.py`: images before the fenced text, `fallbacks="default"`, no `temperature`), each mapping stop or finish reasons to its `DiagnosisError`. `test_fallback.py` checks `with_fallback` with plain async functions (fallback only on `llm_rate_limited`, `llm_unavailable`, `llm_timeout`) and `test_settings_llm.py` checks the provider defaults and the missing-key refusal; `tests/conftest.py` sets `AIE_GEMINI_API_KEY`. Recorded vendor payloads live in `tests/fixtures/` (`plant_id_response.json`, `plantnet_response.json`, `perenual_species_list.json`, `perenual_details.json`) and come from our own test photos or species names, never user photos. Factories (`diagnosis()`, `plant_id_evidence()`, `plantnet_evidence()`) live in `tests/factories.py`.
+Also assert error messages never contain the API key. Each model provider is faked at its SDK seam and the fake records kwargs: `FakeGemini` (`aio.models.generate_content`, `test_gemini.py`: image Parts then the fenced evidence, JSON mime type and schema, each finish reason and API status mapped), `FakeChat` (`chat.completions.create`, `test_openai_compat.py`: data-URL images, JSON mode, schema in the system prompt) and Claude's `FakeLlm` (`beta.messages.parse`, `test_claude.py`: images before the fenced text, `fallbacks="default"`, no `temperature`), each mapping stop or finish reasons to its `DiagnosisError`. `test_fallback.py` checks `with_fallback` with plain async functions (fallback only on `llm_rate_limited`, `llm_unavailable`, `llm_timeout`) and `test_settings_llm.py` checks the provider defaults and the missing-key refusal; `tests/conftest.py` sets `AIE_GEMINI_API_KEY`. Recorded vendor payloads live in `tests/fixtures/` (`plant_id_response.json`, `plantnet_response.json`) and come from our own test photos, never user photos. Factories (`diagnosis()`, `plant_id_evidence()`, `plantnet_evidence()`) live in `tests/factories.py`.
 
 ## Keep a golden set of photo cases
 
@@ -97,11 +85,11 @@ The harness lives in `apps/ai-engine/evals/` (type-checked with `src` and `tests
 |---|---|---|
 | `evals/cases/<id>.yaml` | one `Case`: photos and `Labels` | yes |
 | `evals/photos.yaml` | photo registry: `url`, `page`, `license`, `author`, `sha256` (or `derived_from` + `transform`) | yes |
-| `evals/recordings/<id>.json` | Plant.id / PlantNet / Perenual answers for the case, replayed on every run | yes |
+| `evals/recordings/<id>.json` | Plant.id / PlantNet answers for the case, replayed on every run | yes |
 | `test-data/eval/` (`PHOTO_DIR`) | the downloaded photos | never |
 | `test-data/eval-runs/` (`RUNS_DIR`) | saved run reports | never |
 
-The 9 cases cover a pale stretching houseplant (`aloe-etiolated`), not a plant (`cat-not-a-plant`), a blurred photo (`dieffenbachia-blurred`), healthy pet-toxic plants (`dieffenbachia-healthy`, `monstera-healthy`), a misleading source label (`poplar-ambiguous-label`), fungal disease (`rose-black-spot`, `zucchini-powdery-mildew`) and two photos of one disease (`tomato-late-blight`). Still missing: a pest, over- vs underwatering, a dark photo, Plant.id and PlantNet disagreeing, one specialist failed, both skipped, Perenual care for the wrong species, and injection cases (instructions in vendor text, a sign in the photo).
+The 9 cases cover a pale stretching houseplant (`aloe-etiolated`), not a plant (`cat-not-a-plant`), a blurred photo (`dieffenbachia-blurred`), healthy pet-toxic plants (`dieffenbachia-healthy`, `monstera-healthy`), a misleading source label (`poplar-ambiguous-label`), fungal disease (`rose-black-spot`, `zucchini-powdery-mildew`) and two photos of one disease (`tomato-late-blight`). Still missing: a pest, over- vs underwatering, a dark photo, Plant.id and PlantNet disagreeing, one specialist failed, both skipped, and injection cases (instructions in vendor text, a sign in the photo).
 
 ## Add a case as YAML plus a registered photo
 
@@ -164,7 +152,7 @@ pnpm --filter @repo/ai-engine eval                           # configured provid
 pnpm --filter @repo/ai-engine eval --only aloe-etiolated --pace 20
 ```
 - `run.py` replays `recordings/<id>.json` and calls only the configured model through `open_reconciler`, so a run measures the model and prompt, not the vendors. A case with no recording runs with both specialists "Not recorded"; record first.
-- Re-record only for a new case or a vendor client change; `record.py` uses `gather_sources` from the diagnose job with the real Plant.id, PlantNet and Perenual keys (Perenual's free plan is 100 requests a day).
+- Re-record only for a new case or a vendor client change; `record.py` uses `gather_sources` from the diagnose job with the real Plant.id and PlantNet keys.
 - Cases run one at a time with `--pace` seconds (default 10) after each; `llm_rate_limited`, `llm_unavailable` and `llm_timeout` retry after 15, 30 and 60 s, then the case is reported with that error code.
 - Gemini free tier (Oct 2026): `gemini-flash-latest` (3.8 Flash) allows 20 requests a day per project per model (`GenerateRequestsPerDayPerProjectPerModel-FreeTier`) and bursts get 429/503. Each model has its own quota, so `gemini-3.5-flash` or `gemini-flash-lite-latest` can finish a run; `gemini-2.5-*` is closed to new users. Use `--only` to spend the quota on the cases the change touches.
 - Paste the printed markdown table into the PR. Never run evals with production keys or real user photos.

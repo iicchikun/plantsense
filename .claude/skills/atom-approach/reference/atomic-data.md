@@ -4,7 +4,7 @@ PlantSense v1 has no database. What still applies: a retry never makes a diagnos
 
 ## Never retry a whole diagnosis
 
-**Why:** Each diagnosis spends Plant.id and PlantNet quota, 2 of Perenual's 100 free daily requests and model tokens; double taps and blind retries spend them twice.
+**Why:** Each diagnosis spends Plant.id and PlantNet quota and model tokens; double taps and blind retries spend them twice.
 
 ```ts
 // ❌ api retries the whole POST to ai-engine on any error or timeout
@@ -13,7 +13,7 @@ for (let i = 0; i < 3; i++) { try { return await aiEngine.diagnose(body); } catc
 ```
 
 ```python
-# ❌ the model failed, so rerun the whole job (Plant.id, PlantNet and Perenual are charged again)
+# ❌ the model failed, so rerun the whole job (Plant.id and PlantNet are charged again)
 # ✅ only the model SDK retries its own call; with_fallback asks AIE_LLM_FALLBACK once on 429/5xx/timeout
 # ✅ a failed specialist becomes SpecialistNotRun(status="failed") and the diagnosis continues
 ```
@@ -22,7 +22,7 @@ The web disables "Check my plant" while the mutation is pending. When scan histo
 
 ## Keep network calls out of transactions once a DB exists
 
-**Why:** A Plant.id, PlantNet, Perenual or model call inside a transaction holds locks for seconds and cannot be rolled back.
+**Why:** A Plant.id, PlantNet or model call inside a transaction holds locks for seconds and cannot be rolled back.
 
 ```ts
 // ❌ db.transaction(async (tx) => { await aiEngine.diagnose(body); await scans(tx).insert(...); })

@@ -150,7 +150,7 @@ log.info("llm.usage", provider="gemini", model=model, input_tokens=..., output_t
 - Groq's and Gemini's free tiers are for testing with your own photos.
 - Before real users: a paid Gemini or Groq tier, Claude, or a local Ollama.
 - Gemini's free tier is about 20 requests a day per project per model (Oct 2026, `gemini-flash-latest`) and bursts get 429/503; each model has its own quota, and `gemini-2.5-*` is closed to new users. Groq's free tier allows about 1,000 a day. `gemini-flash-latest` also kept missing its 45 s deadline with a 504 in Nov 2026, so the default is `gemini-flash-lite-latest` (about 3-60 s). Evals on 2026-11-02: Groq fully passed 6/9 and named 4/4 expected issues; Lite 3/9 and 1/4, but 4/4 on pet-toxicity safety. That is why Groq is first and Lite the fallback.
-- Photos go only to Plant.id, PlantNet and the configured provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or local Ollama) and/or Anthropic. Perenual gets only a species name, never photos. Changing the base URL changes who receives photos; treat it as adding a vendor.
+- Photos go only to Plant.id, PlantNet and the configured provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or local Ollama) and/or Anthropic. Changing the base URL changes who receives photos; treat it as adding a vendor.
 
 ## Fake each SDK at the client seam in tests
 

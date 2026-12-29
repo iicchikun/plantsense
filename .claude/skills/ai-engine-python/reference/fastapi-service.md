@@ -47,7 +47,6 @@ class Diagnosers:
     plant_id: Specialist[PlantIdEvidence] | None  # None while AIE_PLANT_ID_API_KEY is unset
     plantnet: Specialist[PlantNetEvidence] | None
     reconcile: Reconcile
-    care_lookup: CareLookup | None = None  # Perenual; None while AIE_PERENUAL_API_KEY is unset
 
 def get_diagnosers(request: Request) -> Diagnosers:
     diagnosers: Diagnosers = request.app.state.diagnosers
@@ -55,7 +54,7 @@ def get_diagnosers(request: Request) -> Diagnosers:
 
 DiagnosersDep = Annotated[Diagnosers, Depends(get_diagnosers)]
 ```
-`build_diagnosers` binds the shared clients and keys (`functools.partial` for Plant.id, PlantNet and Perenual's `lookup`, a lambda per provider's `reconcile`, composed with `with_fallback`), so the job only sees photo-in, evidence-out callables plus a name-in, care-out `care_lookup`.
+`build_diagnosers` binds the shared clients and keys (`functools.partial` for Plant.id and PlantNet, a lambda per provider's `reconcile`, composed with `with_fallback`), so the job only sees photo-in, evidence-out callables.
 
 ## One router per domain, thin handlers
 
@@ -88,7 +87,7 @@ async def create_diagnosis(request: Request) -> dict: ...
 )
 async def create_diagnosis(body: DiagnoseRequest, diagnosers: DiagnosersDep) -> DiagnoseResponse:
     return await diagnose(body.images, plant_id=diagnosers.plant_id, plantnet=diagnosers.plantnet,
-                          reconcile=diagnosers.reconcile, care_lookup=diagnosers.care_lookup)
+                          reconcile=diagnosers.reconcile)
 ```
 
 ## Validate the request with the generated DiagnoseRequest

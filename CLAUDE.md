@@ -35,7 +35,7 @@ Copy each app's `.env.example` to `.env`. The ai-engine needs the keys of its di
 - Follow the ATOM approach: Atomic Design for UI, idiomatic atomic layering for backend code, and atomic changes (one logical change per commit, every commit green).
 - Apps never import from other apps; share code through `packages/`.
 - Change `packages/diagnosis-contract` or the OpenAPI spec in its own commit, before the code that uses it.
-- Only apps/ai-engine calls an LLM (Gemini, an OpenAI-compatible host such as Groq, or Claude), Plant.id, PlantNet or Perenual. apps/api forwards; apps/web never calls a vendor.
-- Photos go only to Plant.id, PlantNet and the configured LLM provider(s); Perenual gets a species name only. Free tiers (Gemini, Groq) may train on inputs: personal testing only; use a paid tier, Claude or local Ollama before real users. Never log photo bytes, base64 or EXIF; never store photos in v1.
+- Only apps/ai-engine calls an LLM (Gemini, an OpenAI-compatible host such as Groq, or Claude), Plant.id or PlantNet. apps/api forwards; apps/web never calls a vendor.
+- Photos go only to Plant.id, PlantNet and the configured LLM provider(s). Free tiers (Gemini, Groq) may train on inputs: personal testing only; use a paid tier, Claude or local Ollama before real users. Never log photo bytes, base64 or EXIF; never store photos in v1.
 - No PII in LLM prompts, analytics events or logs.
 - Code comments: one line by default, three at most. No overengineering: no abstraction before its third use.

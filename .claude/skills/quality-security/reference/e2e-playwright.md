@@ -7,7 +7,7 @@ Phase 2 (see `V1_SCOPE.md`): nothing here exists yet; there is no Playwright, no
 **Why:** E2E is the slowest, flakiest layer; it proves pages are wired, not that rules are right.
 
 Covered journeys only:
-1. add 1–3 photos ("Take photo" or "Choose") → thumbnails → "Check my plant" → pending state → result with verdict, issues, "What to do" and "What we checked" (Plant.id, PlantNet and, when present, Perenual care facts)
+1. add 1–3 photos ("Take photo" or "Choose") → thumbnails → "Check my plant" → pending state → result with verdict, "Do this first", the pet warning, issues and "What we checked" (the plant tools that were asked)
 2. ai-engine fails or times out → error state → retry → result
 3. not a plant → the result says so and stops; "Check another plant" resets
 4. over the per-IP limit (20 per hour) → "Too many checks, try again later"
@@ -19,7 +19,7 @@ Covered journeys only:
 
 ## Fake ai-engine for E2E, never call real vendors
 
-**Why:** Real Plant.id, PlantNet, Perenual and model calls cost money or quota, are slow and are not deterministic; their quality is covered by evals.
+**Why:** Real Plant.id, PlantNet and model calls cost money or quota, are slow and are not deterministic; their quality is covered by evals.
 
 ```ts
 // playwright.config.ts

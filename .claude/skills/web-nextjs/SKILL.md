@@ -92,7 +92,7 @@ Versions as of 2026-10-15: `next@16.4` (Cache Components on in `next.config.ts`)
 ## Never do
 
 1. Never add a Server Action, route handler or server-side api client that forwards photos; the browser posts to `apps/api` with `browserApi`, and the api's checks (magic bytes, 4 MB per photo, body limit, 20 per hour per IP) are the real boundary.
-2. Never call Plant.id, PlantNet, Perenual or an LLM (Gemini, an OpenAI-compatible host, Claude) from `apps/web`, and never import an LLM or plant-API SDK; go through `@repo/api-client` to `apps/api`.
+2. Never call Plant.id, PlantNet or an LLM (Gemini, an OpenAI-compatible host, Claude) from `apps/web`, and never import an LLM or plant-API SDK; go through `@repo/api-client` to `apps/api`.
 3. Never send photos to any host other than `NEXT_PUBLIC_API_URL` (`apps/api`).
 4. Never log, persist, or put in a URL photo bytes, base64 or object URLs; revoke every object URL you create.
 5. Never put secrets in `NEXT_PUBLIC_*`; `NEXT_PUBLIC_API_URL` is the only env var, validated in `src/lib/env.ts` and read on the client through `src/lib/public-env.ts`.
