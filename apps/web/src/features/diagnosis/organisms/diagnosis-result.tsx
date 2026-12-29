@@ -70,7 +70,8 @@ export function DiagnosisResult({ result, photoUrls = [], onRetake }: DiagnosisR
       aria-labelledby="result-heading"
       className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-10"
     >
-      <div className="flex flex-col gap-5 lg:sticky lg:top-6">
+      {/* The unsure column is taller, so pinning it could hide its button */}
+      <div className={cn("flex flex-col gap-5", !unsure && "lg:sticky lg:top-23")}>
         <header className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 rounded-lg border bg-background p-2 pb-4">
             {photoUrls[0] && (
@@ -87,7 +88,7 @@ export function DiagnosisResult({ result, photoUrls = [], onRetake }: DiagnosisR
                 id="result-heading"
                 ref={heading}
                 tabIndex={-1}
-                className="scroll-mt-4 font-serif text-3xl font-medium text-balance outline-none"
+                className="font-serif text-3xl font-medium text-balance outline-none"
               >
                 {isPlant ? plant.common_name : "We couldn't see a plant"}
               </h2>
