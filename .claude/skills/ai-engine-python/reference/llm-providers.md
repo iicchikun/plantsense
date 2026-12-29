@@ -1,10 +1,10 @@
 # Diagnosis model providers: Gemini, OpenAI-compatible, Claude, and fallback
 
-The diagnosis is written by one configured model. `AIE_LLM_PROVIDER` picks it: `openai_compatible` (Groq, what `.env.example` sets), `gemini` (the code default when unset, and `.env.example`'s fallback) or `claude`. `AIE_LLM_FALLBACK` optionally names a second provider. Pins: `google-genai>=2.31,<3`, `openai>=3.35,<4`, `anthropic>=1.14,<2`. The Claude provider has its own reference: [claude-sdk.md](claude-sdk.md).
+The diagnosis is written by one configured model. `AIE_LLM_PROVIDER` picks it: `gemini` (the default, also in `.env.example`), `openai_compatible` (Groq, `.env.example`'s fallback) or `claude`. `AIE_LLM_FALLBACK` optionally names a second provider. Pins: `google-genai>=2.31,<3`, `openai>=3.35,<4`, `anthropic>=1.14,<2`. The Claude provider has its own reference: [claude-sdk.md](claude-sdk.md).
 
 | Provider | Client module | Key | Model setting (default) | Other settings |
 |---|---|---|---|---|
-| `gemini` | `clients/gemini.py` (google-genai) | `AIE_GEMINI_API_KEY` | `AIE_GEMINI_MODEL` (`gemini-flash-lite-latest`) | |
+| `gemini` | `clients/gemini.py` (google-genai) | `AIE_GEMINI_API_KEY` | `AIE_GEMINI_MODEL` (`gemini-3.5-flash-lite`) | |
 | `openai_compatible` | `clients/openai_compat.py` (openai `AsyncOpenAI`) | `AIE_OPENAI_COMPAT_API_KEY` | `AIE_OPENAI_COMPAT_MODEL` (`qwen/qwen3.8-27b`) | `AIE_OPENAI_COMPAT_BASE_URL` (`https://api.groq.com/openai/v1`; Ollama: `http://localhost:11434/v1`) |
 | `claude` | `clients/claude.py` (anthropic) | `AIE_ANTHROPIC_API_KEY` | `AIE_CLAUDE_MODEL` (`claude-sonnet-5-5`) | |
 
@@ -151,7 +151,7 @@ log.info("llm.usage", provider="gemini", model=model, input_tokens=..., output_t
 
 - Groq's and Gemini's free tiers are for testing with your own photos.
 - Before real users: a paid Gemini or Groq tier, Claude, or a local Ollama.
-- Gemini's free tier is about 20 requests a day per project per model (Oct 2026, `gemini-flash-latest`) and bursts get 429/503; each model has its own quota, and `gemini-2.5-*` is closed to new users. Groq's free tier allows about 1,000 a day. `gemini-flash-latest` also kept missing its 45 s deadline with a 504 in Nov 2026, so the default is `gemini-flash-lite-latest` (about 3-60 s). Evals on 2026-11-02: Groq fully passed 6/9 and named 4/4 expected issues; Lite 3/9 and 1/4, but 4/4 on pet-toxicity safety. That is why Groq is first and Lite the fallback.
+- Gemini's free tier is about 20 requests a day per project per model (Oct 2026, `gemini-flash-latest`) and bursts get 429/503; each model has its own quota, and `gemini-2.5-*` is closed to new users. Groq's free tier allows 100 requests a day and 8,000 tokens a minute, and its daily token limit runs out sooner (about 2 to 3 eval runs, Dec 2026). `gemini-flash-latest` also kept missing its 45 s deadline with a 504 in Nov 2026. The default is pinned to `gemini-3.5-flash-lite`: on 2026-12-29 with prompt v7 it fully passed 7/9 twice (issues 4/4, pet safety 4/4, 3 to 7 s), while about 1 in 7 first requests got a 503 and the larger Flash models did not answer. That is why Gemini is first and Groq (best 6/9, before v7) the fallback.
 - Photos go only to Plant.id, PlantNet and the configured provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or local Ollama) and/or Anthropic. Changing the base URL changes who receives photos; treat it as adding a vendor.
 
 ## Fake each SDK at the client seam in tests

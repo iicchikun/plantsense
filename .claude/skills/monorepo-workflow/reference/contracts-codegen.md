@@ -44,7 +44,7 @@ export const createApiClient = (baseUrl: string, options: Omit<ClientOptions, "b
 apps/web builds one `browserApi` from it in `src/lib/api/browser.ts`.
 
 ## Keep diagnosis-contract schemas in Zod and generate the rest
-**Why:** ai-engine builds the diagnosis result in Python (the configured model's JSON output, Groq first with Gemini as fallback, is validated into these models), and api and web validate and render it in TS. One source keeps both sides in sync.
+**Why:** ai-engine builds the diagnosis result in Python (the configured model's JSON output, Gemini first with Groq as fallback, is validated into these models), and api and web validate and render it in TS. One source keeps both sides in sync.
 ```ts
 // ✅ packages/diagnosis-contract/src/diagnosis.ts: no numeric or length limits, since the model fills it from its JSON Schema
 export const Issue = z

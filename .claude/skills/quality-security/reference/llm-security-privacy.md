@@ -4,7 +4,7 @@ Baseline: OWASP Top 10 for LLM Applications 2025 (v2.0, still the current LLM ed
 
 ## Map the LLM Top 10 to the diagnosis
 
-**Why:** The diagnosis model (Groq first with Gemini as fallback, or Ollama or Claude) sees user photos and vendor-written text, and its answer is shown to the user; each risk has a concrete entry point.
+**Why:** The diagnosis model (Gemini first with Groq as fallback, or Ollama or Claude) sees user photos and vendor-written text, and its answer is shown to the user; each risk has a concrete entry point.
 
 | OWASP LLM 2025 | Entry point here | Control |
 |---|---|---|
