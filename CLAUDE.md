@@ -11,7 +11,7 @@ Best practices live in `.claude/skills/`. Load the skill for the area you are to
 | Any change (structure, commits, PRs) | `atom-approach` |
 | Monorepo, tooling, CI, git workflow | `monorepo-workflow` |
 | `apps/web`, `packages/ui` | `web-nextjs` |
-| `apps/api`, `packages/validators`, `packages/api-client`, `packages/diagnosis-contract` | `api-hono` |
+| `apps/api`, `packages/db`, `packages/validators`, `packages/api-client`, `packages/diagnosis-contract` | `api-hono` |
 | `apps/ai-engine` | `ai-engine-python` |
 | Tests, security, privacy, observability | `quality-security` |
 
@@ -23,6 +23,7 @@ Node 24 LTS, pnpm 11, Turborepo 2.11, TypeScript 6, Python 3.14 with uv 0.13. In
 
 ```bash
 pnpm install && uv sync --all-packages
+docker compose up -d --wait postgres        # needed by the api tests; then pnpm --filter @repo/db db:migrate
 pnpm dev                                    # web :3400, api :8890 (/docs), ai-engine :8900 (/docs)
 pnpm turbo run lint typecheck test build    # what CI runs
 pnpm codegen                                # OpenAPI spec + TS client, diagnosis-contract Zod → JSON Schema + Pydantic

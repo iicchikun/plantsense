@@ -20,7 +20,7 @@ Versions in use: Vitest 5.0.x, pytest 9.1.x, pytest-asyncio 1.4.x. Playwright is
 ✅ the label is a unit test on the atom; one E2E spec covers pick photos → check → result
 ```
 
-There is no database in v1, so there are no repository tests and no Testcontainers; they arrive with accounts and scan history (phase 3).
+The api's one repository (`takeDailyCheck`) is tested against real Postgres, `plantsense_test` from `docker-compose.yml`; the tests migrate it themselves.
 
 ## Mirror the atomic layers in tests
 

@@ -24,7 +24,7 @@ apps/web (Next.js) ──► apps/api (Hono) ──► apps/ai-engine (Python, F
 ```
 
 - The browser resizes each photo to ≤1280 px JPEG (which also drops GPS and other EXIF) and posts it to the api.
-- The api checks each file is a real JPEG or PNG of ≤4 MB, allows 20 checks an hour per address, and forwards to the ai-engine.
+- The api checks each file is a real JPEG or PNG of ≤4 MB, allows 20 checks an hour per address and `DAILY_CHECK_LIMIT` a day for everyone, and forwards to the ai-engine.
 - The ai-engine asks the photo specialists, then asks the LLM, and returns one validated result. A missing or failing specialist never fails the check.
 - The result's shape is defined once in `packages/diagnosis-contract` (Zod), with the Python models generated from it.
 
@@ -32,13 +32,14 @@ More detail: [PLAN.md](PLAN.md) (architecture and phases), [V1_SCOPE.md](V1_SCOP
 
 ## Run it locally
 
-Needs Node 24, pnpm 11 (via `packageManager`), Python 3.14 and uv 0.13.
+Needs Node 24, pnpm 11 (via `packageManager`), Python 3.14, uv 0.13 and Docker (local Postgres).
 
 ```bash
 pnpm install && uv sync --all-packages
 cp apps/web/.env.example apps/web/.env
 cp apps/api/.env.example apps/api/.env
 cp apps/ai-engine/.env.example apps/ai-engine/.env
+docker compose up -d --wait postgres && pnpm --filter @repo/db db:migrate
 ```
 
 Then fill in:
@@ -55,6 +56,10 @@ Then fill in:
 ```bash
 pnpm dev    # web http://localhost:3400, api :8890 (/docs), ai-engine :8900 (/docs)
 ```
+
+The database only holds the daily count. Leave `DATABASE_URL` empty in `apps/api/.env` to run without it and without a daily limit.
+
+To put it online, follow [docs/deploy.md](docs/deploy.md).
 
 To try it on your phone, open the web app over your LAN (or a tunnel) and add that origin to `WEB_ORIGINS` in `apps/api/.env`. The camera button needs HTTPS on most phones.
 

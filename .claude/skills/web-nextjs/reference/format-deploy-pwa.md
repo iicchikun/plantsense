@@ -17,12 +17,11 @@ Display labels and `percent()` live in `features/diagnosis/lib/labels.ts`; add h
 **Why:** Root directory, Turborepo filtering and per-environment env vars keep preview builds fast and correct.
 
 ```
-Vercel project: Root Directory = apps/web, Framework = Next.js
-Build: turbo build --filter=@repo/web...   # builds web and its workspace deps
+Vercel project: Root Directory = apps/web; framework and build come from apps/web/vercel.json
 Env:   NEXT_PUBLIC_API_URL set per environment before build
 ```
 
-Each preview points `NEXT_PUBLIC_API_URL` at a preview or staging api, never production, and that api's `WEB_ORIGINS` must list the preview origin. Photos go from the browser to `apps/api`, so Vercel's function body limit does not apply; the api allows 3 photos of 4 MB each. No deploy workflow exists yet. Keep `next` on the latest 16.x patch: Next.js ships scheduled security releases.
+Only `main` deploys, so there are no previews (`docs/deploy.md`). Photos go from the browser to `apps/api`, also on Vercel, where a request may be at most 4.5 MB: keep shrinking photos in the browser. Keep `next` on the latest 16.x patch: Next.js ships scheduled security releases.
 
 ## Set security headers and a CSP in one place
 

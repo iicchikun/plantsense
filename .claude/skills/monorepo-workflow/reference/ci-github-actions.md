@@ -108,16 +108,12 @@ jobs:
 - run: uv lock --check
 ```
 
-## Let Vercel skip unaffected web deploys; deploy services from CI
-**Why:** Preview deploys for apps/web come free on Vercel. api and ai-engine should deploy only when they are affected.
-No deploy workflow exists yet; this is the plan for when hosting is set up.
-```text
-later: Vercel project "web": Root Directory apps/web, "Skip deployment" for unaffected projects ON
-       (or Ignored Build Step: npx turbo-ignore @repo/web)
-later: api / ai-engine (Fly, Railway or Cloud Run) deploy in a workflow that runs only if
-       `turbo run build --affected --filter=@repo/api --dry=json` lists the package
-```
-Never point previews at the prod api or ai-engine, or at prod vendor keys.
+## Vercel deploys every app from `main`; each app's `vercel.json` says how
+**Why:** One place per app for build, region and branch rules, reviewed like code. The runbook is `docs/deploy.md`.
+- Three projects: `apps/web`, `apps/api`, `apps/ai-engine`. Only `main` deploys (`git.deploymentEnabled`).
+- web and api skip commits that don't touch them (`turbo-ignore`). ai-engine always deploys: its Python contract package and `uv.lock` are outside Turbo's graph.
+- Vercel needs a module-level app: `apps/api/src/vercel/index.ts` and `apps/ai-engine/vercel_app.py` (its builder can't find entries inside `src/`).
+- Try a build locally without logging in: copy the repo elsewhere, add `.vercel/project.json` with the `framework` and `rootDirectory` settings, run `vercel build --prod --yes`.
 
 ## Cache with the tools' own caches, not hand-rolled actions/cache keys
 **Why:** `setup-node` with `cache: pnpm` and `setup-uv` with `enable-cache` already key on the lockfiles. There is no Turbo remote cache yet.

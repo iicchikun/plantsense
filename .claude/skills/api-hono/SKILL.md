@@ -13,7 +13,7 @@ paths:
 
 `apps/api` is a Node service (port 8890) built on Hono 4 with `@hono/zod-openapi`. It is PlantSense's public edge: `GET /health` and `POST /v1/diagnoses`, which takes 1-3 plant photos as multipart, validates them, rate limits per IP and forwards them to ai-engine as JSON (`DiagnoseRequest`, base64 photos) with a service token. It makes no LLM or plant API calls. Its OpenAPI 3.1 spec is the contract for `packages/api-client` (TypeScript, for web); the diagnosis result shape comes from `packages/diagnosis-contract`, shared with ai-engine. Pinned as of 2026-10-15: hono ~4.13 (5.0 is RC only), @hono/zod-openapi ~1.6, zod ^4.6.7. Read the reference file for the area you touch before writing code.
 
-v1 has no database and no auth. Database (Drizzle/Postgres) and auth (Better Auth) rules return when accounts and scan history arrive in phase 3.
+v1 has no accounts. `packages/db` (Drizzle, Postgres 18; Neon online) holds one table, `daily_checks`, and only apps/api uses it. Auth (Better Auth) and the full database rules return with accounts and scan history in phase 3.
 
 ## Topics
 
