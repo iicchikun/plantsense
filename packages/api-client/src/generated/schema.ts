@@ -106,7 +106,7 @@ export interface paths {
                         "application/problem+json": components["schemas"]["Problem"];
                     };
                 };
-                /** @description Too many checks from this address */
+                /** @description Too many checks from this address, or none left today for everyone */
                 429: {
                     headers: {
                         [name: string]: unknown;

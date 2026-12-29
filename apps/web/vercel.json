@@ -1,0 +1,8 @@
+{
+  "$schema": "https://openapi.vercel.sh/vercel.json",
+  "framework": "nextjs",
+  "installCommand": "pnpm install --frozen-lockfile",
+  "buildCommand": "cd ../.. && pnpm --filter \"@repo/web...\" run build",
+  "ignoreCommand": "npx turbo-ignore@2.11.8 --fallback=HEAD^1",
+  "git": { "deploymentEnabled": { "**": false, "main": true } }
+}

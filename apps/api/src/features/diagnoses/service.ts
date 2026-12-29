@@ -13,11 +13,19 @@ async function encode(file: File): Promise<EncodedPhoto> {
   return { media_type: mediaType, data: Buffer.from(bytes).toString("base64") };
 }
 
-// The one use case: check every photo, then ask the ai-engine
+export interface DiagnosisDeps {
+  aiEngine: AiEngine;
+  takeDailyCheck?: () => Promise<boolean>;
+}
+
+// The one use case: check every photo, claim one of today's checks, then ask the ai-engine
 export async function createDiagnosis(
-  aiEngine: AiEngine,
+  { aiEngine, takeDailyCheck }: DiagnosisDeps,
   files: readonly File[],
 ): Promise<DiagnoseResponse> {
   const images = await Promise.all(files.map(encode));
+  if (takeDailyCheck && !(await takeDailyCheck())) {
+    throw new DomainError(429, "daily_limit_reached", "Today's checks are used up");
+  }
   return aiEngine.diagnose({ images });
 }

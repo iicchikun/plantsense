@@ -87,7 +87,7 @@ Pinned versions (verified 2026-10-15 while scaffolding): pnpm 11.28 (12.x exists
 - Require one aggregator check, not every job
 - Lint the PR title because it becomes the squash commit
 - Check the lockfiles in the verify and contracts jobs
-- Let Vercel skip unaffected web deploys; deploy services from CI
+- Vercel deploys every app from `main`; each app's `vercel.json` says how
 - Cache with the tools' own caches, not hand-rolled actions/cache keys
 
 ### [Hooks, bots, CODEOWNERS](reference/repo-hygiene.md)
@@ -119,7 +119,7 @@ Pinned versions (verified 2026-10-15 while scaffolding): pnpm 11.28 (12.x exists
 - Never read an env var outside the app's env module (`apps/web/src/lib/env.ts`, `apps/api/src/env.ts`, `AIE_*` in `apps/ai-engine/src/ai_engine/settings.py`), and add any var a turbo task reads at build or test time to that app's `turbo.json` `env` list.
 - Never keep a feature branch alive for more than a few days. Merge behind a flag.
 
-Migration rules (one migration per PR, never edit an applied one, expand before contract) come back when the database lands after v1.
+Migration rules (one migration per PR, never edit an applied one, expand before contract) apply to `packages/db`; Vercel never migrates, see `docs/deploy.md`.
 
 ## ATOM in this app
 

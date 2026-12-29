@@ -745,7 +745,7 @@
             }
           },
           "429": {
-            "description": "Too many checks from this address",
+            "description": "Too many checks from this address, or none left today for everyone",
             "content": {
               "application/problem+json": {
                 "schema": {

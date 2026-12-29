@@ -5,9 +5,13 @@ import * as z from "zod";
 export const env = createEnv({
   client: {
     NEXT_PUBLIC_API_URL: z.url(),
+    // Contact on the privacy page; a public site must have one
+    NEXT_PUBLIC_PRIVACY_EMAIL:
+      process.env.VERCEL_ENV === "production" ? z.email() : z.email().optional(),
   },
   experimental__runtimeEnv: {
     NEXT_PUBLIC_API_URL: process.env.NEXT_PUBLIC_API_URL,
+    NEXT_PUBLIC_PRIVACY_EMAIL: process.env.NEXT_PUBLIC_PRIVACY_EMAIL,
   },
   emptyStringAsUndefined: true,
 });
