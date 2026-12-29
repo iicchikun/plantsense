@@ -32,8 +32,9 @@
   --radius: 14px;
 }
 
+/* Follows the device until the visitor picks a theme; keep both dark blocks identical */
 @media (prefers-color-scheme: dark) {
-  :root {
+  :root:not([data-theme="light"]) {
     --background: #1c1c1c;
     --foreground: #f5ede3;
     --muted: #282828;
@@ -55,6 +56,34 @@
     --ring: #f5ede3;
     --page: #121212;
   }
+}
+
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #1c1c1c;
+  --foreground: #f5ede3;
+  --muted: #282828;
+  --muted-foreground: #c8bbb0;
+  --border: #3d3d3d;
+  --input: #767676;
+  --primary: #206d7c;
+  --primary-hover: #185763;
+  --primary-foreground: #fbf6ef;
+  --accent: #e99f88;
+  --feature: #e0beaa;
+  --feature-foreground: #0a1834;
+  --success: #787557;
+  --success-foreground: #ffffff;
+  --warning: #c98120;
+  --warning-foreground: #0a1834;
+  --destructive: #e99f88;
+  --destructive-foreground: #0a1834;
+  --ring: #f5ede3;
+  --page: #121212;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
 }
 
 @theme inline {

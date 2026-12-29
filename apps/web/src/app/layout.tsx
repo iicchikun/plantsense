@@ -2,6 +2,7 @@ import { color } from "@repo/ui/tokens";
 import type { Metadata, Viewport } from "next";
 import { Geist, Newsreader } from "next/font/google";
 import "@repo/ui/styles/globals.css";
+import { THEME_SCRIPT } from "@/lib/theme";
 import { Providers } from "./providers";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans-next", display: "swap" });
@@ -29,7 +30,10 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`} suppressHydrationWarning>
+      <head>
+        <script dangerouslySetInnerHTML={{ __html: THEME_SCRIPT }} />
+      </head>
       <body className="flex min-h-dvh flex-col font-sans">
         <Providers>{children}</Providers>
       </body>

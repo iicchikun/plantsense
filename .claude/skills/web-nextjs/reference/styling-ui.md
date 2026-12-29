@@ -49,7 +49,7 @@ Target: `tailwindcss@4.3.x` with `@tailwindcss/postcss`, shadcn base-nova compon
 <Button>Check my plant</Button>
 ```
 
-Dark mode follows the OS through `prefers-color-scheme`; there is no `.dark` class, no `@custom-variant dark` and no next-themes. `tokens.ts` (`palette`, `color.light`, `color.dark`, `radius`) is the platform-neutral source; change it and `theme.css` in the same commit. Verdict tones use `success`, `warning` and `destructive`. Use `@utility` for custom utilities, not `@layer utilities`.
+Dark mode follows the OS through `prefers-color-scheme` until the visitor uses `ThemeToggle`, which stores `light` or `dark` and sets `data-theme` on `<html>` (`apps/web/src/lib/theme.ts`; `THEME_SCRIPT` in the root layout applies it before first paint). `theme.css` therefore holds two dark blocks that must stay identical. There is no `.dark` class, no `@custom-variant dark` and no next-themes. `tokens.ts` (`palette`, `color.light`, `color.dark`, `radius`) is the platform-neutral source; change it and `theme.css` in the same commit. Verdict tones use `success`, `warning` and `destructive`. Use `@utility` for custom utilities, not `@layer utilities`.
 
 ## Use current utility names
 

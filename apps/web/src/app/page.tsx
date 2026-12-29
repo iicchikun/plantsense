@@ -1,4 +1,5 @@
 import { LogoMark } from "@/components/atoms/logo-mark";
+import { ThemeToggle } from "@/components/molecules/theme-toggle";
 import { DiagnoseScreen } from "@/features/diagnosis/organisms/diagnose-screen";
 
 export default function Home() {
@@ -7,6 +8,9 @@ export default function Home() {
       <header className="flex items-center gap-2.5 border-b pb-4">
         <LogoMark className="size-9" />
         <h1 className="font-serif text-2xl font-medium">PlantSense</h1>
+        <div className="ml-auto">
+          <ThemeToggle />
+        </div>
       </header>
       <DiagnoseScreen />
     </main>

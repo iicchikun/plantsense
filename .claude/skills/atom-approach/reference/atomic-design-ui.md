@@ -11,7 +11,7 @@ Semantic tokens live in `packages/ui/src/tokens/tokens.ts` (`color.light`, `colo
 ```css
 /* packages/ui/src/tokens/theme.css */
 :root { --primary: #206d7c; --radius: 14px; }
-@media (prefers-color-scheme: dark) { :root { --primary: #4fb37a; } }
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) { --page: #121212; } }
 
 @theme inline {
   --color-primary: var(--primary);   /* generates bg-primary, text-primary */
