@@ -4,12 +4,12 @@ Same layout as Bali Stays: one Vercel project per app, all from this repo, plus 
 
 | Part | Vercel project | Root Directory | URL |
 |---|---|---|---|
-| Web (Next.js) | `plantsense` | `apps/web` | https://plantsense.vercel.app |
+| Web (Next.js) | `plantsense-web` | `apps/web` | https://plantsense-web.vercel.app |
 | API (Hono) | `plantsense-api` | `apps/api` | https://plantsense-api.vercel.app |
-| AI service (FastAPI) | `plantsense-ai` | `apps/ai-engine` | https://plantsense-ai.vercel.app |
+| AI service (FastAPI) | `plantsense-engine` | `apps/ai-engine` | https://plantsense-engine.vercel.app |
 | Daily counter | Neon free plan, AWS `ap-southeast-1` (Singapore) | | |
 
-If Vercel gives a project another address because the name is taken, use that address everywhere below.
+`plantsense.vercel.app` and `plantsense-ai.vercel.app` belong to other people. Before setting `AI_ENGINE_URL`, open the address's `/health` and check it answers `"service":"ai-engine"`: the api sends photos and its secret token there.
 
 The browser calls the api directly; only the api may call the AI service (bearer token). API and AI functions run in Singapore (`sin1`), next to the database.
 
@@ -34,11 +34,11 @@ Vercel builds never migrate. Run this again after merging a change that adds a f
 
 ## 3. Create the three projects
 
-In this order, so each one can use the address of the one before. Vercel → Add New → Project → import `plantsense` → set the name and Root Directory from the table above → add the variables below for **Production** → Deploy. The framework, build and region come from each app's `vercel.json`. Keep "Include files outside the Root Directory" on and Node.js at 24.x.
+In this order, so each one can use the address of the one before. Vercel → Add New → Project → import the `plantsense` repo → set the name and Root Directory from the table above → add the variables below for **Production** → Deploy. The framework, build and region come from each app's `vercel.json`. Keep "Include files outside the Root Directory" on and Node.js at 24.x.
 
 Make the two shared secrets with `openssl rand -base64 32`. Paste keys straight into Vercel, marked Sensitive; never into chat, commits or screenshots.
 
-**1. `plantsense-ai`**
+**1. `plantsense-engine`**
 
 | Variable | Value |
 |---|---|
@@ -54,15 +54,15 @@ Make the two shared secrets with `openssl rand -base64 32`. Paste keys straight 
 |---|---|
 | `NODE_ENV` | `production` |
 | `ENABLE_EXPERIMENTAL_COREPACK` | `1` (so Vercel uses the pnpm version from `package.json`) |
-| `WEB_ORIGINS` | `https://plantsense.vercel.app` |
+| `WEB_ORIGINS` | `https://plantsense-web.vercel.app` |
 | `TRUSTED_IP_HEADER` | `x-real-ip` (Vercel sets it to the visitor's address) |
 | `COUNTRY_HEADER` | `x-vercel-ip-country` (turns the country rule on; required while Gemini is free) |
-| `AI_ENGINE_URL` | `https://plantsense-ai.vercel.app` |
+| `AI_ENGINE_URL` | `https://plantsense-engine.vercel.app` |
 | `AI_ENGINE_TOKEN` | the same value as `AIE_SERVICE_TOKEN` |
 | `DATABASE_URL` | Neon's **pooled** connection string (`-pooler` host) |
 | `DAILY_CHECK_LIMIT` | `100` |
 
-**3. `plantsense`**
+**3. `plantsense-web`**
 
 | Variable | Value |
 |---|---|
@@ -75,7 +75,7 @@ Then turn on the rate limit: `plantsense-api` → Firewall → new rule → path
 ## 4. Check it
 
 ```bash
-curl https://plantsense-ai.vercel.app/health
+curl https://plantsense-engine.vercel.app/health
 curl https://plantsense-api.vercel.app/health
 ```
 
@@ -103,7 +103,7 @@ After this, every push to `main` deploys by itself. Branches never deploy.
 Google allows visitors there only on a paid Gemini project. In this order:
 
 1. Turn on billing for a Google project, set a monthly spend cap, and in AI Studio → Logs → Settings keep both storage switches off (projects created since 26 October 2026 may store every request, photos included).
-2. Put that project's key in `plantsense-ai`.
+2. Put that project's key in `plantsense-engine`.
 3. Change the privacy page: on a paid project Google doesn't use the photos to improve its products and keeps them for up to 55 days to detect misuse. Remove the country paragraph, and the "may use them" part of the note on the home page.
 4. Remove `COUNTRY_HEADER` from `plantsense-api` and redeploy.
 
