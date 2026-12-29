@@ -66,113 +66,121 @@ export function DiagnosisResult({ result, photoUrls = [], onRetake }: DiagnosisR
   );
 
   return (
-    <article aria-labelledby="result-heading" className="flex flex-col gap-5">
-      <header className="flex flex-col gap-3">
-        <div className="flex flex-col gap-3 rounded-lg border bg-background p-2 pb-4">
-          {photoUrls[0] && (
-            // Local object URL; next/image cannot optimise it
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={photoUrls[0]}
-              alt="Your plant"
-              className="aspect-16/9 w-full rounded-md object-cover"
-            />
-          )}
-          <div className="flex flex-col items-center gap-1 px-2 text-center">
-            <h2
-              id="result-heading"
-              ref={heading}
-              tabIndex={-1}
-              className="scroll-mt-4 font-serif text-3xl font-medium text-balance outline-none"
-            >
-              {isPlant ? plant.common_name : "We couldn't see a plant"}
-            </h2>
-            {isPlant && (
-              <p className="text-sm text-muted-foreground">
-                <i className="font-serif text-base">{plant.scientific_name}</i> ·{" "}
-                {LIKELIHOOD[plant.confidence]} match
-              </p>
+    <article
+      aria-labelledby="result-heading"
+      className="flex flex-col gap-5 lg:grid lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] lg:items-start lg:gap-10"
+    >
+      <div className="flex flex-col gap-5 lg:sticky lg:top-6">
+        <header className="flex flex-col gap-3">
+          <div className="flex flex-col gap-3 rounded-lg border bg-background p-2 pb-4">
+            {photoUrls[0] && (
+              // Local object URL; next/image cannot optimise it
+              // eslint-disable-next-line @next/next/no-img-element
+              <img
+                src={photoUrls[0]}
+                alt="Your plant"
+                className="aspect-16/9 w-full rounded-md object-cover"
+              />
             )}
-            <Badge variant={isPlant ? health.tone : "warning"} className="mt-1 px-3 py-1 text-sm">
-              {isPlant ? health.label : "No plant found"}
-            </Badge>
+            <div className="flex flex-col items-center gap-1 px-2 text-center">
+              <h2
+                id="result-heading"
+                ref={heading}
+                tabIndex={-1}
+                className="scroll-mt-4 font-serif text-3xl font-medium text-balance outline-none"
+              >
+                {isPlant ? plant.common_name : "We couldn't see a plant"}
+              </h2>
+              {isPlant && (
+                <p className="text-sm text-muted-foreground">
+                  <i className="font-serif text-base">{plant.scientific_name}</i> ·{" "}
+                  {LIKELIHOOD[plant.confidence]} match
+                </p>
+              )}
+              <Badge variant={isPlant ? health.tone : "warning"} className="mt-1 px-3 py-1 text-sm">
+                {isPlant ? health.label : "No plant found"}
+              </Badge>
+            </div>
           </div>
-        </div>
-        <p>{diagnosis.summary}</p>
-      </header>
+          <p>{diagnosis.summary}</p>
+        </header>
 
-      {unsure && retake}
+        {unsure && retake}
+      </div>
 
-      {first && (
-        <section
-          aria-labelledby="first-heading"
-          className="flex flex-col gap-1 rounded-lg bg-feature p-4 text-feature-foreground"
-        >
-          <h3 id="first-heading" className="text-sm font-medium">
-            Do this first
-          </h3>
-          <p className="font-serif text-xl leading-snug">{first.step}</p>
-        </section>
-      )}
+      <div className="flex flex-col gap-5">
+        {first && (
+          <section
+            aria-labelledby="first-heading"
+            className="flex flex-col gap-1 rounded-lg bg-feature p-4 text-feature-foreground"
+          >
+            <h3 id="first-heading" className="text-sm font-medium">
+              Do this first
+            </h3>
+            <p className="font-serif text-xl leading-snug">{first.step}</p>
+          </section>
+        )}
 
-      {isPlant && (
-        <p
-          className={cn(
-            "flex items-center gap-3 rounded-lg border-2 bg-background p-3 text-sm font-medium",
-            pets.tone === "destructive" && "border-destructive text-destructive",
-            pets.tone === "warning" && "border-warning",
-          )}
-        >
-          <PawPrintIcon className="size-5 shrink-0" aria-hidden />
-          {pets.text}
+        {isPlant && (
+          <p
+            className={cn(
+              "flex items-center gap-3 rounded-lg border-2 bg-background p-3 text-sm font-medium",
+              pets.tone === "destructive" && "border-destructive text-destructive",
+              pets.tone === "warning" && "border-warning",
+            )}
+          >
+            <PawPrintIcon className="size-5 shrink-0" aria-hidden />
+            {pets.text}
+          </p>
+        )}
+
+        {diagnosis.issues.length > 0 && (
+          <section aria-labelledby="issues-heading" className="flex flex-col gap-2">
+            <h3 id="issues-heading" className="font-serif text-xl font-medium">
+              What might be wrong
+            </h3>
+            <ul className="flex flex-col gap-2">
+              {diagnosis.issues.map((issue) => (
+                <IssueItem key={issue.name} issue={issue} />
+              ))}
+            </ul>
+          </section>
+        )}
+
+        {rest.length > 0 && <Steps actions={rest} />}
+
+        {!unsure && retake}
+
+        {isPlant && diagnosis.care && <CareGuide care={diagnosis.care} />}
+
+        {isPlant && (plant.about || wikiUrl) && (
+          <section aria-labelledby="about-heading" className="flex flex-col gap-1 text-sm">
+            <h3 id="about-heading" className="font-serif text-xl font-medium">
+              About this plant
+            </h3>
+            {plant.about && <p>{plant.about}</p>}
+            {wikiUrl && (
+              <a
+                href={wikiUrl}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex min-h-6 w-fit items-center gap-1 text-accent underline underline-offset-4"
+              >
+                More about this plant
+                <ExternalLinkIcon className="size-3.5" aria-hidden />
+              </a>
+            )}
+          </section>
+        )}
+
+        <EvidenceSources sources={sources} />
+
+        <p className="text-xs text-muted-foreground">
+          This is an AI estimate from photos and can be wrong. Don&apos;t use it to decide if a
+          plant is safe to eat. If a pet or person has eaten a plant, call a vet, doctor or poison
+          line now.
         </p>
-      )}
-
-      {diagnosis.issues.length > 0 && (
-        <section aria-labelledby="issues-heading" className="flex flex-col gap-2">
-          <h3 id="issues-heading" className="font-serif text-xl font-medium">
-            What might be wrong
-          </h3>
-          <ul className="flex flex-col gap-2">
-            {diagnosis.issues.map((issue) => (
-              <IssueItem key={issue.name} issue={issue} />
-            ))}
-          </ul>
-        </section>
-      )}
-
-      {rest.length > 0 && <Steps actions={rest} />}
-
-      {!unsure && retake}
-
-      {isPlant && diagnosis.care && <CareGuide care={diagnosis.care} />}
-
-      {isPlant && (plant.about || wikiUrl) && (
-        <section aria-labelledby="about-heading" className="flex flex-col gap-1 text-sm">
-          <h3 id="about-heading" className="font-serif text-xl font-medium">
-            About this plant
-          </h3>
-          {plant.about && <p>{plant.about}</p>}
-          {wikiUrl && (
-            <a
-              href={wikiUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex min-h-6 w-fit items-center gap-1 text-accent underline underline-offset-4"
-            >
-              More about this plant
-              <ExternalLinkIcon className="size-3.5" aria-hidden />
-            </a>
-          )}
-        </section>
-      )}
-
-      <EvidenceSources sources={sources} />
-
-      <p className="text-xs text-muted-foreground">
-        This is an AI estimate from photos and can be wrong. Don&apos;t use it to decide if a plant
-        is safe to eat. If a pet or person has eaten a plant, call a vet, doctor or poison line now.
-      </p>
+      </div>
     </article>
   );
 }

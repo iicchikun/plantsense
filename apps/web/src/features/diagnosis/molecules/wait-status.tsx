@@ -19,7 +19,7 @@ export function WaitStatus({ onCancel }: { onCancel: () => void }) {
 
   return (
     <div className="flex flex-col items-center gap-3">
-      <PlantDrawing growing className="h-44" />
+      <PlantDrawing growing className="h-44 lg:hidden" />
       <p role="status" className="text-center font-serif text-lg">
         {MESSAGES[step]?.text}
       </p>

@@ -1,6 +1,7 @@
 "use client";
 
 import { Button, Spinner } from "@repo/ui/atoms";
+import { cn } from "@repo/ui/lib/utils";
 import { useState } from "react";
 import { useDiagnosis } from "../hooks/use-diagnosis";
 import { usePhotos } from "../hooks/use-photos";
@@ -35,7 +36,7 @@ export function DiagnoseScreen() {
           photoUrls={photos.map((p) => p.previewUrl)}
           onRetake={retake}
         />
-        <Button variant="outline" size="lg" onClick={startOver}>
+        <Button variant="outline" size="lg" className="lg:self-center" onClick={startOver}>
           Check another plant
         </Button>
       </div>
@@ -43,59 +44,65 @@ export function DiagnoseScreen() {
   }
 
   return (
-    <div className="flex flex-col gap-6">
-      {photos.length === 0 && (
-        <div className="flex flex-col items-center gap-2 text-center">
-          <PlantDrawing className="h-48" />
-          <p className="font-serif text-3xl leading-tight font-medium text-balance">
-            What is your plant telling you?
+    <div className="flex flex-col gap-6 lg:my-auto lg:grid lg:grid-cols-2 lg:items-center lg:gap-14">
+      <div
+        className={cn(
+          "flex flex-col items-center gap-2 text-center",
+          // Phones need the room once there are photos; wide screens have it
+          photos.length > 0 && "hidden lg:flex",
+        )}
+      >
+        <PlantDrawing className="h-48 lg:h-72" growing={diagnosis.isPending} />
+        <p className="font-serif text-3xl leading-tight font-medium text-balance lg:text-4xl">
+          What is your plant telling you?
+        </p>
+        <p className="text-balance text-muted-foreground">
+          Add a photo to learn its name, how it&apos;s doing and how to care for it.
+        </p>
+      </div>
+      <div className="flex flex-col gap-6">
+        {retakeAdvice && (
+          <p className="rounded-md bg-muted p-3 text-sm">
+            <span className="font-medium">What would help: </span>
+            {retakeAdvice}
+            {isFull && " Remove a photo to make room."}
           </p>
-          <p className="text-muted-foreground">
-            Take a photo to learn its name, how it&apos;s doing and how to care for it.
+        )}
+        <PhotoPicker
+          photos={photos}
+          error={error}
+          isFull={isFull}
+          disabled={diagnosis.isPending}
+          onAdd={(files) => void add(files)}
+          onRemove={remove}
+        />
+
+        {diagnosis.isError && (
+          <p role="alert" className="rounded-md bg-muted p-3 text-sm text-destructive">
+            {errorMessage(diagnosis.error)}
           </p>
+        )}
+
+        <div className="flex flex-col gap-2">
+          {photos.length > 0 && (
+            <Button
+              size="lg"
+              disabled={diagnosis.isPending}
+              onClick={() => diagnosis.mutate(photos.map((p) => p.blob))}
+            >
+              {diagnosis.isPending && <Spinner label="Checking your plant" />}
+              {!diagnosis.isPending && (diagnosis.isError ? "Try again" : "Check my plant")}
+            </Button>
+          )}
+          {diagnosis.isPending ? (
+            <WaitStatus onCancel={diagnosis.cancel} />
+          ) : (
+            <p className="text-center text-xs text-muted-foreground">
+              Your photos are sent to outside AI and plant identification services to be checked.
+              PlantSense doesn&apos;t keep them. Please leave people out of the picture.
+            </p>
+          )}
         </div>
-      )}
-      {retakeAdvice && (
-        <p className="rounded-md bg-muted p-3 text-sm">
-          <span className="font-medium">What would help: </span>
-          {retakeAdvice}
-          {isFull && " Remove a photo to make room."}
-        </p>
-      )}
-      <PhotoPicker
-        photos={photos}
-        error={error}
-        isFull={isFull}
-        disabled={diagnosis.isPending}
-        onAdd={(files) => void add(files)}
-        onRemove={remove}
-      />
-
-      {diagnosis.isError && (
-        <p role="alert" className="rounded-md bg-muted p-3 text-sm text-destructive">
-          {errorMessage(diagnosis.error)}
-        </p>
-      )}
-
-      <div className="flex flex-col gap-2">
-        {photos.length > 0 && (
-          <Button
-            size="lg"
-            disabled={diagnosis.isPending}
-            onClick={() => diagnosis.mutate(photos.map((p) => p.blob))}
-          >
-            {diagnosis.isPending && <Spinner label="Checking your plant" />}
-            {!diagnosis.isPending && (diagnosis.isError ? "Try again" : "Check my plant")}
-          </Button>
-        )}
-        {diagnosis.isPending ? (
-          <WaitStatus onCancel={diagnosis.cancel} />
-        ) : (
-          <p className="text-center text-xs text-muted-foreground">
-            Your photos are sent to outside AI and plant identification services to be checked.
-            PlantSense doesn&apos;t keep them. Please leave people out of the picture.
-          </p>
-        )}
       </div>
     </div>
   );

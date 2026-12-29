@@ -175,3 +175,12 @@ Decorative icons get `aria-hidden`; icon-only buttons get an `aria-label`.
 - On matte black, Saltwater Resolve is 3.2:1: use it as a fill with `paper` text, never as text. Deep-Water Prayer is text on Tender, Sunrise and Gold there.
 - Text on a fill needs at least 4.5:1. White on Northbound Gold or Second Sunrise fails; use Deep-Water Prayer.
 - Drawings are decorative (`aria-hidden`), and motion uses `motion-safe:`.
+
+## Mobile first, with one wide layout
+
+**Why:** most checks happen on a phone, but a laptop should not get a phone column it has to scroll.
+
+- Write the phone layout with no prefix, then add `lg:` (1024px and up) for two columns. Tablets keep the phone layout. Don't add a second component tree for desktop.
+- Home and waiting must fit 1280×720 without scrolling. On the result, the photo and verdict are sticky on the left, and the right column starts with "Do this first" and the pet warning.
+- DOM order is the phone's reading order; never reorder with CSS.
+- Input differences follow the pointer, not the width: `pointer-fine:` hides "Take photo" and shows the drop hint.
