@@ -2,6 +2,7 @@
 
 import { Button, Spinner } from "@repo/ui/atoms";
 import { cn } from "@repo/ui/lib/utils";
+import Link from "next/link";
 import { useState } from "react";
 import { useDiagnosis } from "../hooks/use-diagnosis";
 import { usePhotos } from "../hooks/use-photos";
@@ -107,8 +108,11 @@ export function DiagnoseScreen() {
             <WaitStatus onCancel={diagnosis.cancel} />
           ) : (
             <p className="text-center text-xs text-muted-foreground">
-              Your photos are sent to outside AI and plant identification services to be checked.
-              PlantSense doesn&apos;t keep them. Please leave people out of the picture.
+              Your photos go to Google&apos;s AI and Pl@ntNet to be checked. PlantSense doesn&apos;t
+              keep them. Please leave people out of the picture.{" "}
+              <Link href="/privacy" className="font-medium underline underline-offset-4">
+                Privacy
+              </Link>
             </p>
           )}
         </div>

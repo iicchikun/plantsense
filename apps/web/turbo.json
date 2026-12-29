@@ -3,9 +3,9 @@
   "tags": ["app"],
   "tasks": {
     "build": {
-      "env": ["NEXT_PUBLIC_*"],
+      "env": ["NEXT_PUBLIC_*", "VERCEL_ENV"],
       "dependsOn": ["^build", "codegen", "typecheck"]
     },
-    "typecheck": { "env": ["NEXT_PUBLIC_*"] }
+    "typecheck": { "env": ["NEXT_PUBLIC_*", "VERCEL_ENV"] }
   }
 }

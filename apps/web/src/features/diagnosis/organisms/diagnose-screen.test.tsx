@@ -2,6 +2,7 @@ import type { DiagnoseResponse } from "@repo/diagnosis-contract";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
+import { Activity } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { DiagnoseScreen } from "./diagnose-screen";
 
@@ -49,6 +50,27 @@ const check = async () => {
 describe("DiagnoseScreen", () => {
   beforeEach(() => {
     post.mockReset();
+  });
+
+  it("keeps the photos when Next.js hides the page and shows it again", async () => {
+    const revoked = vi.fn();
+    URL.createObjectURL = () => "blob:photo";
+    URL.revokeObjectURL = revoked;
+    const page = (mode: "visible" | "hidden") => (
+      <QueryClientProvider client={new QueryClient()}>
+        <Activity mode={mode}>
+          <DiagnoseScreen />
+        </Activity>
+      </QueryClientProvider>
+    );
+    const { rerender } = render(page("visible"));
+    const file = new File(["x"], "leaf.jpg", { type: "image/jpeg" });
+    await userEvent.upload(screen.getByLabelText("Choose"), file);
+    await screen.findByAltText("Photo 1");
+    rerender(page("hidden"));
+    rerender(page("visible"));
+    expect(screen.queryByAltText("Photo 1")).not.toBeNull();
+    expect(revoked).not.toHaveBeenCalled();
   });
 
   it("shows the example without asking the api, and comes back", async () => {
