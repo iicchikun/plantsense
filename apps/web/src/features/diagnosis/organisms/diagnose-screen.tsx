@@ -99,7 +99,7 @@ export function DiagnoseScreen() {
               {!diagnosis.isPending && (diagnosis.isError ? "Try again" : "Check my plant")}
             </Button>
           )}
-          {photos.length === 0 && (
+          {(photos.length === 0 || diagnosis.isError) && (
             <Button variant="outline" size="lg" onClick={() => setShowExample(true)}>
               Try an example
             </Button>
@@ -108,8 +108,8 @@ export function DiagnoseScreen() {
             <WaitStatus onCancel={diagnosis.cancel} />
           ) : (
             <p className="text-center text-xs text-muted-foreground">
-              Your photos go to Google&apos;s AI and Pl@ntNet to be checked. PlantSense doesn&apos;t
-              keep them. Please leave people out of the picture.{" "}
+              Your photos go to Google&apos;s AI, which may use them to improve its products, and to
+              Pl@ntNet. Please leave people out of the picture.{" "}
               <Link href="/privacy" className="font-medium underline underline-offset-4">
                 Privacy
               </Link>

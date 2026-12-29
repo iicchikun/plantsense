@@ -52,6 +52,13 @@ describe("DiagnoseScreen", () => {
     post.mockReset();
   });
 
+  it("offers the example when checks aren't available in the visitor's country", async () => {
+    post.mockResolvedValue(failed("region_unavailable", 451));
+    await check();
+    expect((await screen.findByRole("alert")).textContent).toContain("EU, UK or Switzerland");
+    expect(screen.queryByRole("button", { name: "Try an example" })).not.toBeNull();
+  });
+
   it("keeps the photos when Next.js hides the page and shows it again", async () => {
     const revoked = vi.fn();
     URL.createObjectURL = () => "blob:photo";
