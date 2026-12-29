@@ -120,9 +120,67 @@
   --radius-sm: calc(var(--radius) - 8px);
   --duration-base: 150ms;
   --animate-grow: grow 2.4s ease-in-out infinite alternate;
+  --animate-sun: spin 14s linear infinite;
+  --animate-drip: drip 1.8s ease-in-out infinite;
+  --animate-dig: dig 2.2s ease-in-out infinite;
+  --animate-warm: warm 2.4s ease-in-out infinite;
+  --animate-paw: paw 2s ease-in-out infinite;
+  --animate-glow: glow 2.4s ease-in-out infinite;
   /* apps/web sets both fonts with next/font */
   --font-sans: var(--font-sans-next), ui-sans-serif, system-ui, sans-serif;
   --font-serif: var(--font-serif-next), ui-serif, Georgia, serif;
+
+  @keyframes drip {
+    0%,
+    100% {
+      transform: translateY(-2px);
+    }
+    50% {
+      transform: translateY(3px);
+    }
+  }
+
+  @keyframes dig {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: translate(-2px, 2px) rotate(-16deg);
+    }
+  }
+
+  @keyframes warm {
+    0%,
+    100% {
+      transform: scale(0.92);
+    }
+    50% {
+      transform: scale(1.14);
+    }
+  }
+
+  @keyframes paw {
+    0%,
+    100% {
+      transform: rotate(-12deg);
+    }
+    50% {
+      transform: rotate(12deg);
+    }
+  }
+
+  @keyframes glow {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.94);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
 
   @keyframes grow {
     from {
