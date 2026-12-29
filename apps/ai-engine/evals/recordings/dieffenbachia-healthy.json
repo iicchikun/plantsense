@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T13:50:55+00:00",
+  "recorded_at": "2026-12-29T04:36:36+00:00",
   "sources": {
     "plant_id": {
       "status": "skipped",
@@ -11,20 +11,31 @@
         "species": [
           {
             "scientific_name": "Dieffenbachia seguine",
-            "common_names": ["Dumb cane", "Dumbcane", "Mother in-law-plant"],
+            "common_names": [
+              "Dumb cane",
+              "Dumbcane",
+              "Mother in-law-plant"
+            ],
             "probability": 0.52228
           },
           {
             "scientific_name": "Aglaonema modestum",
-            "common_names": ["Chinese evergreen", "Japanese leaf", "Green for-ten-thousand-years"],
+            "common_names": [
+              "Chinese evergreen",
+              "Japanese leaf",
+              "Green for-ten-thousand-years"
+            ],
             "probability": 0.18428
           },
           {
             "scientific_name": "Spathiphyllum wendlandii",
-            "common_names": ["Peace Lily"],
+            "common_names": [
+              "Peace Lily"
+            ],
             "probability": 0.02023
           }
-        ]
+        ],
+        "diseases": []
       }
     }
   }

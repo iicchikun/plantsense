@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T13:50:52+00:00",
+  "recorded_at": "2026-12-29T04:36:35+00:00",
   "sources": {
     "plant_id": {
       "status": "skipped",
@@ -11,20 +11,33 @@
         "species": [
           {
             "scientific_name": "Dieffenbachia seguine",
-            "common_names": ["Dumb cane", "Dumbcane", "Mother in-law-plant"],
+            "common_names": [
+              "Dumb cane",
+              "Dumbcane",
+              "Mother in-law-plant"
+            ],
             "probability": 0.24967
           },
           {
             "scientific_name": "Spathiphyllum wallisii",
-            "common_names": ["Peace lily", "اسپاتی فیلوم", "Peach lily"],
+            "common_names": [
+              "Peace lily",
+              "اسپاتی فیلوم",
+              "Peach lily"
+            ],
             "probability": 0.13824
           },
           {
             "scientific_name": "Spathiphyllum blandum",
-            "common_names": ["Peace Lily", "Entisar", "Oblong peace lily"],
+            "common_names": [
+              "Peace Lily",
+              "Entisar",
+              "Oblong peace lily"
+            ],
             "probability": 0.07085
           }
-        ]
+        ],
+        "diseases": []
       }
     }
   }

@@ -1,5 +1,5 @@
 {
-  "recorded_at": "2026-10-19T13:50:50+00:00",
+  "recorded_at": "2026-12-29T04:36:33+00:00",
   "sources": {
     "plant_id": {
       "status": "skipped",
@@ -11,7 +11,11 @@
         "species": [
           {
             "scientific_name": "Aloe vera",
-            "common_names": ["Aloe vera", "Aloe", "Barbados Aloe"],
+            "common_names": [
+              "Aloe vera",
+              "Aloe",
+              "Barbados Aloe"
+            ],
             "probability": 0.46659
           },
           {
@@ -25,8 +29,17 @@
           },
           {
             "scientific_name": "Aloiampelos ciliaris",
-            "common_names": ["Climbing aloe", "Common Climbing Aloe"],
+            "common_names": [
+              "Climbing aloe",
+              "Common Climbing Aloe"
+            ],
             "probability": 0.09683
+          }
+        ],
+        "diseases": [
+          {
+            "name": "Sclerotinia sclerotiorum - Cottony rot",
+            "probability": 0.15316
           }
         ]
       }
