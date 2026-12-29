@@ -1,4 +1,5 @@
 import type { PerenualCare, SpecialistSources, SpeciesCandidate } from "@repo/diagnosis-contract";
+import { ChevronDownIcon } from "@repo/ui/icons";
 import { percent } from "../lib/labels";
 
 const SpeciesList = ({ species }: { species: readonly SpeciesCandidate[] }) =>
@@ -44,8 +45,14 @@ export function EvidenceSources({ sources }: { sources: SpecialistSources }) {
   const { plant_id: plantId, plantnet, perenual } = sources;
   const used = [plantId, plantnet, perenual].some((s) => s && s.status !== "skipped");
   return (
-    <details className="rounded-md border p-3 text-sm">
-      <summary className="min-h-6 cursor-pointer font-medium">What we checked</summary>
+    <details className="group rounded-lg border bg-background p-3 text-sm">
+      <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between text-base font-medium [&::-webkit-details-marker]:hidden">
+        What we checked
+        <ChevronDownIcon
+          className="size-5 text-muted-foreground group-open:rotate-180"
+          aria-hidden
+        />
+      </summary>
       <div className="mt-3 flex flex-col gap-4 text-muted-foreground">
         <p>
           An AI model looked at your photos

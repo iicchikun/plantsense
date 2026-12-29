@@ -1,10 +1,16 @@
 import { color } from "@repo/ui/tokens";
 import type { Metadata, Viewport } from "next";
-import { Geist } from "next/font/google";
+import { Geist, Newsreader } from "next/font/google";
 import "@repo/ui/styles/globals.css";
 import { Providers } from "./providers";
 
 const sans = Geist({ subsets: ["latin"], variable: "--font-sans-next", display: "swap" });
+const serif = Newsreader({
+  subsets: ["latin"],
+  style: ["normal", "italic"],
+  variable: "--font-serif-next",
+  display: "swap",
+});
 
 export const metadata: Metadata = {
   title: "PlantSense",
@@ -23,7 +29,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: LayoutProps<"/">) {
   return (
-    <html lang="en" className={sans.variable}>
+    <html lang="en" className={`${sans.variable} ${serif.variable}`}>
       <body className="flex min-h-dvh flex-col font-sans">
         <Providers>{children}</Providers>
       </body>

@@ -5,6 +5,7 @@ import { useState } from "react";
 import { useDiagnosis } from "../hooks/use-diagnosis";
 import { usePhotos } from "../hooks/use-photos";
 import { errorMessage } from "../lib/error-message";
+import { PlantDrawing } from "../atoms/plant-drawing";
 import { WaitStatus } from "../molecules/wait-status";
 import { DiagnosisResult } from "./diagnosis-result";
 import { PhotoPicker } from "./photo-picker";
@@ -43,6 +44,17 @@ export function DiagnoseScreen() {
 
   return (
     <div className="flex flex-col gap-6">
+      {photos.length === 0 && (
+        <div className="flex flex-col items-center gap-2 text-center">
+          <PlantDrawing className="h-48" />
+          <p className="font-serif text-3xl leading-tight font-medium text-balance">
+            What is your plant telling you?
+          </p>
+          <p className="text-muted-foreground">
+            Take a photo to learn its name, how it&apos;s doing and how to care for it.
+          </p>
+        </div>
+      )}
       {retakeAdvice && (
         <p className="rounded-md bg-muted p-3 text-sm">
           <span className="font-medium">What would help: </span>
@@ -66,14 +78,16 @@ export function DiagnoseScreen() {
       )}
 
       <div className="flex flex-col gap-2">
-        <Button
-          size="lg"
-          disabled={photos.length === 0 || diagnosis.isPending}
-          onClick={() => diagnosis.mutate(photos.map((p) => p.blob))}
-        >
-          {diagnosis.isPending && <Spinner label="Checking your plant" />}
-          {!diagnosis.isPending && (diagnosis.isError ? "Try again" : "Check my plant")}
-        </Button>
+        {photos.length > 0 && (
+          <Button
+            size="lg"
+            disabled={diagnosis.isPending}
+            onClick={() => diagnosis.mutate(photos.map((p) => p.blob))}
+          >
+            {diagnosis.isPending && <Spinner label="Checking your plant" />}
+            {!diagnosis.isPending && (diagnosis.isError ? "Try again" : "Check my plant")}
+          </Button>
+        )}
         {diagnosis.isPending ? (
           <WaitStatus onCancel={diagnosis.cancel} />
         ) : (

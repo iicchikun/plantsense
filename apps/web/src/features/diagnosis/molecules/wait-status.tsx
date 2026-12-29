@@ -1,5 +1,6 @@
 import { Button } from "@repo/ui/atoms";
 import { useEffect, useState } from "react";
+import { PlantDrawing } from "../atoms/plant-drawing";
 
 // Honest about time only: the api sends one answer, so there are no real stages to show
 const MESSAGES = [
@@ -17,8 +18,9 @@ export function WaitStatus({ onCancel }: { onCancel: () => void }) {
   }, []);
 
   return (
-    <div className="flex flex-col items-center gap-2">
-      <p role="status" className="text-center text-sm text-muted-foreground">
+    <div className="flex flex-col items-center gap-3">
+      <PlantDrawing growing className="h-44" />
+      <p role="status" className="text-center font-serif text-lg">
         {MESSAGES[step]?.text}
       </p>
       <Button variant="ghost" onClick={onCancel}>
