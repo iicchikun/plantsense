@@ -10,10 +10,6 @@
       "data": {
         "species": []
       }
-    },
-    "perenual": {
-      "status": "skipped",
-      "reason": "removed_from_history"
     }
   }
 }

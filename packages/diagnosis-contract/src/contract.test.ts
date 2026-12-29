@@ -101,37 +101,3 @@ describe("care guide", () => {
     expect(Diagnosis.safeParse({ ...diagnosis, care: bad }).success).toBe(false);
   });
 });
-
-describe("perenual", () => {
-  const skipped = { status: "skipped", reason: "No API key configured" };
-  const care = {
-    species_id: 2193,
-    common_name: "Swiss cheese plant",
-    scientific_name: "Monstera deliciosa",
-    watering: "Average",
-    watering_interval: "7-10 days",
-    sunlight: ["part shade"],
-    care_level: "Medium",
-    indoor: true,
-    poisonous_to_pets: true,
-    poisonous_to_humans: true,
-    description: null,
-  };
-
-  it("is optional, so older producers stay valid", () => {
-    expect(SpecialistSources.safeParse({ plant_id: skipped, plantnet: skipped }).success).toBe(
-      true,
-    );
-    const withNull = { plant_id: skipped, plantnet: skipped, perenual: null };
-    expect(SpecialistSources.safeParse(withNull).success).toBe(true);
-  });
-
-  it("carries care facts when it ran", () => {
-    const sources = {
-      plant_id: skipped,
-      plantnet: skipped,
-      perenual: { status: "ok", data: care },
-    };
-    expect(SpecialistSources.safeParse(sources).success).toBe(true);
-  });
-});

@@ -12,8 +12,6 @@ from diagnosis_contract import (
     Diagnosis,
     EncodedPhoto,
     NotRunStatus,
-    PerenualCare,
-    PerenualOk,
     PlantIdEvidence,
     PlantIdOk,
     PlantNetEvidence,
@@ -23,12 +21,9 @@ from diagnosis_contract import (
 )
 
 type Specialist[T] = Callable[[Sequence[EncodedPhoto]], Awaitable[T]]
-type CareLookup = Callable[[str], Awaitable[PerenualCare | None]]
 type Reconcile = Callable[[Sequence[EncodedPhoto], SpecialistSources], Awaitable[Diagnosis]]
 
 DIAGNOSE_BUDGET_S: Final = 90.0
-# Below this, a specialist's top species is too unsure to look up
-MIN_SPECIES_PROBABILITY: Final = 0.2
 # Worth asking the fallback model; a refusal or bad answer is not
 RECOVERABLE: Final = frozenset({"llm_rate_limited", "llm_unavailable", "llm_timeout"})
 
@@ -53,38 +48,6 @@ async def _attempt[T](name: str, run: Callable[[], Awaitable[T]] | None) -> T | 
     return SpecialistNotRun(status=NotRunStatus.failed, reason=reason)
 
 
-def best_species(
-    plant_id: PlantIdOk | SpecialistNotRun, plantnet: PlantNetOk | SpecialistNotRun
-) -> str | None:
-    """The most confident top species either specialist named."""
-    tops = [
-        source.data.species[0]
-        for source in (plant_id, plantnet)
-        if not isinstance(source, SpecialistNotRun) and source.data.species
-    ]
-    best = max(tops, key=lambda s: s.probability, default=None)
-    return best.scientific_name if best and best.probability >= MIN_SPECIES_PROBABILITY else None
-
-
-async def _care_outcome(
-    lookup: CareLookup | None, species: str | None
-) -> PerenualOk | SpecialistNotRun:
-    if lookup is not None and species is None:
-        return SpecialistNotRun(
-            status=NotRunStatus.skipped,
-            reason="No confident species name from Plant.id or PlantNet",
-        )
-    run = (lambda: lookup(species)) if lookup is not None and species is not None else None
-    care = await _attempt("Perenual", run)
-    if isinstance(care, SpecialistNotRun):
-        return care
-    if care is None:
-        return SpecialistNotRun(
-            status=NotRunStatus.skipped, reason="Not in Perenual's free species list"
-        )
-    return PerenualOk(status="ok", data=care)
-
-
 def with_fallback(primary: Reconcile, fallback: Reconcile | None) -> Reconcile:
     """Ask the fallback model only when the primary is rate limited, down or slow."""
     if fallback is None:
@@ -107,9 +70,8 @@ async def gather_sources(
     *,
     plant_id: Specialist[PlantIdEvidence] | None,
     plantnet: Specialist[PlantNetEvidence] | None,
-    care_lookup: CareLookup | None = None,
 ) -> SpecialistSources:
-    """Photo specialists in parallel, then Perenual by the best species name."""
+    """Ask every photo specialist in parallel."""
     async with asyncio.TaskGroup() as tg:
         plant_id_task = tg.create_task(
             _attempt("Plant.id", (lambda: plant_id(photos)) if plant_id else None)
@@ -124,12 +86,9 @@ async def gather_sources(
     plantnet_outcome = (
         pnet if isinstance(pnet, SpecialistNotRun) else PlantNetOk(status="ok", data=pnet)
     )
-    # Perenual is looked up by name, so it waits for the photo specialists
-    species = best_species(plant_id_outcome, plantnet_outcome)
     return SpecialistSources(
         plant_id=plant_id_outcome,
         plantnet=plantnet_outcome,
-        perenual=await _care_outcome(care_lookup, species),
     )
 
 
@@ -139,13 +98,10 @@ async def diagnose(
     plant_id: Specialist[PlantIdEvidence] | None,
     plantnet: Specialist[PlantNetEvidence] | None,
     reconcile: Reconcile,
-    care_lookup: CareLookup | None = None,
 ) -> DiagnoseResponse:
     try:
         async with asyncio.timeout(DIAGNOSE_BUDGET_S):
-            sources = await gather_sources(
-                photos, plant_id=plant_id, plantnet=plantnet, care_lookup=care_lookup
-            )
+            sources = await gather_sources(photos, plant_id=plant_id, plantnet=plantnet)
             diagnosis = await reconcile(photos, sources)
     except TimeoutError as e:
         raise DiagnosisError("diagnosis_timeout", 504, "The diagnosis took too long") from e

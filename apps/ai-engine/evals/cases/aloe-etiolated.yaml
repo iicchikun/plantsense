@@ -7,4 +7,4 @@ labels:
   health: [unhealthy, uncertain]
   issues_any: [etiol, light, stretch]
   pets: toxic
-tags: [houseplant, light-problem, perenual-covered]
+tags: [houseplant, light-problem]

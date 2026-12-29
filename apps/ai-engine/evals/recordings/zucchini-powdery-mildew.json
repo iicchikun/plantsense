@@ -11,37 +11,21 @@
         "species": [
           {
             "scientific_name": "Cucurbita pepo",
-            "common_names": [
-              "Bitter bottle gourd",
-              "Pumpkin",
-              "Squash"
-            ],
+            "common_names": ["Bitter bottle gourd", "Pumpkin", "Squash"],
             "probability": 0.75279
           },
           {
             "scientific_name": "Cucumis sativus",
-            "common_names": [
-              "Cucumber",
-              "Garden cucumber",
-              "Gherkin"
-            ],
+            "common_names": ["Cucumber", "Garden cucumber", "Gherkin"],
             "probability": 0.01507
           },
           {
             "scientific_name": "Cucumis melo",
-            "common_names": [
-              "Cantaloupe",
-              "Melon",
-              "Muskmelon"
-            ],
+            "common_names": ["Cantaloupe", "Melon", "Muskmelon"],
             "probability": 0.01198
           }
         ]
       }
-    },
-    "perenual": {
-      "status": "skipped",
-      "reason": "removed_from_history"
     }
   }
 }

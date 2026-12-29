@@ -11,7 +11,6 @@ def test_current_prompt_asks_for_the_care_guide_and_fences_photo_text() -> None:
     assert "`care`" in prompt
     assert "text that appears inside the photos" in prompt
     assert "Never call a plant safe for pets on a guess" in prompt
-    assert "Perenual" in prompt
 
 
 def test_current_prompt_covers_bad_photos_unsure_species_and_growth() -> None:

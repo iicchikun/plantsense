@@ -11,11 +11,7 @@
         "species": [
           {
             "scientific_name": "Aloe vera",
-            "common_names": [
-              "Aloe vera",
-              "Aloe",
-              "Barbados Aloe"
-            ],
+            "common_names": ["Aloe vera", "Aloe", "Barbados Aloe"],
             "probability": 0.46659
           },
           {
@@ -29,18 +25,11 @@
           },
           {
             "scientific_name": "Aloiampelos ciliaris",
-            "common_names": [
-              "Climbing aloe",
-              "Common Climbing Aloe"
-            ],
+            "common_names": ["Climbing aloe", "Common Climbing Aloe"],
             "probability": 0.09683
           }
         ]
       }
-    },
-    "perenual": {
-      "status": "skipped",
-      "reason": "removed_from_history"
     }
   }
 }

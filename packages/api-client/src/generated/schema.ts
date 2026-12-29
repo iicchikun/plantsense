@@ -217,7 +217,6 @@ export interface components {
         SpecialistSources: {
             plant_id: components["schemas"]["PlantIdOutcome"];
             plantnet: components["schemas"]["PlantNetOutcome"];
-            perenual?: components["schemas"]["PerenualOutcome"];
         };
         PlantIdOutcome: components["schemas"]["PlantIdOk"] | components["schemas"]["SpecialistNotRun"];
         PlantIdOk: {
@@ -282,25 +281,6 @@ export interface components {
         };
         PlantNetEvidence: {
             species: components["schemas"]["SpeciesCandidate"][];
-        };
-        PerenualOutcome: components["schemas"]["PerenualOk"] | components["schemas"]["SpecialistNotRun"] | null;
-        PerenualOk: {
-            /** @enum {string} */
-            status: "ok";
-            data: components["schemas"]["PerenualCare"];
-        };
-        PerenualCare: {
-            species_id: number;
-            common_name: string;
-            scientific_name: string;
-            watering: string | null;
-            watering_interval: string | null;
-            sunlight: string[];
-            care_level: string | null;
-            indoor: boolean | null;
-            poisonous_to_pets: boolean | null;
-            poisonous_to_humans: boolean | null;
-            description: string | null;
         };
         Problem: {
             type: string;
