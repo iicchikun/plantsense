@@ -4,6 +4,7 @@ import {
   DiagnoseResponse,
   Diagnosis,
   EncodedPhoto,
+  PlantNetEvidence,
   SpecialistSources,
 } from "./index.js";
 
@@ -102,36 +103,13 @@ describe("care guide", () => {
   });
 });
 
-describe("perenual", () => {
-  const skipped = { status: "skipped", reason: "No API key configured" };
-  const care = {
-    species_id: 2193,
-    common_name: "Swiss cheese plant",
-    scientific_name: "Monstera deliciosa",
-    watering: "Average",
-    watering_interval: "7-10 days",
-    sunlight: ["part shade"],
-    care_level: "Medium",
-    indoor: true,
-    poisonous_to_pets: true,
-    poisonous_to_humans: true,
-    description: null,
-  };
+describe("PlantNet diseases", () => {
+  const species = [{ scientific_name: "Rosa", common_names: [], probability: 0.9 }];
 
-  it("is optional, so older producers stay valid", () => {
-    expect(SpecialistSources.safeParse({ plant_id: skipped, plantnet: skipped }).success).toBe(
-      true,
-    );
-    const withNull = { plant_id: skipped, plantnet: skipped, perenual: null };
-    expect(SpecialistSources.safeParse(withNull).success).toBe(true);
-  });
-
-  it("carries care facts when it ran", () => {
-    const sources = {
-      plant_id: skipped,
-      plantnet: skipped,
-      perenual: { status: "ok", data: care },
-    };
-    expect(SpecialistSources.safeParse(sources).success).toBe(true);
+  it("are optional and may be null, as Pydantic sends them", () => {
+    expect(PlantNetEvidence.safeParse({ species }).success).toBe(true);
+    expect(PlantNetEvidence.safeParse({ species, diseases: null }).success).toBe(true);
+    const diseases = [{ name: "Diplocarpon rosae", probability: 0.4 }];
+    expect(PlantNetEvidence.safeParse({ species, diseases }).success).toBe(true);
   });
 });

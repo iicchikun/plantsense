@@ -18,7 +18,7 @@ paths:
 
 # quality-security
 
-This skill keeps PlantSense correct, safe and observable. It says which test to write for each atomic layer, which OWASP risks apply to which code, how uploaded plant photos are checked and kept out of logs, and how vendor-written text is kept from steering the diagnosis model (Groq first with Gemini as fallback, or Ollama or Claude). Versions in use: Vitest 5.0, @testing-library/react 16.3, user-event 14.6, pytest 9.1, pytest-asyncio 1.4, httpx 0.28, Next.js 16.4, Hono 4.13, pino 10, structlog 26. `V1_SCOPE.md` decides what is in v1: Sentry, Langfuse and Playwright E2E are phase 2; the eval harness exists in `apps/ai-engine/evals/`, and its CI gate and LLM judge come next; accounts, storage and a database are phase 3. Rules marked "phase 2" describe code that does not exist yet. Open the reference file for the topic before writing code.
+This skill keeps PlantSense correct, safe and observable. It says which test to write for each atomic layer, which OWASP risks apply to which code, how uploaded plant photos are checked and kept out of logs, and how vendor-written text is kept from steering the diagnosis model (Gemini first with Groq as fallback, or Ollama or Claude). Versions in use: Vitest 5.0, @testing-library/react 16.3, user-event 14.6, pytest 9.1, pytest-asyncio 1.4, httpx 0.28, Next.js 16.4, Hono 4.13, pino 10, structlog 26. `V1_SCOPE.md` decides what is in v1: Sentry, Langfuse and Playwright E2E are phase 2; the eval harness exists in `apps/ai-engine/evals/`, and its CI gate and LLM judge come next; accounts, storage and a database are phase 3. Rules marked "phase 2" describe code that does not exist yet. Open the reference file for the topic before writing code.
 
 ## Topics
 
@@ -93,7 +93,7 @@ This skill keeps PlantSense correct, safe and observable. It says which test to 
 
 ## Never do
 
-1. Never send photos or PII to anyone but Plant.id, PlantNet and the configured LLM provider(s) (Google for Gemini, the OpenAI-compatible host, Anthropic); Perenual gets only a species name. Never serve real users from a Gemini or Groq free tier; never bypass the browser re-encode in `resize-photo.ts`, which is what drops EXIF/GPS (the api and ai-engine do not strip it).
+1. Never send photos or PII to anyone but Plant.id, PlantNet and the configured LLM provider(s) (Google for Gemini, the OpenAI-compatible host, Anthropic). Never serve real users from a Gemini or Groq free tier; never bypass the browser re-encode in `resize-photo.ts`, which is what drops EXIF/GPS (the api and ai-engine do not strip it).
 2. Never log, trace or attach photo bytes or base64 anywhere; log photo count and total bytes at most (as the api's `diagnose` log line does).
 3. Never put vendor-written text into a prompt without `wrap_untrusted`, and never give the model a tool.
 4. Never call a plant API or an LLM from apps/web or apps/api; only ai-engine does, behind the service token.

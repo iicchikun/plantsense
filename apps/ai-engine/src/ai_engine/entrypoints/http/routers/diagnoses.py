@@ -20,5 +20,4 @@ async def create_diagnosis(body: DiagnoseRequest, diagnosers: DiagnosersDep) -> 
         plant_id=diagnosers.plant_id,
         plantnet=diagnosers.plantnet,
         reconcile=diagnosers.reconcile,
-        care_lookup=diagnosers.care_lookup,
     )

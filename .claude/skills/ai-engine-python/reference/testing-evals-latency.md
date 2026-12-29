@@ -24,8 +24,7 @@ Later (phase 2, with live tests): add an `llm` marker and `addopts = "-m 'not ll
 ```text
 tests/conftest.py     # autouse AIE_* env (sets AIE_GEMINI_API_KEY, clears other providers) + get_settings.cache_clear(), JPEG, fixture_bytes()
 tests/factories.py    # diagnosis(**overrides), species(), plant_id_evidence(), plantnet_evidence()
-tests/fixtures/       # plant_id_response.json, plantnet_response.json, perenual_species_list.json,
-                      # perenual_details.json (recorded vendor bodies)
+tests/fixtures/       # plant_id_response.json, plantnet_response.json (recorded vendor bodies)
 tests/unit/           # test_<module>.py, plus test_fallback.py, test_settings_llm.py, test_eval_scoring.py, test_eval_manifest.py
 ```
 ```python
@@ -68,10 +67,7 @@ monkeypatch.setattr("google.genai.models.AsyncModels.generate_content", fake)  #
 # vendor clients: a real httpx client on a MockTransport
 transport = httpx.MockTransport(lambda _req: httpx.Response(404, json={"message": "none"}))
 async with httpx.AsyncClient(transport=transport) as http:
-    assert (await plantnet.identify(http, "key-2", [JPEG])).species == []
-
-# Perenual (test_perenual.py): one handler routes /species-list and /species/details/{id} to their fixtures
-care = await perenual.lookup(http, "key-3", "Monstera deliciosa Liebm.")
+    assert (await plantnet.assess(http, "key-2", [JPEG])).species == []
 
 # Claude: FakeLlm exposes beta.messages.parse and records the kwargs
 llm = FakeLlm("end_turn", diagnosis())
@@ -86,15 +82,13 @@ await gemini.reconcile(cast("genai.Client", FakeGemini(text=diagnosis().model_du
 assert await with_fallback(failing("llm_rate_limited"), fallback)([JPEG], sources()) == FALLBACK_ANSWER
 
 # the job: plain async functions as specialists and reconcile
-result = await job.diagnose([JPEG], plant_id=_plant_id, plantnet=_plantnet, reconcile=Recorder(),
-                            care_lookup=lookup)  # async (name) -> PerenualCare | None
+result = await job.diagnose([JPEG], plant_id=_plant_id, plantnet=_plantnet, reconcile=Recorder())
 
 # routes: ASGITransport + dependency override (see fastapi-service)
 app.dependency_overrides[get_diagnosers] = lambda: Diagnosers(plant_id=None, plantnet=None, reconcile=_ok)
 ```
 - No respx, pytest-httpx or msw: `httpx.MockTransport` covers every plant API; each model SDK gets a fake at its client seam.
 - Each provider test asserts the request shape and every finish reason or SDK error mapped to its `DiagnosisError` code (see llm-providers).
-- `test_diagnose_job.py` covers the Perenual outcomes: looked up for the most confident species, skipped with no confident name, skipped when not in the free species list.
 - To test the budget, `monkeypatch.setattr(job, "DIAGNOSE_BUDGET_S", 0.01)` and give a slow fake.
 
 ## Keep three test tiers and run each in the right place
@@ -133,7 +127,7 @@ tags: [vegetable, oomycete-disease, multi-photo]
 
 ## Run the eval set on recorded specialists, one case at a time
 
-**Why:** Replaying fixed Plant.id / PlantNet / Perenual answers makes a run cheap and repeatable, and pacing keeps free tiers from failing it.
+**Why:** Replaying fixed Plant.id / PlantNet answers makes a run cheap and repeatable, and pacing keeps free tiers from failing it.
 
 ❌ Wrong
 ```python
@@ -212,7 +206,7 @@ Hard limits in code today:
 
 | Limit | Value | Where |
 |---|---|---|
-| Plant.id / PlantNet / Perenual call | 20 s, connect 3 s | `clients/http.py` `SPECIALIST_TIMEOUT_S` |
+| Plant.id / PlantNet call | 20 s, connect 3 s | `clients/http.py` `SPECIALIST_TIMEOUT_S` |
 | Gemini call | 45 s | `clients/gemini.py` `TIMEOUT_MS` |
 | OpenAI-compatible call | 30 s, connect 3 s, `max_retries=0` | `clients/openai_compat.py` `TIMEOUT_S` |
 | Claude call | 60 s, connect 3 s, `max_retries=2` | `clients/claude.py` `llm_client` |
@@ -223,7 +217,7 @@ Hard limits in code today:
 Later (phase 2, "latency and cost tracking"): p50 targets such as specialists ≤ 4 s in parallel, the model ≤ 8 s, total ≤ 12 s p50 / ≤ 20 s p95, measured per stage.
 
 Rules:
-- Plant.id and PlantNet always run in parallel (`TaskGroup`). Never chain them. Perenual runs after them because it needs their species name (two short GETs).
+- Plant.id and PlantNet always run in parallel (`TaskGroup`). Never chain them.
 - Each vendor call has its own timeout inside the diagnose budget, and the api timeout stays above the budget.
 - Later: log each stage's duration and alert on the p95 of the total.
 - A PR that changes the model, the effort, the prompt size or the photo size attaches the eval report's per-case seconds before and after (later: p50/p95).

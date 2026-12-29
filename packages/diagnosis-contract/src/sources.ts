@@ -52,27 +52,17 @@ export const PlantIdEvidence = z
   .meta({ id: "PlantIdEvidence" });
 export type PlantIdEvidence = z.infer<typeof PlantIdEvidence>;
 
-// Care facts from the Perenual plant database, looked up by species name (it never sees photos)
-export const PerenualCare = z
-  .strictObject({
-    species_id: z.int().positive(),
-    common_name: z.string(),
-    scientific_name: z.string(),
-    watering: z.string().nullable(),
-    watering_interval: z.string().nullable(),
-    sunlight: z.array(z.string()),
-    care_level: z.string().nullable(),
-    indoor: z.boolean().nullable(),
-    poisonous_to_pets: z.boolean().nullable(),
-    poisonous_to_humans: z.boolean().nullable(),
-    description: z.string().nullable(),
-  })
-  .meta({ id: "PerenualCare" });
-export type PerenualCare = z.infer<typeof PerenualCare>;
+// A disease or pest PlantNet's separate disease model suggests, by name only
+export const PlantNetDisease = z
+  .strictObject({ name: z.string(), probability: probability() })
+  .meta({ id: "PlantNetDisease" });
+export type PlantNetDisease = z.infer<typeof PlantNetDisease>;
 
 export const PlantNetEvidence = z
   .strictObject({
     species: z.array(SpeciesCandidate),
+    // Null or absent when the disease lookup did not answer; empty when it found nothing
+    diseases: z.array(PlantNetDisease).nullish(),
   })
   .meta({ id: "PlantNetEvidence" });
 export type PlantNetEvidence = z.infer<typeof PlantNetEvidence>;
@@ -105,19 +95,10 @@ export const PlantNetOutcome = z
   .meta({ id: "PlantNetOutcome" });
 export type PlantNetOutcome = z.infer<typeof PlantNetOutcome>;
 
-export const PerenualOutcome = z
-  .discriminatedUnion("status", [
-    z.strictObject({ status: z.literal("ok"), data: PerenualCare }).meta({ id: "PerenualOk" }),
-    SpecialistNotRun,
-  ])
-  .meta({ id: "PerenualOutcome" });
-export type PerenualOutcome = z.infer<typeof PerenualOutcome>;
-
 export const SpecialistSources = z
   .strictObject({
     plant_id: PlantIdOutcome,
     plantnet: PlantNetOutcome,
-    perenual: PerenualOutcome.nullish(),
   })
   .meta({ id: "SpecialistSources" });
 export type SpecialistSources = z.infer<typeof SpecialistSources>;

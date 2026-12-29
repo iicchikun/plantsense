@@ -1,0 +1,7 @@
+{
+  "results": [
+    { "name": "PHYTIN", "description": "Phytophthora infestans", "score": 0.47 },
+    { "name": "ALTESO", "description": null, "score": 0.12 },
+    { "name": "SEPTLY", "description": "Septoria lycopersici", "score": 0.04 }
+  ]
+}

@@ -7,8 +7,8 @@ import httpx
 from fastapi import Depends, Request
 from pydantic import SecretStr
 
-from ai_engine.clients import claude, gemini, openai_compat, perenual, plant_id, plantnet
-from ai_engine.jobs.diagnose import CareLookup, Reconcile, Specialist, with_fallback
+from ai_engine.clients import claude, gemini, openai_compat, plant_id, plantnet
+from ai_engine.jobs.diagnose import Reconcile, Specialist, with_fallback
 from ai_engine.settings import LlmProvider, Settings
 from diagnosis_contract import PlantIdEvidence, PlantNetEvidence
 
@@ -20,7 +20,6 @@ class Diagnosers:
     plant_id: Specialist[PlantIdEvidence] | None
     plantnet: Specialist[PlantNetEvidence] | None
     reconcile: Reconcile
-    care_lookup: CareLookup | None = None
 
 
 def _key(secret: SecretStr | None) -> str | None:
@@ -67,7 +66,6 @@ async def build_diagnosers(
     settings: Settings, http: httpx.AsyncClient, system: str, stack: AsyncExitStack
 ) -> Diagnosers:
     plant_id_key, plantnet_key = _key(settings.plant_id_api_key), _key(settings.plantnet_api_key)
-    perenual_key = _key(settings.perenual_api_key)
     primary = await open_reconciler(settings.llm_provider, settings, system, stack)
     fallback = (
         await open_reconciler(settings.llm_fallback, settings, system, stack)
@@ -76,9 +74,8 @@ async def build_diagnosers(
     )
     return Diagnosers(
         plant_id=partial(plant_id.assess, http, plant_id_key) if plant_id_key else None,
-        plantnet=partial(plantnet.identify, http, plantnet_key) if plantnet_key else None,
+        plantnet=partial(plantnet.assess, http, plantnet_key) if plantnet_key else None,
         reconcile=with_fallback(primary, fallback),
-        care_lookup=partial(perenual.lookup, http, perenual_key) if perenual_key else None,
     )
 
 

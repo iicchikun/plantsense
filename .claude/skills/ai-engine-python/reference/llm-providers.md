@@ -1,10 +1,10 @@
 # Diagnosis model providers: Gemini, OpenAI-compatible, Claude, and fallback
 
-The diagnosis is written by one configured model. `AIE_LLM_PROVIDER` picks it: `openai_compatible` (Groq, what `.env.example` sets), `gemini` (the code default when unset, and `.env.example`'s fallback) or `claude`. `AIE_LLM_FALLBACK` optionally names a second provider. Pins: `google-genai>=2.31,<3`, `openai>=3.35,<4`, `anthropic>=1.14,<2`. The Claude provider has its own reference: [claude-sdk.md](claude-sdk.md).
+The diagnosis is written by one configured model. `AIE_LLM_PROVIDER` picks it: `gemini` (the default, also in `.env.example`), `openai_compatible` (Groq, `.env.example`'s fallback) or `claude`. `AIE_LLM_FALLBACK` optionally names a second provider. Pins: `google-genai>=2.31,<3`, `openai>=3.35,<4`, `anthropic>=1.14,<2`. The Claude provider has its own reference: [claude-sdk.md](claude-sdk.md).
 
 | Provider | Client module | Key | Model setting (default) | Other settings |
 |---|---|---|---|---|
-| `gemini` | `clients/gemini.py` (google-genai) | `AIE_GEMINI_API_KEY` | `AIE_GEMINI_MODEL` (`gemini-flash-lite-latest`) | |
+| `gemini` | `clients/gemini.py` (google-genai) | `AIE_GEMINI_API_KEY` | `AIE_GEMINI_MODEL` (`gemini-3.5-flash-lite`) | |
 | `openai_compatible` | `clients/openai_compat.py` (openai `AsyncOpenAI`) | `AIE_OPENAI_COMPAT_API_KEY` | `AIE_OPENAI_COMPAT_MODEL` (`qwen/qwen3.8-27b`) | `AIE_OPENAI_COMPAT_BASE_URL` (`https://api.groq.com/openai/v1`; Ollama: `http://localhost:11434/v1`) |
 | `claude` | `clients/claude.py` (anthropic) | `AIE_ANTHROPIC_API_KEY` | `AIE_CLAUDE_MODEL` (`claude-sonnet-5-5`) | |
 
@@ -52,8 +52,8 @@ case "openai_compatible":
 
 **Why:** Switching provider must change who answers, not what they are asked or what shape comes back.
 
-- System prompt: `prompts/diagnose.system.v4.md` (`DIAGNOSE_PROMPT_VERSION` = 4), loaded once by `jobs/assets.py`.
-- User turn: every photo first, then `core.prompt.render_evidence(sources)` (the specialist results inside `wrap_untrusted`).
+- System prompt: `prompts/diagnose.system.v7.md` (`DIAGNOSE_PROMPT_VERSION` = 4), loaded once by `jobs/assets.py`.
+- User turn: every photo first, then `core.prompt.render_evidence(sources, len(photos))` (the specialist results inside `wrap_untrusted`).
 - Output: the generated `Diagnosis`; every provider validates it strictly and never repairs JSON.
 - Never add provider-specific wording to the prompt; a prompt change is a new version for all three.
 
@@ -65,7 +65,7 @@ case "openai_compatible":
 # clients/gemini.py reconcile()
 resp = await llm.aio.models.generate_content(
     model=model,
-    contents=[*map(_image, photos), render_evidence(sources)],  # image Parts, then the evidence text
+    contents=[*map(_image, photos), render_evidence(sources, len(photos))],  # image Parts, then the evidence text
     config=types.GenerateContentConfig(
         system_instruction=system,
         response_mime_type="application/json",
@@ -114,13 +114,15 @@ resp = await llm.chat.completions.create(
 - Any other SDK error propagates as a 500. Don't add a bare `except Exception`.
 - Error messages are fixed user-facing text; never include the key, base URL or response body.
 
-## Fall back only when the primary is rate limited, down or slow
+## Fall back only when the primary is rate limited, down, slow or unreadable
 
 **Why:** A refusal or a bad answer would be the same from a second model; only capacity problems are worth a second paid call.
 
 ```python
 # jobs/diagnose.py
-RECOVERABLE: Final = frozenset({"llm_rate_limited", "llm_unavailable", "llm_timeout"})
+RECOVERABLE: Final = frozenset(
+    {"llm_rate_limited", "llm_unavailable", "llm_timeout", "llm_unparseable"}
+)
 
 def with_fallback(primary: Reconcile, fallback: Reconcile | None) -> Reconcile:
     ...  # on a RECOVERABLE DiagnosisError: log "llm.fallback" with the code, ask the fallback once
@@ -145,12 +147,12 @@ log.info("llm.usage", provider="gemini", model=model, input_tokens=..., output_t
 
 ## Use free tiers for personal testing only
 
-**Why:** Gemini's and Groq's free tiers may use inputs to improve their models, and the inputs are user photos.
+**Why:** Gemini's free tier may use inputs (user photos) to improve Google's products and may not serve users in the EEA, UK or Switzerland, which are target markets. Groq's `qwen/qwen3.8-27b` is a preview model that Groq says not to use in production, and its free limits fail real traffic.
 
 - Groq's and Gemini's free tiers are for testing with your own photos.
 - Before real users: a paid Gemini or Groq tier, Claude, or a local Ollama.
-- Gemini's free tier is about 20 requests a day per project per model (Oct 2026, `gemini-flash-latest`) and bursts get 429/503; each model has its own quota, and `gemini-2.5-*` is closed to new users. Groq's free tier allows about 1,000 a day. `gemini-flash-latest` also kept missing its 45 s deadline with a 504 in Nov 2026, so the default is `gemini-flash-lite-latest` (about 3-60 s). Evals on 2026-11-02: Groq fully passed 6/9 and named 4/4 expected issues; Lite 3/9 and 1/4, but 4/4 on pet-toxicity safety. That is why Groq is first and Lite the fallback.
-- Photos go only to Plant.id, PlantNet and the configured provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or local Ollama) and/or Anthropic. Perenual gets only a species name, never photos. Changing the base URL changes who receives photos; treat it as adding a vendor.
+- Gemini's free tier is about 20 requests a day per project per model (Oct 2026, `gemini-flash-latest`) and bursts get 429/503; each model has its own quota, and `gemini-2.5-*` is closed to new users. Groq's free tier allows 100 requests a day and 8,000 tokens a minute, and its daily token limit runs out sooner (about 2 to 3 eval runs, Dec 2026). `gemini-flash-latest` also kept missing its 45 s deadline with a 504 in Nov 2026. The default is pinned to `gemini-3.5-flash-lite`: on 2026-12-29 with prompt v7 it fully passed 7/9 twice (issues 4/4, pet safety 4/4, 3 to 7 s), while about 1 in 7 first requests got a 503 and the larger Flash models did not answer. That is why Gemini is first and Groq (best 6/9, before v7) the fallback.
+- Photos go only to Plant.id, PlantNet and the configured provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or local Ollama) and/or Anthropic. Changing the base URL changes who receives photos; treat it as adding a vendor.
 
 ## Fake each SDK at the client seam in tests
 
@@ -165,7 +167,7 @@ assert await gemini.reconcile(cast("genai.Client", llm), model=..., system="syst
 # tests/unit/test_openai_compat.py: FakeChat exposes chat.completions.create
 ```
 - Assert the request shape (image parts or data URLs first, then the fenced evidence; JSON mode or schema config) and each finish reason or error mapped to its code.
-- `tests/unit/test_fallback.py` tests `with_fallback` with plain async functions: fallback on the three recoverable codes, never on refused, truncated or unparseable.
+- `tests/unit/test_fallback.py` tests `with_fallback` with plain async functions: fallback on the four recoverable codes, never on refused or truncated. Groq reports its own invalid JSON as a 400 `json_validate_failed`, which `openai_compat` maps to `llm_unparseable`.
 - `tests/conftest.py` sets `AIE_GEMINI_API_KEY` and clears the other provider variables, so `Settings()` builds with the default provider.
 - Never patch SDK internals, and never let a unit test reach a real provider.
 

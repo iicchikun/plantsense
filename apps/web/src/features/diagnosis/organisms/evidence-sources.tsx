@@ -1,4 +1,4 @@
-import type { PerenualCare, SpecialistSources, SpeciesCandidate } from "@repo/diagnosis-contract";
+import type { SpecialistSources, SpeciesCandidate } from "@repo/diagnosis-contract";
 import { ChevronDownIcon } from "@repo/ui/icons";
 import { percent } from "../lib/labels";
 
@@ -16,34 +16,12 @@ const SpeciesList = ({ species }: { species: readonly SpeciesCandidate[] }) =>
     </ul>
   );
 
-const yesNo = (value: boolean | null) => (value === null ? "unknown" : value ? "yes" : "no");
-
-const PerenualFacts = ({ care }: { care: PerenualCare }) => (
-  <ul className="list-disc pl-5">
-    <li>
-      {care.common_name} (<i>{care.scientific_name}</i>)
-    </li>
-    {care.watering && (
-      <li>
-        Watering: {care.watering}
-        {care.watering_interval && `, every ${care.watering_interval}`}
-      </li>
-    )}
-    {care.sunlight.length > 0 && <li>Sunlight: {care.sunlight.join(", ")}</li>}
-    {care.care_level && <li>Care level: {care.care_level}</li>}
-    <li>
-      Poisonous to pets: {yesNo(care.poisonous_to_pets)} · to people:{" "}
-      {yesNo(care.poisonous_to_humans)}
-    </li>
-  </ul>
-);
-
 const UNREACHABLE = "Couldn't be reached this time.";
 
 // A source that was never asked is left out; the reason only matters to developers
 export function EvidenceSources({ sources }: { sources: SpecialistSources }) {
-  const { plant_id: plantId, plantnet, perenual } = sources;
-  const used = [plantId, plantnet, perenual].some((s) => s && s.status !== "skipped");
+  const { plant_id: plantId, plantnet } = sources;
+  const used = [plantId, plantnet].some((s) => s.status !== "skipped");
   return (
     <details className="group rounded-lg border bg-background p-3 text-sm">
       <summary className="flex min-h-8 cursor-pointer list-none items-center justify-between text-base font-medium [&::-webkit-details-marker]:hidden">
@@ -86,17 +64,21 @@ export function EvidenceSources({ sources }: { sources: SpecialistSources }) {
           <section>
             <h3 className="font-medium text-foreground">Pl@ntNet</h3>
             {plantnet.status === "ok" ? (
-              <SpeciesList species={plantnet.data.species} />
-            ) : (
-              <p>{UNREACHABLE}</p>
-            )}
-          </section>
-        )}
-        {perenual && perenual.status !== "skipped" && (
-          <section>
-            <h3 className="font-medium text-foreground">Perenual care database</h3>
-            {perenual.status === "ok" ? (
-              <PerenualFacts care={perenual.data} />
+              <div className="flex flex-col gap-2">
+                <SpeciesList species={plantnet.data.species} />
+                {plantnet.data.diseases && plantnet.data.diseases.length > 0 && (
+                  <div>
+                    <p>Possible problems:</p>
+                    <ul className="list-disc pl-5">
+                      {plantnet.data.diseases.map((d) => (
+                        <li key={d.name}>
+                          {d.name} · {percent(d.probability)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             ) : (
               <p>{UNREACHABLE}</p>
             )}

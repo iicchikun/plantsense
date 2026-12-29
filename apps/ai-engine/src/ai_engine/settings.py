@@ -22,7 +22,7 @@ class Settings(BaseSettings):
     llm_provider: LlmProvider = "gemini"
     llm_fallback: LlmProvider | None = None
     gemini_api_key: SecretStr | None = None
-    gemini_model: str = "gemini-flash-lite-latest"
+    gemini_model: str = "gemini-3.5-flash-lite"
     # Any OpenAI-compatible endpoint: Groq by default, Ollama or OpenRouter by changing these
     openai_compat_base_url: str = "https://api.groq.com/openai/v1"
     openai_compat_api_key: SecretStr | None = None
@@ -33,8 +33,6 @@ class Settings(BaseSettings):
     # Each specialist is skipped while its key is unset
     plant_id_api_key: SecretStr | None = None
     plantnet_api_key: SecretStr | None = None
-    # Care facts by species name (free plan: 100 requests a day, 2 per check); skipped while unset
-    perenual_api_key: SecretStr | None = None
 
     @model_validator(mode="after")
     def _llm_keys_present(self) -> Self:

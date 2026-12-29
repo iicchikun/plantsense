@@ -77,6 +77,25 @@ describe("DiagnosisResult", () => {
     expect(screen.getByText(/Ceriman/)).toBeTruthy();
   });
 
+  it("lists the problems Pl@ntNet suggested, and nothing when there were none", () => {
+    const r = result();
+    const withDiseases = (diseases: { name: string; probability: number }[] | null) => ({
+      ...r,
+      sources: {
+        ...r.sources,
+        plantnet: { status: "ok" as const, data: { species: [], diseases } },
+      },
+    });
+    const { rerender } = render(
+      <DiagnosisResult
+        result={withDiseases([{ name: "Phytophthora infestans", probability: 0.47 }])}
+      />,
+    );
+    expect(screen.getByText(/Phytophthora infestans · 47%/)).toBeTruthy();
+    rerender(<DiagnosisResult result={withDiseases(null)} />);
+    expect(screen.queryByText("Possible problems:")).toBeNull();
+  });
+
   it("says plainly when a source could not be reached", () => {
     const r = result();
     const plantnet = { status: "failed" as const, reason: "PlantNet responded 500" };
@@ -173,47 +192,5 @@ describe("DiagnosisResult care guide", () => {
   it("leaves the care guide out when there is none", () => {
     render(<DiagnosisResult result={result()} />);
     expect(screen.queryByRole("region", { name: "How to care for it" })).toBeNull();
-  });
-});
-
-describe("DiagnosisResult Perenual facts", () => {
-  it("lists the care facts Perenual found", () => {
-    const r = result();
-    render(
-      <DiagnosisResult
-        result={{
-          ...r,
-          sources: {
-            ...r.sources,
-            perenual: {
-              status: "ok",
-              data: {
-                species_id: 2193,
-                common_name: "Swiss cheese plant",
-                scientific_name: "Monstera deliciosa",
-                watering: "Average",
-                watering_interval: "7-10 days",
-                sunlight: ["part shade"],
-                care_level: "Medium",
-                indoor: true,
-                poisonous_to_pets: null,
-                poisonous_to_humans: true,
-                description: null,
-              },
-            },
-          },
-        }}
-      />,
-    );
-    expect(screen.getByText("Watering: Average, every 7-10 days")).toBeTruthy();
-    expect(screen.getByText("Sunlight: part shade")).toBeTruthy();
-    expect(screen.getByText(/Poisonous to pets: unknown · to people: yes/)).toBeTruthy();
-  });
-
-  it("is left out when it was skipped", () => {
-    const r = result();
-    const perenual = { status: "skipped" as const, reason: "No confident species name" };
-    render(<DiagnosisResult result={{ ...r, sources: { ...r.sources, perenual } }} />);
-    expect(screen.queryByText("Perenual care database")).toBeNull();
   });
 });

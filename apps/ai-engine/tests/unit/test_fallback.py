@@ -22,13 +22,15 @@ async def fallback(_photos: Sequence[EncodedPhoto], _sources: SpecialistSources)
     return FALLBACK_ANSWER
 
 
-@pytest.mark.parametrize("code", ["llm_rate_limited", "llm_unavailable", "llm_timeout"])
+@pytest.mark.parametrize(
+    "code", ["llm_rate_limited", "llm_unavailable", "llm_timeout", "llm_unparseable"]
+)
 async def test_asks_the_fallback_when_the_primary_is_out(code: str) -> None:
     run = with_fallback(failing(code), fallback)
     assert await run([JPEG], sources()) == FALLBACK_ANSWER
 
 
-@pytest.mark.parametrize("code", ["llm_refused", "llm_unparseable", "llm_truncated"])
+@pytest.mark.parametrize("code", ["llm_refused", "llm_truncated"])
 async def test_keeps_answer_problems_as_errors(code: str) -> None:
     with pytest.raises(DiagnosisError) as raised:
         await with_fallback(failing(code), fallback)([JPEG], sources())

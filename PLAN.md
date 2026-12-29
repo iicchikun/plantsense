@@ -2,7 +2,7 @@
 
 What ships in v1 (and what is cut) is in `V1_SCOPE.md`.
 
-A phone-first web app: take or pick one to three photos of a plant, get back what it is, whether it looks healthy (with the likely issues and the evidence for each), practical next steps, and how to care for it. Specialist plant models name the species, suggest diseases and supply care facts; a vision LLM (Groq by default, Gemini as fallback) checks those against the photos and writes the profile, diagnosis and care guide.
+A phone-first web app: take or pick one to three photos of a plant, get back what it is, whether it looks healthy (with the likely issues and the evidence for each), practical next steps, and how to care for it. Specialist plant models name the species, suggest diseases and supply care facts; a vision LLM (Gemini by default, Groq as fallback) checks those against the photos and writes the profile, diagnosis and care guide.
 
 ## Architecture
 
@@ -11,7 +11,6 @@ apps/web (Next.js) ── REST/OpenAPI ──► apps/api (Hono) ── HTTP + s
    camera, resize,     api-client        validate, rate limit,                       FastAPI diagnose job
    result screen                         problem+json                                 ├── Plant.id v3 (species + health)
                                                                                       ├── Pl@ntNet v2 (species)
-                                                                                      ├── Perenual (care facts by species name)
                                                                                       └── LLM: Gemini | Groq/Ollama | Claude
 ```
 
@@ -52,7 +51,7 @@ packages/
 
 1. web: user adds 1–3 photos (camera or gallery); each is resized to ≤1280 px JPEG in the browser.
 2. web → api `POST /v1/diagnoses` (multipart `images`). api checks count, type (JPEG/PNG by magic bytes) and size, applies a per-IP limit, and forwards to ai-engine.
-3. ai-engine runs Plant.id and PlantNet concurrently, each with its own timeout, and records each as `ok`, `skipped` or `failed`. It then looks up the most confident species name in Perenual for care facts (free plan: species IDs 1–3000 only).
+3. ai-engine runs Plant.id and PlantNet concurrently, each with its own timeout, and records each as `ok`, `skipped` or `failed`.
 4. ai-engine sends the photos plus the specialist results to the configured LLM with a versioned system prompt and gets a schema-valid `Diagnosis` back (structured output for Gemini and Claude, JSON mode plus validation for OpenAI-compatible hosts). Refusal and truncation map to typed errors.
 5. api returns `{ diagnosis, sources }`; web shows the plant profile, the health verdict, issues with evidence and specialist agreement, next steps, the care guide (light, water, soil, climate, toxicity), retake advice and what each specialist saw.
 
@@ -67,7 +66,7 @@ Applied in every app; full method in `.claude/skills/atom-approach`.
 | Phase | Ships | Status |
 |---|---|---|
 | 0. Foundation | Repo scaffold, shared config, skills, CI | ✅ merged (#1) |
-| 1. Diagnose v1 | Contract, ai-engine diagnose job, api edge, web camera + result screen, plant profile + care guide, pluggable LLMs, Perenual care facts | ✅ merged (#1, #4) |
+| 1. Diagnose v1 | Contract, ai-engine diagnose job, api edge, web camera + result screen, plant profile + care guide, pluggable LLMs | ✅ merged (#1, #4) |
 | 2. Production roadmap | The eight pillars below, in order | ⏳ in progress |
 | 3. Accounts + history | Better Auth, scan history with opt-in photo storage and deletion | after pillar 6 |
 
@@ -79,18 +78,21 @@ Built in this order; each pillar is one PR or a short stack, and later pillars a
 |---|---|---|---|
 | 1 | **Evaluation** (harness ✅, CI gate next) | Labelled set of openly licensed plant photos (species, health, issues, toxicity) kept outside git with a committed manifest; an eval runner that replays recorded specialist answers so runs are cheap and repeatable; scores for species accuracy, health verdict, issue recall, pet-toxicity safety (never "non_toxic" for a toxic plant), schema validity, latency and cost; per-provider and per-prompt-version comparison; offline recorded cases gate prompt changes in CI | – |
 | 2 | **Observability** | JSON logs in every service; one request id from web through api to ai-engine; per-step latency, specialist ok/skipped/failed rates, fallback rate and vendor quota use; Sentry; Langfuse traces with prompt version and provider | 1 |
-| 3 | **Reliability** | Backoff retries for idempotent specialist lookups (never for the whole diagnosis); a circuit breaker per vendor; daily quota counters that skip Perenual and Pl@ntNet before the vendor refuses; LLM fallback on by default; readiness check that reports vendor reachability | 2 |
-| 4 | **Caching** | Perenual by species name (long TTL, saves its 100-a-day quota); specialist results by photo hash (short TTL, free retries); Claude prompt caching for the fixed system prompt; in-memory first, Redis once there is more than one instance | 2, 3 |
-| 5 | **Security** | Server-side re-encode with a pixel cap (strips EXIF even from non-browser callers); production CORS and secrets; CodeQL and dependency scanning; prompt-injection cases (text inside photos) in the eval set; Pl@ntNet attribution required by its free terms | 1 |
-| 6 | **Data ingestion** | Own plant knowledge base: scheduled, quota-aware sync of Perenual species, care and disease data (free: species 1–3000, diseases 1–100) and Plant.id's disease KB into Postgres (Drizzle, owned by apps/api) with source and licence per fact | 3, 4 |
+| 3 | **Reliability** | Backoff retries for idempotent specialist lookups (never for the whole diagnosis); a circuit breaker per vendor; daily quota counters that skip Pl@ntNet before the vendor refuses; LLM fallback on by default; readiness check that reports vendor reachability | 2 |
+| 4 | **Caching** | Specialist results by photo hash (short TTL, free retries); Claude prompt caching for the fixed system prompt; in-memory first, Redis once there is more than one instance | 2, 3 |
+| 5 | **Security** | Server-side re-encode with a pixel cap (strips EXIF even from non-browser callers); production CORS and secrets; CodeQL and dependency scanning; prompt-injection cases (text inside photos) in the eval set; credit Pl@ntNet in the app (appreciated, not required) | 1 |
+| 6 | **Data ingestion** | Own plant knowledge base: scheduled, quota-aware sync of openly licensed species, care and toxicity data into Postgres (Drizzle, owned by apps/api) with source and licence per fact | 3, 4 |
 | 7 | **Retrieval** | pgvector embeddings over the knowledge base; ai-engine retrieves facts for the identified species and visible symptoms through apps/api; the LLM answers from cited facts and the UI shows where advice came from | 6 |
 | 8 | **Scalability** | Shared Redis for rate limits and cache; diagnoses as background jobs with progress if they get slower; several ai-engine instances; k6 load tests against faked vendors | 4 |
 
 ## Decisions
 
+- **Direction (2026-12-29):** a portfolio project first, meant to become a business later, for Europe and Asia. Before going public: paid Gemini or another fallback (its free tier may not serve the EEA, UK or Switzerland) and a production Groq model or another provider (`qwen/qwen3.8-27b` is a preview).
+- **Pl@ntNet diseases (2026-12-29):** its disease lookup is an extra hint for the LLM, never a verdict. Guesses under 0.1 are dropped, because healthy test plants scored up to 0.05. Each check uses 2 of the 500 free daily requests, so about 250 checks a day. The free plan allows commercial use.
 - **Prompt v4 is the default (eval, 2026-11-02, Groq `qwen/qwen3.8-27b`, 2 completed runs per prompt):** pet-toxicity safety 6/8 → 8/8, care guide 14/16 → 15/15, health 11/16 → 14/15, retake advice 1/2 → 2/2, fully passed 10/18 → 12/17; expected issue 7/8 → 6/8 and species 12/14 → 10/13 slipped by one or two cases. The Monstera close-up is still misidentified on every run. Gemini `gemini-flash-latest` completed only 3/9 cases on v3.
 - **Eval CI gate runs on Groq:** Gemini's free tier allows about 20 requests a day per model and fails under load, so it cannot finish the set. The gate uses a Groq key stored as a GitHub secret.
 
-- **Model:** Groq `qwen/qwen3.8-27b` on the free tier as the main model, Gemini `gemini-flash-lite-latest` as the fallback, chosen from eval results (2026-11-02: Groq fully passed 6/9 and named 4/4 expected issues; Lite 3/9 and 1/4 but 4/4 on pet-toxicity safety). Free tiers may train on inputs, so before real users move to a paid tier, Claude (`claude-sonnet-5-5`) or local Ollama, again chosen by eval results.
+- **Model (2026-12-29):** Gemini `gemini-3.5-flash-lite` as the main model, Groq `qwen/qwen3.8-27b` as the fallback. On prompt v7 Gemini fully passed 7/9 in both runs (issues 4/4, pet safety 4/4, 3 to 7 s a photo) and `gemini-3.1-flash-lite` 5/9; the larger Flash models only returned 503s or timed out. Groq ran out of its daily free tokens before v7 could be tested on it; its best was 6/9. v7 was written against some of these same photos, so the 50-photo test is the fairer check. This replaces the earlier choice of Groq first (2026-11-02: Groq fully passed 6/9 and named 4/4 expected issues; Lite 3/9 and 1/4 but 4/4 on pet-toxicity safety). Gemini's free tier may use inputs and our Groq model is a preview, so before real users move to a paid tier, Claude (`claude-sonnet-5-5`) or local Ollama, again chosen by eval results.
+- **Perenual removed (2026-12-29):** its terms bar commercial use and showing its content publicly, and it reported aloe as safe for pets. Don't add it back without a commercial licence.
 - **No storage in v1:** photos live only for the request. History needs consent, retention and deletion first (phase 3).
 - **Specialists are optional:** the app works with only one LLM key; leave `AIE_LLM_FALLBACK` empty and set `AIE_LLM_PROVIDER` to match.

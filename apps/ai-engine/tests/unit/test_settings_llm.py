@@ -7,7 +7,7 @@ from ai_engine.settings import Settings
 def test_defaults_to_gemini_with_no_fallback() -> None:
     settings = Settings()  # pyright: ignore[reportCallIssue]
     assert (settings.llm_provider, settings.llm_fallback) == ("gemini", None)
-    assert settings.gemini_model == "gemini-flash-lite-latest"
+    assert settings.gemini_model == "gemini-3.5-flash-lite"
 
 
 def test_refuses_to_start_without_the_chosen_providers_key(

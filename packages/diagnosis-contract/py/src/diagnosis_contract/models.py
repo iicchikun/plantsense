@@ -183,11 +183,20 @@ class PlantIdEvidence(BaseModel):
     care: PlantIdCare | None = None
 
 
+class PlantNetDisease(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    name: str
+    probability: Annotated[float, Field(ge=0.0, le=1.0)]
+
+
 class PlantNetEvidence(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
     species: list[SpeciesCandidate]
+    diseases: list[PlantNetDisease] | None = None
 
 
 class NotRunStatus(StrEnum):
@@ -219,31 +228,6 @@ class PlantNetOk(BaseModel):
     data: PlantNetEvidence
 
 
-class PerenualCare(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    species_id: Annotated[int, Field(gt=0, le=9007199254740991)]
-    common_name: str
-    scientific_name: str
-    watering: str | None
-    watering_interval: str | None
-    sunlight: list[str]
-    care_level: str | None
-    indoor: bool | None
-    poisonous_to_pets: bool | None
-    poisonous_to_humans: bool | None
-    description: str | None
-
-
-class PerenualOk(BaseModel):
-    model_config = ConfigDict(
-        extra='forbid',
-    )
-    status: Literal['ok']
-    data: PerenualCare
-
-
 class PhotoMediaType(StrEnum):
     image_jpeg = 'image/jpeg'
     image_png = 'image/png'
@@ -270,7 +254,6 @@ class SpecialistSources(BaseModel):
     )
     plant_id: PlantIdOk | SpecialistNotRun
     plantnet: PlantNetOk | SpecialistNotRun
-    perenual: PerenualOk | SpecialistNotRun | None = None
 
 
 class DiagnoseResponse(BaseModel):

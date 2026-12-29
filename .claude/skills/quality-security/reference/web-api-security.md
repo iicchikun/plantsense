@@ -22,7 +22,7 @@ Baselines: OWASP Top 10:2025 (web) and OWASP API Security Top 10:2023. Next.js 1
 | API4 Unrestricted Resource Consumption | photo size/count, LLM tokens | `MAX_PHOTOS`, `MAX_PHOTO_BYTES`, body limits, `MAX_TOKENS`, `DIAGNOSE_BUDGET_S` |
 | API7 SSRF | a future "diagnose from URL" | allowlist + private IP block; v1 accepts uploads only |
 | API9 Improper Inventory | old routes, preview deploys | committed `packages/api-client/openapi.json` is the inventory |
-| API10 Unsafe Consumption of APIs | Plant.id, PlantNet, Perenual, LLM (Gemini, OpenAI-compatible, Claude), ai-engine responses | pydantic on vendor payloads and strict `Diagnosis` validation of model JSON; `DiagnoseResponse.safeParse` in the api |
+| API10 Unsafe Consumption of APIs | Plant.id, PlantNet, LLM (Gemini, OpenAI-compatible, Claude), ai-engine responses | pydantic on vendor payloads and strict `Diagnosis` validation of model JSON; `DiagnoseResponse.safeParse` in the api |
 
 ## Whitelist fields in and out (BOPLA)
 
@@ -79,7 +79,7 @@ app.use("*", cors({ origin: env.WEB_ORIGINS }));
 //    addresses, redirect: "manual" and re-check each hop, AbortSignal.timeout
 ```
 
-v1 accepts uploaded files only; the only server-side fetches go to fixed hosts (`AI_ENGINE_URL`, `PLANT_ID_URL`, `PLANTNET_URL`, `PERENUAL_URL`, and the configured LLM host: Google Gemini, `AIE_OPENAI_COMPAT_BASE_URL` or Anthropic). The base URL is an operator setting, never taken from a request.
+v1 accepts uploaded files only; the only server-side fetches go to fixed hosts (`AI_ENGINE_URL`, `PLANT_ID_URL`, `PLANTNET_URL`, and the configured LLM host: Google Gemini, `AIE_OPENAI_COMPAT_BASE_URL` or Anthropic). The base URL is an operator setting, never taken from a request.
 
 ## Validate uploads by content; EXIF is dropped in the browser
 
@@ -100,7 +100,7 @@ Limits: `MAX_PHOTOS = 3` in `@repo/diagnosis-contract` (zod `.min(1).max(MAX_PHO
 
 ## Rate-limit per IP on the diagnosis flow
 
-**Why:** API4/API6: every diagnosis spends Plant.id, PlantNet, Perenual (2 of 100 free requests a day) and model money or quota; scripts will find the endpoint.
+**Why:** API4/API6: every diagnosis spends Plant.id, PlantNet and model money or quota; scripts will find the endpoint.
 
 ```ts
 // apps/api/src/features/diagnoses/routes.ts: fixed window in memory
@@ -151,10 +151,9 @@ openai_compat_api_key: SecretStr | None = None
 anthropic_api_key: SecretStr | None = None
 plant_id_api_key: SecretStr | None = None  # unset = specialist skipped
 plantnet_api_key: SecretStr | None = None
-perenual_api_key: SecretStr | None = None  # unset = care lookup skipped
 ```
 
-pino redacts `authorization`, `cookie` and `*.token`; PlantNet and Perenual errors carry the status only, never the URL with the key (both send it in the query string). gitleaks scans the full history on every PR. `.env.example` holds names and comments only; `.env` is gitignored.
+pino redacts `authorization`, `cookie` and `*.token`; PlantNet errors carry the status only, never the URL with the key (it goes in the query string). gitleaks scans the full history on every PR. `.env.example` holds names and comments only; `.env` is gitignored.
 
 ## Treat the supply chain as attack surface
 

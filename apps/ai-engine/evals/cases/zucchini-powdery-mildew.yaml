@@ -7,4 +7,4 @@ labels:
   health: [unhealthy]
   issues_any: [mildew, oidium, oidio]
   pets: non_toxic
-tags: [vegetable, fungal-disease, perenual-covered]
+tags: [vegetable, fungal-disease]
