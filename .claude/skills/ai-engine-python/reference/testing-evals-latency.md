@@ -67,7 +67,7 @@ monkeypatch.setattr("google.genai.models.AsyncModels.generate_content", fake)  #
 # vendor clients: a real httpx client on a MockTransport
 transport = httpx.MockTransport(lambda _req: httpx.Response(404, json={"message": "none"}))
 async with httpx.AsyncClient(transport=transport) as http:
-    assert (await plantnet.identify(http, "key-2", [JPEG])).species == []
+    assert (await plantnet.assess(http, "key-2", [JPEG])).species == []
 
 # Claude: FakeLlm exposes beta.messages.parse and records the kwargs
 llm = FakeLlm("end_turn", diagnosis())

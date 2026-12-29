@@ -101,7 +101,7 @@ async def assess(
     """Species and health assessment in one Plant.id v3 call."""
 ```
 - Clients are plain async functions that take the shared client and the key; `deps.py` binds them once (`functools.partial` for the specialists, a lambda per model provider's `reconcile`).
-- `plantnet.identify(http, api_key, photos)` and `gemini.reconcile` / `openai_compat.reconcile` / `claude.reconcile(llm, *, model, system, photos, sources)` follow the same shape; the three model clients are interchangeable behind `Reconcile`.
+- `plantnet.assess(http, api_key, photos)` (species and diseases in parallel; a failed disease lookup gives `diseases: null`) and `gemini.reconcile` / `openai_compat.reconcile` / `claude.reconcile(llm, *, model, system, photos, sources)` follow the same shape; the three model clients are interchangeable behind `Reconcile`.
 - URLs are module constants (`PLANT_ID_URL`, `PLANTNET_URL`); keys come from settings.
 - A vendor error becomes `SpecialistError(f"<Vendor> responded {status}")`: status only, never the URL or key.
 

@@ -33,7 +33,7 @@ return lambda photos, sources: gemini.reconcile(
     client, model=settings.gemini_model, system=system, photos=photos, sources=sources
 )
 ```
-`diagnose.system.v5.md` holds the role, how to weigh Plant.id and PlantNet against the photos, when to use Plant.id care facts (only for the species it identified), what every answer includes (about, health check, care, toxicity), the honest-uncertainty rules, the not-a-plant rule and the advice tone. The OpenAI-compatible client appends the `Diagnosis` JSON Schema at call time (`core.prompt.with_json_instructions`); never paste the schema into the file. Keep it under about 800 tokens, with no dates, IDs or other per-request text.
+`diagnose.system.v6.md` holds the role, how to weigh Plant.id and PlantNet against the photos, when to use Plant.id care facts (only for the species it identified), what every answer includes (about, health check, care, toxicity), the honest-uncertainty rules, the not-a-plant rule and the advice tone. The OpenAI-compatible client appends the `Diagnosis` JSON Schema at call time (`core.prompt.with_json_instructions`); never paste the schema into the file. Keep it under about 800 tokens, with no dates, IDs or other per-request text.
 
 ## Treat specialist results as data and fence them with wrap_untrusted
 
@@ -79,7 +79,7 @@ def render_evidence(sources: SpecialistSources) -> str:
 - `apps/web` `resizePhoto` re-encodes every photo through a canvas to a ≤1280 px JPEG, which drops EXIF, including GPS.
 - `apps/api` checks size and magic bytes only. The ai-engine does no image processing: no Pillow, no `to_thread` image work. Don't add it here; metadata handling belongs in the browser step.
 - Send photos only to Plant.id, PlantNet and the configured model provider(s): Google (Gemini), the OpenAI-compatible host (Groq by default, or a local Ollama) and/or Anthropic. No other vendor gets photo bytes or PII.
-- Gemini's and Groq's free tiers may use inputs to improve their models. Use them for personal testing only; before real users switch to a paid tier, Claude or Ollama.
+- Gemini's free tier may use inputs to improve Google's products and may not serve users in the EEA, UK or Switzerland. Groq's agreement says it does not train on inputs without permission, but our Groq model is a preview not meant for production. Use both free tiers for personal testing only.
 - Never log photo bytes, base64 or EXIF. Log counts at most.
 
 ## Keep PII out of prompts and logs

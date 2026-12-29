@@ -63,7 +63,7 @@ Override `get_diagnosers` with fakes; the route never reaches a vendor. A `Diagn
 async def test_no_match_is_an_empty_result() -> None:
     transport = httpx.MockTransport(lambda _req: httpx.Response(404, json={"message": "none"}))
     async with httpx.AsyncClient(transport=transport) as http:
-        assert (await plantnet.identify(http, "key-2", [JPEG])).species == []
+        assert (await plantnet.assess(http, "key-2", [JPEG])).species == []
 ```
 
 ```python

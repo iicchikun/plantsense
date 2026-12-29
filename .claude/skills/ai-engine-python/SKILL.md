@@ -127,7 +127,7 @@ for offline work later (eval judges, a next step).
   `Diagnosis`, `DiagnoseRequest`, `DiagnoseResponse` and `SpecialistSources` come from the `diagnosis_contract`
   workspace member) → `core/` (pure `errors`, `photos.photo_bytes`, `prompt.render_evidence`,
   `prompt.with_json_instructions`, `untrusted.wrap_untrusted`, `cost.llm_cost_usd`, `tokens.token_matches`) →
-  `clients/` (`http.py`, `plant_id.py` `assess`, `plantnet.py` `identify`, `gemini.py` / `openai_compat.py` / `claude.py` `reconcile`: one thin wrapper per
+  `clients/` (`http.py`, `plant_id.py` `assess`, `plantnet.py` `assess`, `gemini.py` / `openai_compat.py` / `claude.py` `reconcile`: one thin wrapper per
   vendor) → `jobs/` (`diagnose.py`: Plant.id and PlantNet in parallel,
   then the configured model (Groq, then Gemini on outages) reconciles, through `with_fallback`; `assets.py` loads the prompt) → `entrypoints/http/` (FastAPI app,
   `POST /v1/diagnoses` behind `ServiceAuth`, `GET /health`).

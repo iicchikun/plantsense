@@ -145,7 +145,7 @@ log.info("llm.usage", provider="gemini", model=model, input_tokens=..., output_t
 
 ## Use free tiers for personal testing only
 
-**Why:** Gemini's and Groq's free tiers may use inputs to improve their models, and the inputs are user photos.
+**Why:** Gemini's free tier may use inputs (user photos) to improve Google's products and may not serve users in the EEA, UK or Switzerland, which are target markets. Groq's `qwen/qwen3.8-27b` is a preview model that Groq says not to use in production, and its free limits fail real traffic.
 
 - Groq's and Gemini's free tiers are for testing with your own photos.
 - Before real users: a paid Gemini or Groq tier, Claude, or a local Ollama.

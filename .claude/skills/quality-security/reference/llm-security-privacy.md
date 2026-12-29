@@ -87,7 +87,7 @@ Rules: every provider's answer is validated strictly into `Diagnosis`, never rep
 res = await http.post(PLANTNET_URL, params={"api-key": api_key, "lang": "en"}, files=files)
 ```
 
-The LLM recipients are whichever of these `AIE_LLM_PROVIDER` and `AIE_LLM_FALLBACK` select: Google (Gemini), the OpenAI-compatible host at `AIE_OPENAI_COMPAT_BASE_URL` (Groq by default, or a local Ollama, which sends photos nowhere) and/or Anthropic (Claude). Gemini's and Groq's free tiers may use inputs to improve their models: they are for personal testing only, and a paid tier, Claude or Ollama is the choice before real users. Pointing the base URL at a new host adds a vendor.
+The LLM recipients are whichever of these `AIE_LLM_PROVIDER` and `AIE_LLM_FALLBACK` select: Google (Gemini), the OpenAI-compatible host at `AIE_OPENAI_COMPAT_BASE_URL` (Groq by default, or a local Ollama, which sends photos nowhere) and/or Anthropic (Claude). Gemini's free tier may use inputs to improve Google's products and may not serve the EEA, UK or Switzerland, and our Groq model is a preview: both free tiers are for personal testing only, and a paid tier, Claude or Ollama is the choice before real users. Pointing the base URL at a new host adds a vendor.
 
 Rules: EXIF/GPS is dropped only by the browser canvas re-encode (`apps/web/src/features/diagnosis/lib/resize-photo.ts`); the api and ai-engine pass bytes through unchanged, so never bypass `resizePhoto`, and stripping on the server is a later hardening step. We send no user id, IP, location or free text with the photos. Check each vendor's data-use and retention settings and record them. Create `docs/privacy/sub-processors.md` (it does not exist yet) with the first PR that adds a vendor: Kindwise (Plant.id), Pl@ntNet, Google (Gemini), Groq (or another OpenAI-compatible host), Anthropic, each with its tier and data-use setting, hosting, and later any error or tracing tool with exactly what it receives (never photos).
 
@@ -115,7 +115,7 @@ Rules: log photo count and size at most; never log prompts, image blocks, model 
 | Data | Retention | Enforced by |
 |---|---|---|
 | photos | not stored by us; in memory for the request only | no disk or bucket writes anywhere in the code |
-| photos at vendors | per each vendor's terms, tier and settings (free Gemini/Groq tiers may train on inputs) | recorded in `docs/privacy/sub-processors.md` (to create) |
+| photos at vendors | per each vendor's terms, tier and settings (free Gemini may use inputs; Plant.id keeps photos up to 6 months with a licence to use them) | recorded in `docs/privacy/sub-processors.md` (to create) |
 | JSON logs (no photo data) | set on the hosting log platform | platform retention setting |
 | diagnosis results | not stored in v1; the browser drops them on refresh | no database |
 

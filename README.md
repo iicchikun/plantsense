@@ -50,7 +50,7 @@ Then fill in:
 | `apps/ai-engine/.env` | `AIE_OPENAI_COMPAT_API_KEY` | a free [Groq](https://console.groq.com/keys) key, for the main model (`.env.example` sets `AIE_LLM_PROVIDER=openai_compatible`) |
 | `apps/ai-engine/.env` | `AIE_GEMINI_API_KEY` | a free key from [Google AI Studio](https://aistudio.google.com/apikey), made with your personal Google account, for the fallback (`AIE_LLM_FALLBACK=gemini`; leave that empty to run on one key) |
 | `apps/ai-engine/.env` | `AIE_PLANT_ID_API_KEY` | optional but recommended, from [Kindwise](https://admin.kindwise.com): much better disease detection and care facts |
-| `apps/ai-engine/.env` | `AIE_PLANTNET_API_KEY` | optional, from [Pl@ntNet](https://my.plantnet.org) (500 free identifications a day) |
+| `apps/ai-engine/.env` | `AIE_PLANTNET_API_KEY` | optional, from [Pl@ntNet](https://my.plantnet.org) (500 free requests a day; each check uses 2, one for the species and one for diseases) |
 
 ```bash
 pnpm dev    # web http://localhost:3400, api :8890 (/docs), ai-engine :8900 (/docs)
@@ -68,11 +68,11 @@ To try it on your phone, open the web app over your LAN (or a tunnel) and add th
 
 Set `AIE_LLM_FALLBACK` to a second provider to answer when the first is rate limited, down or slow. The ai-engine refuses to start if a chosen provider has no key.
 
-**Privacy:** photos go only to Plant.id, Pl@ntNet and the LLM provider(s) you configure, and are never stored. Gemini's and Groq's free tiers may use inputs to improve their models, so use them for personal testing only; switch to a paid tier, Claude or local Ollama before other people use the app.
+**Privacy:** photos go only to Plant.id, Pl@ntNet and the LLM provider(s) you configure, and PlantSense itself never stores them. Those services have their own rules: Plant.id keeps photos for up to 6 months and may use them, and Gemini's free tier may use them to improve Google's products and may not serve people in the EEA, UK or Switzerland. The default Groq model is a preview, not meant for production. Keep the free tiers for personal testing.
 
 ## Known limits
 
-- **Without Plant.id there is no dedicated disease model.** The LLM judges disease from the photos alone and Pl@ntNet only names species. In a real test with a Wikimedia photo labelled "powdery mildew on maple leaf", Gemini and Pl@ntNet (70%) independently identified a white poplar leaf, whose felted white underside looks like mildew; the label is likely wrong, but the case shows how close the two look. Plant.id's health assessment is trained on plant diseases; add its key for real use.
+- **Disease hints are only hints.** Pl@ntNet suggests diseases by name. On our test photos it was right for tomato late blight and zucchini powdery mildew, missed rose black spot, and wrongly suggested a rot on an aloe that only lacked light. The LLM checks each one against the photos. In a real test with a Wikimedia photo labelled "powdery mildew on maple leaf", Gemini and Pl@ntNet (70%) independently identified a white poplar leaf, whose felted white underside looks like mildew; the label is likely wrong, but the case shows how close the two look. Plant.id's health assessment is trained on plant diseases; add its key for real use.
 - **Gemini's free tier is small and per model.** `gemini-flash-latest` allowed 20 requests a day in October 2026 and in November often missed a 45-second deadline (504), so the default is `gemini-flash-lite-latest`, which answered in about 3–60 seconds. Lite named the expected problem in only 1 of 4 eval cases against Groq's 4 of 4, which is why it is the fallback. Check your limits at https://ai.dev/rate-limit.
 - A check takes about 15–20 seconds.
 

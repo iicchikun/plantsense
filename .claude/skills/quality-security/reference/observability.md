@@ -84,7 +84,7 @@ The DSN becomes an `AIE_SENTRY_DSN` setting in `settings.py`.
 
 **Why:** "The check took 30 seconds" is only debuggable if the browser submit, the api call, the vendor calls and the model call share a trace id.
 
-Later: inject W3C `traceparent` in `createAiEngine`'s `fetch` to `/v1/diagnoses` and extract it in the ai-engine; give vendor calls child spans (`plant_id.assess`, `plantnet.identify`, `gemini.reconcile` / `openai_compat.reconcile` / `claude.reconcile`) with status and duration only. One OTel SDK per process (Sentry v11 builds on OTel); `tracePropagationTargets` never includes third-party origins; never put photo data in span attributes or baggage.
+Later: inject W3C `traceparent` in `createAiEngine`'s `fetch` to `/v1/diagnoses` and extract it in the ai-engine; give vendor calls child spans (`plant_id.assess`, `plantnet.assess`, `gemini.reconcile` / `openai_compat.reconcile` / `claude.reconcile`) with status and duration only. One OTel SDK per process (Sentry v11 builds on OTel); `tracePropagationTargets` never includes third-party origins; never put photo data in span attributes or baggage.
 
 ## Trace every LLM call in Langfuse without photos (phase 2)
 
