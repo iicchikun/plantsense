@@ -65,7 +65,7 @@ async def reconcile(
     sources: SpecialistSources,
 ) -> Diagnosis:
     """Check the specialists' findings against the photos and write the diagnosis."""
-    evidence: BetaTextBlockParam = {"type": "text", "text": render_evidence(sources)}
+    evidence: BetaTextBlockParam = {"type": "text", "text": render_evidence(sources, len(photos))}
     try:
         resp = await llm.beta.messages.parse(
             model=model,

@@ -52,8 +52,8 @@ case "openai_compatible":
 
 **Why:** Switching provider must change who answers, not what they are asked or what shape comes back.
 
-- System prompt: `prompts/diagnose.system.v4.md` (`DIAGNOSE_PROMPT_VERSION` = 4), loaded once by `jobs/assets.py`.
-- User turn: every photo first, then `core.prompt.render_evidence(sources)` (the specialist results inside `wrap_untrusted`).
+- System prompt: `prompts/diagnose.system.v7.md` (`DIAGNOSE_PROMPT_VERSION` = 4), loaded once by `jobs/assets.py`.
+- User turn: every photo first, then `core.prompt.render_evidence(sources, len(photos))` (the specialist results inside `wrap_untrusted`).
 - Output: the generated `Diagnosis`; every provider validates it strictly and never repairs JSON.
 - Never add provider-specific wording to the prompt; a prompt change is a new version for all three.
 
@@ -65,7 +65,7 @@ case "openai_compatible":
 # clients/gemini.py reconcile()
 resp = await llm.aio.models.generate_content(
     model=model,
-    contents=[*map(_image, photos), render_evidence(sources)],  # image Parts, then the evidence text
+    contents=[*map(_image, photos), render_evidence(sources, len(photos))],  # image Parts, then the evidence text
     config=types.GenerateContentConfig(
         system_instruction=system,
         response_mime_type="application/json",

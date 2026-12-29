@@ -103,3 +103,9 @@ async def test_an_answer_groq_could_not_turn_into_json_is_unparseable() -> None:
 async def test_other_bad_requests_stay_visible_as_bugs() -> None:
     with pytest.raises(openai.BadRequestError):
         await _reconcile(_rejecting("model_not_found"))
+
+
+def test_logs_only_the_name_of_the_limit() -> None:
+    message = "Rate limit reached in organization `org_1` on tokens per day (TPD): Limit 200000"
+    assert openai_compat.limit_name(message) == "tokens per day"
+    assert openai_compat.limit_name("slow down") is None

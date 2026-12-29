@@ -1,3 +1,4 @@
+import re
 from collections.abc import Sequence
 from typing import Final
 
@@ -26,6 +27,12 @@ def openai_compat_client(base_url: str, api_key: SecretStr) -> openai.AsyncOpenA
     )
 
 
+def limit_name(message: str) -> str | None:
+    """Groq names the limit, e.g. "tokens per day"; the rest holds account ids, so drop it."""
+    found = re.search(r"(?:tokens|requests) per (?:minute|day)", message)
+    return found.group(0) if found else None
+
+
 def _image(photo: EncodedPhoto) -> ChatCompletionContentPartParam:
     url = f"data:{photo.media_type.value};base64,{photo.data}"
     return {"type": "image_url", "image_url": {"url": url}}
@@ -50,12 +57,13 @@ async def reconcile(
                     "role": "user",
                     "content": [
                         *map(_image, photos),
-                        {"type": "text", "text": render_evidence(sources)},
+                        {"type": "text", "text": render_evidence(sources, len(photos))},
                     ],
                 },
             ],
         )
     except openai.RateLimitError as e:
+        log.warning("llm.rate_limited", model=model, limit=limit_name(str(e)))
         raise DiagnosisError("llm_rate_limited", 503, "Too many checks right now") from e
     except openai.APITimeoutError as e:
         raise DiagnosisError("llm_timeout", 504, "The diagnosis took too long") from e

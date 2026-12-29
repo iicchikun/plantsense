@@ -64,7 +64,7 @@ resp = await llm.beta.messages.parse(
 ```
 - `Diagnosis` is the generated model from `diagnosis_contract`. Its Zod source avoids numeric and length constraints so structured output accepts it.
 - The call goes through `llm.beta` because server-side fallback (`fallbacks="default"`) is a beta on the Claude API.
-- `system` is the text of `prompts/diagnose.system.v4.md`, the same prompt every provider gets, bound once in `deps.build_diagnosers`.
+- `system` is the text of `prompts/diagnose.system.v7.md`, the same prompt every provider gets, bound once in `deps.build_diagnosers`.
 
 ## Send photos as image blocks before the text
 
@@ -77,7 +77,7 @@ def _image(photo: EncodedPhoto) -> BetaImageBlockParam:
         "source": {"type": "base64", "media_type": photo.media_type.value, "data": photo.data},
     }
 
-evidence: BetaTextBlockParam = {"type": "text", "text": render_evidence(sources)}
+evidence: BetaTextBlockParam = {"type": "text", "text": render_evidence(sources, len(photos))}
 ```
 - The user turn is every photo, then one text block from `core.prompt.render_evidence` (specialist results inside `wrap_untrusted("specialist_results", ...)`).
 - The photos arrive already base64-encoded in `DiagnoseRequest`; pass `photo.data` through, never re-encode.

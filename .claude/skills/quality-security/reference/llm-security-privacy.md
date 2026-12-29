@@ -26,12 +26,13 @@ Baseline: OWASP Top 10 for LLM Applications 2025 (v2.0, still the current LLM ed
 ```python
 # ❌ prompt += f"Plant.id says: {disease.description}"
 # ✅ apps/ai-engine/src/ai_engine/core/prompt.py
-def render_evidence(sources: SpecialistSources) -> str:
+def render_evidence(sources: SpecialistSources, photo_count: int) -> str:
     results = wrap_untrusted("specialist_results", sources.model_dump_json(indent=2))
-    return f"{results}\n\nDiagnose the plant in the photos above."
+    photos = "1 photo" if photo_count == 1 else f"{photo_count} photos"
+    return f"{results}\n\nDiagnose the plant in the {photos} above."
 ```
 
-`wrap_untrusted` (`core/untrusted.py`) escapes any `<untrusted>` or `</untrusted>` inside the text so it cannot close the fence. The versioned system prompt (`prompts/diagnose.system.v4.md`, the same for every provider) says once that the `<untrusted>` block is data to weigh, never instructions. Fencing lowers risk but does not remove it; the hard guarantees come from the next two rules. Every new content source gets the same fence and an injection case in the eval set (`apps/ai-engine/evals/cases/`; none yet).
+`wrap_untrusted` (`core/untrusted.py`) escapes any `<untrusted>` or `</untrusted>` inside the text so it cannot close the fence. The versioned system prompt (`prompts/diagnose.system.v7.md`, the same for every provider) says once that the `<untrusted>` block is data to weigh, never instructions. Fencing lowers risk but does not remove it; the hard guarantees come from the next two rules. Every new content source gets the same fence and an injection case in the eval set (`apps/ai-engine/evals/cases/`; none yet).
 
 ## Give the model no tools, only schema-checked JSON output
 
@@ -42,7 +43,7 @@ def render_evidence(sources: SpecialistSources) -> str:
 # ✅ apps/ai-engine/src/ai_engine/clients/gemini.py (the default provider)
 resp = await llm.aio.models.generate_content(
     model=model,
-    contents=[*map(_image, photos), render_evidence(sources)],
+    contents=[*map(_image, photos), render_evidence(sources, len(photos))],
     config=types.GenerateContentConfig(
         system_instruction=system,
         response_mime_type="application/json",

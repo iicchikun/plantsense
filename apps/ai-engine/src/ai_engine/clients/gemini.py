@@ -59,7 +59,7 @@ async def reconcile(
         # google-genai leaves part of this signature untyped
         resp = await llm.aio.models.generate_content(  # pyright: ignore[reportUnknownMemberType]
             model=model,
-            contents=[*map(_image, photos), render_evidence(sources)],
+            contents=[*map(_image, photos), render_evidence(sources, len(photos))],
             config=types.GenerateContentConfig(
                 system_instruction=system,
                 response_mime_type="application/json",

@@ -20,3 +20,4 @@ def test_current_prompt_covers_bad_photos_unsure_species_and_growth() -> None:
     assert "keep pets away until the plant is confirmed" in prompt
     assert "stretched or leaning growth" in prompt
     assert "never as proof" in prompt
+    assert "never mention a photo that was not sent" in prompt
