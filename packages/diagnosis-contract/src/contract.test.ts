@@ -4,6 +4,7 @@ import {
   DiagnoseResponse,
   Diagnosis,
   EncodedPhoto,
+  PlantNetEvidence,
   SpecialistSources,
 } from "./index.js";
 
@@ -99,5 +100,16 @@ describe("care guide", () => {
   it("rejects an unknown toxicity level", () => {
     const bad = { ...care, toxicity: { ...care.toxicity, pets: "deadly" } };
     expect(Diagnosis.safeParse({ ...diagnosis, care: bad }).success).toBe(false);
+  });
+});
+
+describe("PlantNet diseases", () => {
+  const species = [{ scientific_name: "Rosa", common_names: [], probability: 0.9 }];
+
+  it("are optional and may be null, as Pydantic sends them", () => {
+    expect(PlantNetEvidence.safeParse({ species }).success).toBe(true);
+    expect(PlantNetEvidence.safeParse({ species, diseases: null }).success).toBe(true);
+    const diseases = [{ name: "Diplocarpon rosae", probability: 0.4 }];
+    expect(PlantNetEvidence.safeParse({ species, diseases }).success).toBe(true);
   });
 });

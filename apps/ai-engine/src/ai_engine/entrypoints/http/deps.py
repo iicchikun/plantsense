@@ -74,7 +74,7 @@ async def build_diagnosers(
     )
     return Diagnosers(
         plant_id=partial(plant_id.assess, http, plant_id_key) if plant_id_key else None,
-        plantnet=partial(plantnet.identify, http, plantnet_key) if plantnet_key else None,
+        plantnet=partial(plantnet.assess, http, plantnet_key) if plantnet_key else None,
         reconcile=with_fallback(primary, fallback),
     )
 

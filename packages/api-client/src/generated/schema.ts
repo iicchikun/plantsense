@@ -281,6 +281,11 @@ export interface components {
         };
         PlantNetEvidence: {
             species: components["schemas"]["SpeciesCandidate"][];
+            diseases?: components["schemas"]["PlantNetDisease"][] | null;
+        };
+        PlantNetDisease: {
+            name: string;
+            probability: number;
         };
         Problem: {
             type: string;

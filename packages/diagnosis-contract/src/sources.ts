@@ -52,9 +52,17 @@ export const PlantIdEvidence = z
   .meta({ id: "PlantIdEvidence" });
 export type PlantIdEvidence = z.infer<typeof PlantIdEvidence>;
 
+// A disease or pest PlantNet's separate disease model suggests, by name only
+export const PlantNetDisease = z
+  .strictObject({ name: z.string(), probability: probability() })
+  .meta({ id: "PlantNetDisease" });
+export type PlantNetDisease = z.infer<typeof PlantNetDisease>;
+
 export const PlantNetEvidence = z
   .strictObject({
     species: z.array(SpeciesCandidate),
+    // Null or absent when the disease lookup did not answer; empty when it found nothing
+    diseases: z.array(PlantNetDisease).nullish(),
   })
   .meta({ id: "PlantNetEvidence" });
 export type PlantNetEvidence = z.infer<typeof PlantNetEvidence>;

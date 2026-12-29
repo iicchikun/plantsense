@@ -541,10 +541,37 @@
             "items": {
               "$ref": "#/components/schemas/SpeciesCandidate"
             }
+          },
+          "diseases": {
+            "type": [
+              "array",
+              "null"
+            ],
+            "items": {
+              "$ref": "#/components/schemas/PlantNetDisease"
+            }
           }
         },
         "required": [
           "species"
+        ],
+        "additionalProperties": false
+      },
+      "PlantNetDisease": {
+        "type": "object",
+        "properties": {
+          "name": {
+            "type": "string"
+          },
+          "probability": {
+            "type": "number",
+            "minimum": 0,
+            "maximum": 1
+          }
+        },
+        "required": [
+          "name",
+          "probability"
         ],
         "additionalProperties": false
       },

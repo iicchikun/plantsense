@@ -422,6 +422,24 @@
       ],
       "additionalProperties": false
     },
+    "PlantNetDisease": {
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string"
+        },
+        "probability": {
+          "type": "number",
+          "minimum": 0,
+          "maximum": 1
+        }
+      },
+      "required": [
+        "name",
+        "probability"
+      ],
+      "additionalProperties": false
+    },
     "PlantNetEvidence": {
       "type": "object",
       "properties": {
@@ -430,6 +448,19 @@
           "items": {
             "$ref": "#/$defs/SpeciesCandidate"
           }
+        },
+        "diseases": {
+          "anyOf": [
+            {
+              "type": "array",
+              "items": {
+                "$ref": "#/$defs/PlantNetDisease"
+              }
+            },
+            {
+              "type": "null"
+            }
+          ]
         }
       },
       "required": [

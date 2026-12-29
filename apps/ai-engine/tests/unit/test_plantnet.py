@@ -3,36 +3,79 @@ import pytest
 
 from ai_engine.clients import plantnet
 from ai_engine.core.errors import SpecialistError
+from diagnosis_contract import PlantNetEvidence
 from tests.conftest import JPEG, fixture_bytes
 
+SPECIES = httpx.Response(200, content=fixture_bytes("plantnet_response.json"))
+DISEASES = httpx.Response(200, content=fixture_bytes("plantnet_diseases_response.json"))
 
-async def test_uploads_each_photo_as_multipart() -> None:
-    seen: list[httpx.Request] = []
 
+async def assess(
+    species: httpx.Response | Exception,
+    diseases: httpx.Response | Exception,
+    seen: list[httpx.Request] | None = None,
+) -> PlantNetEvidence:
     def handle(request: httpx.Request) -> httpx.Response:
-        seen.append(request)
-        return httpx.Response(200, content=fixture_bytes("plantnet_response.json"))
+        if seen is not None:
+            seen.append(request)
+        answer = diseases if "diseases" in request.url.path else species
+        if isinstance(answer, Exception):
+            raise answer
+        return answer
 
     async with httpx.AsyncClient(transport=httpx.MockTransport(handle)) as http:
-        evidence = await plantnet.identify(http, "key-2", [JPEG, JPEG])
+        return await plantnet.assess(http, "key-2", [JPEG, JPEG])
 
-    request = seen[0]
-    assert request.url.params["api-key"] == "key-2"
-    assert request.content.count(b'name="images"') == 2
+
+async def test_asks_for_species_and_diseases_with_every_photo() -> None:
+    seen: list[httpx.Request] = []
+    evidence = await assess(SPECIES, DISEASES, seen)
+
+    assert {str(r.url.copy_with(query=None)) for r in seen} == {
+        plantnet.PLANTNET_URL,
+        plantnet.DISEASES_URL,
+    }
+    for request in seen:
+        assert request.url.params["api-key"] == "key-2"
+        assert request.content.count(b'name="images"') == 2
     assert evidence.species[0].scientific_name == "Monstera deliciosa"
     assert evidence.species[0].common_names == ["Swiss cheese plant", "Ceriman"]
     assert evidence.species[1].common_names == []
 
 
+async def test_names_likely_diseases_and_drops_weak_guesses() -> None:
+    evidence = await assess(SPECIES, DISEASES)
+    assert evidence.diseases is not None
+    # The code stands in when there is no readable name
+    assert [(d.name, d.probability) for d in evidence.diseases] == [
+        ("Phytophthora infestans", 0.47),
+        ("ALTESO", 0.12),
+    ]
+
+
 async def test_no_match_is_an_empty_result() -> None:
-    transport = httpx.MockTransport(lambda _req: httpx.Response(404, json={"message": "none"}))
-    async with httpx.AsyncClient(transport=transport) as http:
-        assert (await plantnet.identify(http, "key-2", [JPEG])).species == []
+    nothing = httpx.Response(404, json={"message": "none"})
+    evidence = await assess(nothing, nothing)
+    assert (evidence.species, evidence.diseases) == ([], [])
 
 
-async def test_error_message_never_contains_the_key() -> None:
-    transport = httpx.MockTransport(lambda _req: httpx.Response(500))
-    async with httpx.AsyncClient(transport=transport) as http:
-        with pytest.raises(SpecialistError) as raised:
-            await plantnet.identify(http, "key-2", [JPEG])
+@pytest.mark.parametrize(
+    "failure",
+    [
+        httpx.Response(429),
+        httpx.Response(200, json={"unexpected": True}),
+        httpx.ReadTimeout("slow"),
+    ],
+)
+async def test_a_failed_disease_lookup_keeps_the_species(
+    failure: httpx.Response | Exception,
+) -> None:
+    evidence = await assess(SPECIES, failure)
+    assert evidence.species
+    assert evidence.diseases is None
+
+
+async def test_a_failed_species_lookup_raises_without_the_key() -> None:
+    with pytest.raises(SpecialistError, match=r"^PlantNet responded 500$") as raised:
+        await assess(httpx.Response(500), DISEASES)
     assert "key-2" not in str(raised.value)

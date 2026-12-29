@@ -183,11 +183,20 @@ class PlantIdEvidence(BaseModel):
     care: PlantIdCare | None = None
 
 
+class PlantNetDisease(BaseModel):
+    model_config = ConfigDict(
+        extra='forbid',
+    )
+    name: str
+    probability: Annotated[float, Field(ge=0.0, le=1.0)]
+
+
 class PlantNetEvidence(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
     species: list[SpeciesCandidate]
+    diseases: list[PlantNetDisease] | None = None
 
 
 class NotRunStatus(StrEnum):

@@ -64,7 +64,21 @@ export function EvidenceSources({ sources }: { sources: SpecialistSources }) {
           <section>
             <h3 className="font-medium text-foreground">Pl@ntNet</h3>
             {plantnet.status === "ok" ? (
-              <SpeciesList species={plantnet.data.species} />
+              <div className="flex flex-col gap-2">
+                <SpeciesList species={plantnet.data.species} />
+                {plantnet.data.diseases && plantnet.data.diseases.length > 0 && (
+                  <div>
+                    <p>Possible problems:</p>
+                    <ul className="list-disc pl-5">
+                      {plantnet.data.diseases.map((d) => (
+                        <li key={d.name}>
+                          {d.name} · {percent(d.probability)}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
+              </div>
             ) : (
               <p>{UNREACHABLE}</p>
             )}

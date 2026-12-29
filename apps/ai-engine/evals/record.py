@@ -29,7 +29,7 @@ async def main(only: set[str] | None) -> None:
             sources = await gather_sources(
                 photos,
                 plant_id=partial(plant_id.assess, http, pid) if pid else None,
-                plantnet=partial(plantnet.identify, http, pnet) if pnet else None,
+                plantnet=partial(plantnet.assess, http, pnet) if pnet else None,
             )
             record = {
                 "recorded_at": datetime.now(UTC).isoformat(timespec="seconds"),

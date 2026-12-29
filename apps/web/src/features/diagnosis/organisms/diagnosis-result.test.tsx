@@ -77,6 +77,25 @@ describe("DiagnosisResult", () => {
     expect(screen.getByText(/Ceriman/)).toBeTruthy();
   });
 
+  it("lists the problems Pl@ntNet suggested, and nothing when there were none", () => {
+    const r = result();
+    const withDiseases = (diseases: { name: string; probability: number }[] | null) => ({
+      ...r,
+      sources: {
+        ...r.sources,
+        plantnet: { status: "ok" as const, data: { species: [], diseases } },
+      },
+    });
+    const { rerender } = render(
+      <DiagnosisResult
+        result={withDiseases([{ name: "Phytophthora infestans", probability: 0.47 }])}
+      />,
+    );
+    expect(screen.getByText(/Phytophthora infestans · 47%/)).toBeTruthy();
+    rerender(<DiagnosisResult result={withDiseases(null)} />);
+    expect(screen.queryByText("Possible problems:")).toBeNull();
+  });
+
   it("says plainly when a source could not be reached", () => {
     const r = result();
     const plantnet = { status: "failed" as const, reason: "PlantNet responded 500" };
