@@ -25,6 +25,19 @@ describe("parseEnv", () => {
     expect(parseEnv({ ...base, GIT_SHA: "", TRUSTED_IP_HEADER: "" }).GIT_SHA).toBe("dev");
   });
 
+  it("reports Vercel's commit SHA unless GIT_SHA is set", () => {
+    const vercel = { ...base, VERCEL_GIT_COMMIT_SHA: "abc1234", GIT_SHA: "" };
+    expect(parseEnv(vercel).GIT_SHA).toBe("abc1234");
+    expect(parseEnv({ ...vercel, GIT_SHA: "mine" }).GIT_SHA).toBe("mine");
+  });
+
+  it("needs the database and the client IP header in production", () => {
+    const prod = { ...base, NODE_ENV: "production", TRUSTED_IP_HEADER: "x-real-ip" };
+    expect(() => parseEnv(prod)).toThrow(/DATABASE_URL/);
+    const env = parseEnv({ ...prod, DATABASE_URL: "postgresql://u:p@host/db" });
+    expect(env.DAILY_CHECK_LIMIT).toBe(100);
+  });
+
   it("refuses a short service token", () => {
     expect(() => parseEnv({ ...base, AI_ENGINE_TOKEN: "short" })).toThrow();
   });

@@ -11,7 +11,10 @@ const env = {
   TRUSTED_IP_HEADER: "fly-client-ip",
 };
 
-function setup(diagnose: AiEngine["diagnose"] = () => Promise.resolve(diagnoseResponse())) {
+function setup(
+  diagnose: AiEngine["diagnose"] = () => Promise.resolve(diagnoseResponse()),
+  takeDailyCheck?: () => Promise<boolean>,
+) {
   const calls: DiagnoseRequest[] = [];
   const aiEngine: AiEngine = {
     diagnose: (body) => {
@@ -19,7 +22,7 @@ function setup(diagnose: AiEngine["diagnose"] = () => Promise.resolve(diagnoseRe
       return diagnose(body);
     },
   };
-  return { app: createApp({ env, aiEngine }), calls };
+  return { app: createApp({ env, aiEngine, ...(takeDailyCheck && { takeDailyCheck }) }), calls };
 }
 
 let ip = 0;
@@ -74,6 +77,27 @@ describe("POST /v1/diagnoses", () => {
     expect(res.status).toBe(429);
     expect(Number(res.headers.get("retry-after"))).toBeGreaterThan(0);
     expect((await post(app, [jpeg()], "10.9.9.10")).status).toBe(200);
+  });
+
+  it("refuses with 429 and spends nothing once today's checks are used up", async () => {
+    const { app, calls } = setup(undefined, () => Promise.resolve(false));
+    const res = await post(app, [jpeg()]);
+    expect(res.status).toBe(429);
+    expect(await res.json()).toMatchObject({ code: "daily_limit_reached" });
+    expect(calls).toHaveLength(0);
+  });
+
+  it("refuses while the counter can't be read, so the limit always holds", async () => {
+    const { app, calls } = setup(undefined, () => Promise.reject(new Error("db down")));
+    expect((await post(app, [jpeg()])).status).toBe(500);
+    expect(calls).toHaveLength(0);
+  });
+
+  it("does not count an upload it rejects", async () => {
+    let taken = 0;
+    const { app } = setup(undefined, () => Promise.resolve(Boolean(++taken)));
+    await post(app, [new File(["not a photo"], "x.jpg", { type: "image/jpeg" })]);
+    expect(taken).toBe(0);
   });
 
   it("passes ai-engine errors through as problem+json", async () => {
