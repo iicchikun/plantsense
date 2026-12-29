@@ -41,6 +41,11 @@ export default function PrivacyPage() {
             details such as where it was taken. We use it once, to check your plant.
           </p>
           <p>
+            Checks aren&apos;t available in the EU, Iceland, Liechtenstein, Norway, Switzerland or
+            the UK, because Google&apos;s free service may not be offered there. The example works
+            everywhere.
+          </p>
+          <p>
             Your result stays in your browser and is gone when you close or reload the page. Please
             leave people, addresses and other personal things out of the picture.
           </p>
@@ -50,8 +55,9 @@ export default function PrivacyPage() {
           <ul className="flex flex-col gap-3">
             <li>
               <span className="font-medium text-foreground">Google (Gemini API)</span> looks at your
-              photos and writes the answer. Google says it doesn&apos;t use them to improve its
-              products, and keeps them for up to 55 days to detect misuse. See{" "}
+              photos and writes the answer. We use Google&apos;s free service, so Google may use the
+              photos and answers to improve its products and train its AI, and people working for
+              Google may look at them. We send no name or other details about you with them. See{" "}
               <a className={link} href="https://ai.google.dev/gemini-api/terms">
                 Google&apos;s terms
               </a>
@@ -76,8 +82,9 @@ export default function PrivacyPage() {
 
         <Section title="What else we use">
           <p>
-            Your IP address, for a short time, so that nobody can use up everyone&apos;s checks. We
-            also count how many checks are made each day, without knowing who made them.
+            Your IP address, for a short time, so that nobody can use up everyone&apos;s checks, and
+            the country it belongs to. We also count how many checks are made each day, without
+            knowing who made them.
           </p>
           <p>
             If you choose light or dark mode, your browser remembers it. We don&apos;t set any
