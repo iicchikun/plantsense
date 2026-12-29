@@ -11,6 +11,7 @@ import { EvidenceSources } from "./evidence-sources";
 type DiagnosisResultProps = {
   result: DiagnoseResponse;
   photoUrls?: readonly string[];
+  photoAlt?: string;
   onRetake?: () => void;
 };
 
@@ -32,7 +33,12 @@ const Steps = ({ actions }: { actions: readonly CareAction[] }) => (
   </section>
 );
 
-export function DiagnosisResult({ result, photoUrls = [], onRetake }: DiagnosisResultProps) {
+export function DiagnosisResult({
+  result,
+  photoUrls = [],
+  photoAlt = "Your plant",
+  onRetake,
+}: DiagnosisResultProps) {
   const { diagnosis, sources } = result;
   const { plant, is_plant: isPlant } = diagnosis;
   const heading = useRef<HTMLHeadingElement>(null);
@@ -75,11 +81,11 @@ export function DiagnosisResult({ result, photoUrls = [], onRetake }: DiagnosisR
         <header className="flex flex-col gap-3">
           <div className="flex flex-col gap-3 rounded-lg border bg-background p-2 pb-4">
             {photoUrls[0] && (
-              // Local object URL; next/image cannot optimise it
+              // Usually a local object URL, which next/image cannot optimise
               // eslint-disable-next-line @next/next/no-img-element
               <img
                 src={photoUrls[0]}
-                alt="Your plant"
+                alt={photoAlt}
                 className="aspect-16/9 w-full rounded-md object-cover"
               />
             )}

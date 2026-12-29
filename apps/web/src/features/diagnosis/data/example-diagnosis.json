@@ -1,0 +1,87 @@
+{
+  "diagnosis": {
+    "photo_quality": "good",
+    "is_plant": true,
+    "plant": {
+      "common_name": "Tomato",
+      "scientific_name": "Solanum lycopersicum",
+      "confidence": "high",
+      "about": "Tomatoes are popular garden crops grown for their edible fruits, originating from western South America and Central America."
+    },
+    "health": "unhealthy",
+    "summary": "Your tomato plant is showing signs of a fungal infection, specifically late blight, which is causing the leaves to turn brown, curl, and develop a powdery growth on the underside. Quick action is needed to prevent it from spreading to other parts of the plant and neighboring crops.",
+    "issues": [
+      {
+        "name": "Late blight",
+        "likelihood": "high",
+        "evidence": "Water-soaked dark lesions spreading across the leaves with greyish fungal growth on the underside, leading to curling and tissue death.",
+        "specialist_agreement": "agrees"
+      }
+    ],
+    "actions": [
+      {
+        "step": "Prune off and safely dispose of severely affected leaves to stop the fungus from spreading.",
+        "urgency": "now"
+      },
+      {
+        "step": "Apply a copper-based fungicide to protect remaining healthy leaves, following package instructions.",
+        "urgency": "this_week"
+      },
+      {
+        "step": "Water the base of the plant directly rather than overhead to keep the foliage dry.",
+        "urgency": "ongoing"
+      }
+    ],
+    "retake_advice": null,
+    "care": {
+      "light": "Full sun, requiring at least six to eight hours of direct sunlight daily.",
+      "water": "Keep the soil consistently moist but never soggy, watering deeply at the base when the top inch of soil feels dry.",
+      "soil": "Rich, well-draining loamy soil with plenty of organic matter like compost.",
+      "climate": "Warm temperatures between 20°C to 30°C (68°F to 86°F) with good air circulation to prevent fungal issues.",
+      "toxicity": {
+        "pets": "toxic",
+        "people": "toxic",
+        "note": "The green leaves, stems, and unripened fruit of tomato plants contain solanine and other alkaloids, which can cause digestive upset and illness if ingested by pets or people."
+      },
+      "tips": [
+        "Provide sturdy stakes or cages early to support the growing vines.",
+        "Prune away lower leaves touching the soil to reduce the risk of soil-borne diseases.",
+        "Space plants properly to ensure good airflow through the foliage."
+      ]
+    }
+  },
+  "sources": {
+    "plant_id": {
+      "status": "skipped",
+      "reason": "No API key configured"
+    },
+    "plantnet": {
+      "status": "ok",
+      "data": {
+        "species": [
+          {
+            "scientific_name": "Solanum lycopersicum",
+            "common_names": ["Garden Tomato", "Tomato", "Cherry Tomato"],
+            "probability": 0.73322
+          },
+          {
+            "scientific_name": "Solanum melongena",
+            "common_names": ["Eggplant", "Aubergine", "Brinjal"],
+            "probability": 0.0457
+          },
+          {
+            "scientific_name": "Solanum dulcamara",
+            "common_names": ["Climbing nightshade", "Bittersweet nightshade", "Woody nightshade"],
+            "probability": 0.00754
+          }
+        ],
+        "diseases": [
+          {
+            "name": "Phytophthora infestans - Late blight of potato",
+            "probability": 0.46569
+          }
+        ]
+      }
+    }
+  }
+}

@@ -51,6 +51,19 @@ describe("DiagnoseScreen", () => {
     post.mockReset();
   });
 
+  it("shows the example without asking the api, and comes back", async () => {
+    render(
+      <QueryClientProvider client={new QueryClient()}>
+        <DiagnoseScreen />
+      </QueryClientProvider>,
+    );
+    await userEvent.click(screen.getByRole("button", { name: "Try an example" }));
+    expect(screen.getByText("This is an example.")).toBeTruthy();
+    expect(post).not.toHaveBeenCalled();
+    await userEvent.click(screen.getByRole("button", { name: "Check your own plant" }));
+    expect(screen.getByRole("button", { name: "Try an example" })).toBeTruthy();
+  });
+
   it("lets people add a better photo without losing the first or the advice", async () => {
     post.mockResolvedValue(ok);
     await check();
