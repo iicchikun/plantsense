@@ -1,7 +1,7 @@
 from functools import lru_cache
 from typing import Literal, Self
 
-from pydantic import SecretStr, model_validator
+from pydantic import AliasChoices, Field, SecretStr, model_validator
 from pydantic_settings import BaseSettings, SettingsConfigDict
 
 LlmProvider = Literal["gemini", "openai_compatible", "claude"]
@@ -15,7 +15,9 @@ class Settings(BaseSettings):
 
     env: Literal["development", "test", "production"] = "development"
     # The deployed git SHA; /health uses it as the release
-    git_sha: str = "dev"
+    git_sha: str = Field(
+        default="dev", validation_alias=AliasChoices("AIE_GIT_SHA", "VERCEL_GIT_COMMIT_SHA")
+    )
     service_token: SecretStr
 
     # The model that writes the diagnosis; the fallback answers when it is rate limited or down

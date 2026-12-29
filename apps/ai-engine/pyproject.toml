@@ -26,6 +26,9 @@ diagnosis-contract = { workspace = true }
 [dependency-groups]
 dev = ["pillow~=12.0", "pyyaml~=6.0", "types-pyyaml~=6.0"]
 
+[tool.vercel]
+entrypoint = "vercel_app:app"
+
 [tool.pyright]
 pythonVersion = "3.14"
 typeCheckingMode = "strict"
