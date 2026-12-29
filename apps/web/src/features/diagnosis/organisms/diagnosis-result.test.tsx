@@ -5,6 +5,7 @@ import { DiagnosisResult } from "./diagnosis-result";
 
 const result = (overrides: Partial<DiagnoseResponse["diagnosis"]> = {}): DiagnoseResponse => ({
   diagnosis: {
+    photo_quality: "good",
     is_plant: true,
     plant: { common_name: "Monstera", scientific_name: "Monstera deliciosa", confidence: "high" },
     health: "unhealthy",

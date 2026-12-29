@@ -12,6 +12,7 @@ from diagnosis_contract import (
 )
 
 DIAGNOSIS = {
+    "photo_quality": "good",
     "is_plant": True,
     "plant": {
         "common_name": "Monstera",

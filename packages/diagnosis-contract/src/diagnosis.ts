@@ -3,6 +3,9 @@ import * as z from "zod";
 export const Likelihood = z.enum(["low", "medium", "high"]).meta({ id: "Likelihood" });
 export type Likelihood = z.infer<typeof Likelihood>;
 
+export const PhotoQuality = z.enum(["good", "limited", "poor"]).meta({ id: "PhotoQuality" });
+export type PhotoQuality = z.infer<typeof PhotoQuality>;
+
 export const HealthVerdict = z
   .enum(["healthy", "unhealthy", "uncertain"])
   .meta({ id: "HealthVerdict" });
@@ -73,6 +76,10 @@ export type CareGuide = z.infer<typeof CareGuide>;
 // Claude fills this through structured output, so it avoids numeric and length constraints
 export const Diagnosis = z
   .strictObject({
+    // Early in the object, so the model judges the photos before it judges the plant
+    photo_quality: PhotoQuality.describe(
+      "good: leaf edges and surfaces are sharp. limited: part of the plant can be judged. poor: too blurred, dark or distant to see leaf detail.",
+    ),
     is_plant: z.boolean(),
     plant: PlantIdentity,
     health: HealthVerdict,

@@ -23,6 +23,12 @@ class HealthVerdict(StrEnum):
     uncertain = 'uncertain'
 
 
+class PhotoQuality(StrEnum):
+    good = 'good'
+    limited = 'limited'
+    poor = 'poor'
+
+
 class SpecialistAgreement(StrEnum):
     agrees = 'agrees'
     disagrees = 'disagrees'
@@ -109,6 +115,12 @@ class Diagnosis(BaseModel):
     model_config = ConfigDict(
         extra='forbid',
     )
+    photo_quality: Annotated[
+        PhotoQuality,
+        Field(
+            description='good: leaf edges and surfaces are sharp. limited: part of the plant can be judged. poor: too blurred, dark or distant to see leaf detail.'
+        ),
+    ]
     is_plant: bool
     plant: PlantIdentity
     health: HealthVerdict

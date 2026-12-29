@@ -18,6 +18,14 @@
         "uncertain"
       ]
     },
+    "PhotoQuality": {
+      "type": "string",
+      "enum": [
+        "good",
+        "limited",
+        "poor"
+      ]
+    },
     "SpecialistAgreement": {
       "type": "string",
       "enum": [
@@ -172,6 +180,10 @@
     "Diagnosis": {
       "type": "object",
       "properties": {
+        "photo_quality": {
+          "description": "good: leaf edges and surfaces are sharp. limited: part of the plant can be judged. poor: too blurred, dark or distant to see leaf detail.",
+          "$ref": "#/$defs/PhotoQuality"
+        },
         "is_plant": {
           "type": "boolean"
         },
@@ -217,6 +229,7 @@
         }
       },
       "required": [
+        "photo_quality",
         "is_plant",
         "plant",
         "health",

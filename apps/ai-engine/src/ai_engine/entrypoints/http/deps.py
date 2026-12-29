@@ -8,7 +8,8 @@ from fastapi import Depends, Request
 from pydantic import SecretStr
 
 from ai_engine.clients import claude, gemini, openai_compat, plant_id, plantnet
-from ai_engine.jobs.diagnose import Reconcile, Specialist, with_fallback
+from ai_engine.jobs.diagnose import Reconcile, Specialist
+from ai_engine.jobs.model_chain import model_chain
 from ai_engine.settings import LlmProvider, Settings
 from diagnosis_contract import PlantIdEvidence, PlantNetEvidence
 
@@ -62,20 +63,32 @@ async def open_reconciler(
             )
 
 
+def models_in_order(settings: Settings) -> list[tuple[LlmProvider, Settings]]:
+    """The chosen provider, then the fallback; Gemini brings its backup model along."""
+    backup = settings.model_copy(update={"gemini_model": settings.gemini_backup_model})
+    fallback = settings.llm_fallback
+    providers: list[LlmProvider] = [settings.llm_provider]
+    if fallback and fallback != settings.llm_provider:
+        providers.append(fallback)
+    return [
+        (provider, choice)
+        for provider in providers
+        for choice in ([settings, backup] if provider == "gemini" else [settings])
+    ]
+
+
 async def build_diagnosers(
     settings: Settings, http: httpx.AsyncClient, system: str, stack: AsyncExitStack
 ) -> Diagnosers:
     plant_id_key, plantnet_key = _key(settings.plant_id_api_key), _key(settings.plantnet_api_key)
-    primary = await open_reconciler(settings.llm_provider, settings, system, stack)
-    fallback = (
-        await open_reconciler(settings.llm_fallback, settings, system, stack)
-        if settings.llm_fallback and settings.llm_fallback != settings.llm_provider
-        else None
-    )
+    first, *others = [
+        await open_reconciler(provider, choice, system, stack)
+        for provider, choice in models_in_order(settings)
+    ]
     return Diagnosers(
         plant_id=partial(plant_id.assess, http, plant_id_key) if plant_id_key else None,
         plantnet=partial(plantnet.assess, http, plantnet_key) if plantnet_key else None,
-        reconcile=with_fallback(primary, fallback),
+        reconcile=model_chain(first, *others),
     )
 
 

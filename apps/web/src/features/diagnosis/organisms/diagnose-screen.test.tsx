@@ -12,6 +12,7 @@ vi.mock("../lib/resize-photo", () => ({ resizePhoto: (file: Blob) => Promise.res
 
 const unsure: DiagnoseResponse = {
   diagnosis: {
+    photo_quality: "good",
     is_plant: true,
     plant: { common_name: "Monstera", scientific_name: "Monstera deliciosa", confidence: "low" },
     health: "uncertain",

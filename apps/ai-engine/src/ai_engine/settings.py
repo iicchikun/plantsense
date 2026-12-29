@@ -23,6 +23,8 @@ class Settings(BaseSettings):
     llm_fallback: LlmProvider | None = None
     gemini_api_key: SecretStr | None = None
     gemini_model: str = "gemini-3.5-flash-lite"
+    # Asked when gemini_model is busy or over its limit; each model has its own quota
+    gemini_backup_model: str = "gemini-3.1-flash-lite"
     # Any OpenAI-compatible endpoint: Groq by default, Ollama or OpenRouter by changing these
     openai_compat_base_url: str = "https://api.groq.com/openai/v1"
     openai_compat_api_key: SecretStr | None = None

@@ -12,7 +12,8 @@ from ai_engine.core.photos import photo_bytes
 from ai_engine.core.prompt import render_evidence
 from diagnosis_contract import Diagnosis, EncodedPhoto, SpecialistSources
 
-TIMEOUT_MS: Final = 45_000
+# Flash-Lite answers in 3 to 8 s; two models and Groq must all fit in the job budget
+TIMEOUT_MS: Final = 20_000
 REFUSED: Final = {
     types.FinishReason.SAFETY,
     types.FinishReason.PROHIBITED_CONTENT,

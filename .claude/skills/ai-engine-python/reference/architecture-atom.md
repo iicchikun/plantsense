@@ -122,7 +122,7 @@ async def diagnose(
     reconcile: Reconcile,
 ) -> DiagnoseResponse: ...
 ```
-The job runs Plant.id and PlantNet in a `TaskGroup` (`_attempt` takes a zero-argument callable), records each specialist as `ok`, `skipped` or `failed`, then calls `reconcile` (the configured model, wrapped by `with_fallback`), all inside `DIAGNOSE_BUDGET_S`. `with_fallback` lives in the job because it only composes two reconcilers.
+The job runs Plant.id and PlantNet in a `TaskGroup` (`_attempt` takes a zero-argument callable), records each specialist as `ok`, `skipped` or `failed`, then calls `reconcile` (the configured model, joined to its backups by `jobs/model_chain.py`), passes the answer through `core.answer.settle`, all inside `DIAGNOSE_BUDGET_S`.
 
 ## Entrypoints: build dependencies and start, nothing else
 

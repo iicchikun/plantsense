@@ -54,7 +54,7 @@ def get_diagnosers(request: Request) -> Diagnosers:
 
 DiagnosersDep = Annotated[Diagnosers, Depends(get_diagnosers)]
 ```
-`build_diagnosers` binds the shared clients and keys (`functools.partial` for Plant.id and PlantNet, a lambda per provider's `reconcile`, composed with `with_fallback`), so the job only sees photo-in, evidence-out callables.
+`build_diagnosers` binds the shared clients and keys (`functools.partial` for Plant.id and PlantNet, a lambda per provider's `reconcile`, composed with `model_chain`), so the job only sees photo-in, evidence-out callables.
 
 ## One router per domain, thin handlers
 
@@ -154,7 +154,7 @@ apps/api passes `{code, message}` through for 422, 502, 503 and 504; any other s
 
 ## Give every job a wall-clock budget
 
-**Why:** SDK retries and the fallback multiply the timeout: Claude's 60 s timeout with `max_retries=2`, then a 45 s fallback, could run for minutes.
+**Why:** SDK retries and the fallback multiply the timeout: Claude's 60 s timeout with `max_retries=2`, then the other models, could run for minutes.
 
 ```python
 DIAGNOSE_BUDGET_S: Final = 90.0

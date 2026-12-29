@@ -159,6 +159,11 @@ export interface components {
             sources: components["schemas"]["SpecialistSources"];
         };
         Diagnosis: {
+            /**
+             * @description good: leaf edges and surfaces are sharp. limited: part of the plant can be judged. poor: too blurred, dark or distant to see leaf detail.
+             * @enum {string}
+             */
+            photo_quality: "good" | "limited" | "poor";
             is_plant: boolean;
             plant: components["schemas"]["PlantIdentity"];
             health: components["schemas"]["HealthVerdict"];

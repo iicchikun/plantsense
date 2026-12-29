@@ -7,6 +7,7 @@ export const jpeg = (name = "leaf.jpg", bytes: Uint8Array = JPEG_BYTES) =>
 
 export const diagnoseResponse = (): DiagnoseResponse => ({
   diagnosis: {
+    photo_quality: "good",
     is_plant: true,
     plant: { common_name: "Monstera", scientific_name: "Monstera deliciosa", confidence: "high" },
     health: "healthy",

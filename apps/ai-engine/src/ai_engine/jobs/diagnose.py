@@ -6,6 +6,7 @@ import httpx
 import structlog
 from pydantic import ValidationError
 
+from ai_engine.core.answer import settle
 from ai_engine.core.errors import DiagnosisError, SpecialistError
 from diagnosis_contract import (
     DiagnoseResponse,
@@ -24,10 +25,6 @@ type Specialist[T] = Callable[[Sequence[EncodedPhoto]], Awaitable[T]]
 type Reconcile = Callable[[Sequence[EncodedPhoto], SpecialistSources], Awaitable[Diagnosis]]
 
 DIAGNOSE_BUDGET_S: Final = 90.0
-# Worth asking the fallback model; a refusal is not
-RECOVERABLE: Final = frozenset(
-    {"llm_rate_limited", "llm_unavailable", "llm_timeout", "llm_unparseable"}
-)
 
 log = structlog.get_logger()
 
@@ -48,23 +45,6 @@ async def _attempt[T](name: str, run: Callable[[], Awaitable[T]] | None) -> T | 
         reason = f"{name} sent an unexpected response"
     log.warning("specialist.failed", specialist=name, reason=reason)
     return SpecialistNotRun(status=NotRunStatus.failed, reason=reason)
-
-
-def with_fallback(primary: Reconcile, fallback: Reconcile | None) -> Reconcile:
-    """Ask the fallback model when the primary is rate limited, down, slow or unreadable."""
-    if fallback is None:
-        return primary
-
-    async def run(photos: Sequence[EncodedPhoto], sources: SpecialistSources) -> Diagnosis:
-        try:
-            return await primary(photos, sources)
-        except DiagnosisError as e:
-            if e.code not in RECOVERABLE:
-                raise
-            log.warning("llm.fallback", code=e.code)
-            return await fallback(photos, sources)
-
-    return run
 
 
 async def gather_sources(
@@ -104,7 +84,7 @@ async def diagnose(
     try:
         async with asyncio.timeout(DIAGNOSE_BUDGET_S):
             sources = await gather_sources(photos, plant_id=plant_id, plantnet=plantnet)
-            diagnosis = await reconcile(photos, sources)
+            diagnosis = settle(await reconcile(photos, sources))
     except TimeoutError as e:
         raise DiagnosisError("diagnosis_timeout", 504, "The diagnosis took too long") from e
     return DiagnoseResponse(diagnosis=diagnosis, sources=sources)

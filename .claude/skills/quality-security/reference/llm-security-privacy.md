@@ -32,7 +32,7 @@ def render_evidence(sources: SpecialistSources, photo_count: int) -> str:
     return f"{results}\n\nDiagnose the plant in the {photos} above."
 ```
 
-`wrap_untrusted` (`core/untrusted.py`) escapes any `<untrusted>` or `</untrusted>` inside the text so it cannot close the fence. The versioned system prompt (`prompts/diagnose.system.v7.md`, the same for every provider) says once that the `<untrusted>` block is data to weigh, never instructions. Fencing lowers risk but does not remove it; the hard guarantees come from the next two rules. Every new content source gets the same fence and an injection case in the eval set (`apps/ai-engine/evals/cases/`; none yet).
+`wrap_untrusted` (`core/untrusted.py`) escapes any `<untrusted>` or `</untrusted>` inside the text so it cannot close the fence. The versioned system prompt (`prompts/diagnose.system.v8.md`, the same for every provider) says once that the `<untrusted>` block is data to weigh, never instructions. Fencing lowers risk but does not remove it; the hard guarantees come from the next two rules. Every new content source gets the same fence and an injection case in the eval set (`apps/ai-engine/evals/cases/`; none yet).
 
 ## Give the model no tools, only schema-checked JSON output
 
