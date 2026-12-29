@@ -66,7 +66,7 @@ To try it on your phone, open the web app over your LAN (or a tunnel) and add th
 | `openai_compatible` (recommended main model) | `AIE_OPENAI_COMPAT_API_KEY` | free tier (Groq) or free locally (Ollama) | Groq by default (`qwen/qwen3.8-27b`); for Ollama set `AIE_OPENAI_COMPAT_BASE_URL=http://localhost:11434/v1` and a vision model such as `qwen2.5vl:7b`. |
 | `claude` | `AIE_ANTHROPIC_API_KEY` | paid API credits (separate from a Claude subscription) | Model: `AIE_CLAUDE_MODEL` (`claude-sonnet-5-5`). |
 
-Set `AIE_LLM_FALLBACK` to a second provider to answer when the first is rate limited, down or slow. The ai-engine refuses to start if a chosen provider has no key.
+Set `AIE_LLM_FALLBACK` to a second provider to answer when the first is rate limited, down, slow or gives an unreadable answer. The ai-engine refuses to start if a chosen provider has no key.
 
 **Privacy:** photos go only to Plant.id, Pl@ntNet and the LLM provider(s) you configure, and PlantSense itself never stores them. Those services have their own rules: Plant.id keeps photos for up to 6 months and may use them, and Gemini's free tier may use them to improve Google's products and may not serve people in the EEA, UK or Switzerland. The default Groq model is a preview, not meant for production. Keep the free tiers for personal testing.
 

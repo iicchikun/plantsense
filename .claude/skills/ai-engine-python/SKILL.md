@@ -69,7 +69,7 @@ for offline work later (eval judges, a next step).
 - Gemini: ask for JSON with the Diagnosis schema through google-genai
 - OpenAI-compatible: JSON mode plus the schema in the system prompt
 - Map each provider's failures to the same DiagnosisError codes
-- Fall back only when the primary is rate limited, down or slow
+- Fall back only when the primary is rate limited, down, slow or unreadable
 - Log llm.usage for every provider, with cost only for Claude
 - Use free tiers for personal testing only
 - Fake each SDK at the client seam in tests

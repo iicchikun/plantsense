@@ -79,3 +79,27 @@ async def test_an_unreachable_host_is_a_recoverable_error() -> None:
     with pytest.raises(DiagnosisError) as raised:
         await _reconcile(llm)
     assert raised.value.code == "llm_unavailable"
+
+
+def _rejecting(code: str) -> FakeChat:
+    llm = FakeChat(None)
+
+    async def reject(**_kwargs: Any) -> SimpleNamespace:
+        request = httpx2.Request("POST", "https://example.test/v1/chat/completions")
+        raise openai.BadRequestError(
+            "bad", response=httpx2.Response(400, request=request), body={"code": code}
+        )
+
+    llm.chat = SimpleNamespace(completions=SimpleNamespace(create=reject))
+    return llm
+
+
+async def test_an_answer_groq_could_not_turn_into_json_is_unparseable() -> None:
+    with pytest.raises(DiagnosisError) as raised:
+        await _reconcile(_rejecting("json_validate_failed"))
+    assert raised.value.code == "llm_unparseable"
+
+
+async def test_other_bad_requests_stay_visible_as_bugs() -> None:
+    with pytest.raises(openai.BadRequestError):
+        await _reconcile(_rejecting("model_not_found"))

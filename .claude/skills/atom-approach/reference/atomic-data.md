@@ -14,7 +14,7 @@ for (let i = 0; i < 3; i++) { try { return await aiEngine.diagnose(body); } catc
 
 ```python
 # ❌ the model failed, so rerun the whole job (Plant.id and PlantNet are charged again)
-# ✅ only the model SDK retries its own call; with_fallback asks AIE_LLM_FALLBACK once on 429/5xx/timeout
+# ✅ only the model SDK retries its own call; with_fallback asks AIE_LLM_FALLBACK once on 429/5xx/timeout/unreadable
 # ✅ a failed specialist becomes SpecialistNotRun(status="failed") and the diagnosis continues
 ```
 

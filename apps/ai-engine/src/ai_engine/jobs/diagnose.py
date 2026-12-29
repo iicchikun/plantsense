@@ -24,8 +24,10 @@ type Specialist[T] = Callable[[Sequence[EncodedPhoto]], Awaitable[T]]
 type Reconcile = Callable[[Sequence[EncodedPhoto], SpecialistSources], Awaitable[Diagnosis]]
 
 DIAGNOSE_BUDGET_S: Final = 90.0
-# Worth asking the fallback model; a refusal or bad answer is not
-RECOVERABLE: Final = frozenset({"llm_rate_limited", "llm_unavailable", "llm_timeout"})
+# Worth asking the fallback model; a refusal is not
+RECOVERABLE: Final = frozenset(
+    {"llm_rate_limited", "llm_unavailable", "llm_timeout", "llm_unparseable"}
+)
 
 log = structlog.get_logger()
 
@@ -49,7 +51,7 @@ async def _attempt[T](name: str, run: Callable[[], Awaitable[T]] | None) -> T | 
 
 
 def with_fallback(primary: Reconcile, fallback: Reconcile | None) -> Reconcile:
-    """Ask the fallback model only when the primary is rate limited, down or slow."""
+    """Ask the fallback model when the primary is rate limited, down, slow or unreadable."""
     if fallback is None:
         return primary
 

@@ -59,6 +59,11 @@ async def reconcile(
         raise DiagnosisError("llm_rate_limited", 503, "Too many checks right now") from e
     except openai.APITimeoutError as e:
         raise DiagnosisError("llm_timeout", 504, "The diagnosis took too long") from e
+    except openai.BadRequestError as e:
+        # Groq rejects its own model's answer this way when it isn't JSON
+        if e.code != "json_validate_failed":
+            raise
+        raise DiagnosisError("llm_unparseable", 502, "The diagnosis came back unreadable") from e
     except (openai.InternalServerError, openai.APIConnectionError) as e:
         raise DiagnosisError("llm_unavailable", 503, "The model is unavailable") from e
 

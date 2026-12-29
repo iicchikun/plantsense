@@ -114,13 +114,15 @@ resp = await llm.chat.completions.create(
 - Any other SDK error propagates as a 500. Don't add a bare `except Exception`.
 - Error messages are fixed user-facing text; never include the key, base URL or response body.
 
-## Fall back only when the primary is rate limited, down or slow
+## Fall back only when the primary is rate limited, down, slow or unreadable
 
 **Why:** A refusal or a bad answer would be the same from a second model; only capacity problems are worth a second paid call.
 
 ```python
 # jobs/diagnose.py
-RECOVERABLE: Final = frozenset({"llm_rate_limited", "llm_unavailable", "llm_timeout"})
+RECOVERABLE: Final = frozenset(
+    {"llm_rate_limited", "llm_unavailable", "llm_timeout", "llm_unparseable"}
+)
 
 def with_fallback(primary: Reconcile, fallback: Reconcile | None) -> Reconcile:
     ...  # on a RECOVERABLE DiagnosisError: log "llm.fallback" with the code, ask the fallback once
@@ -165,7 +167,7 @@ assert await gemini.reconcile(cast("genai.Client", llm), model=..., system="syst
 # tests/unit/test_openai_compat.py: FakeChat exposes chat.completions.create
 ```
 - Assert the request shape (image parts or data URLs first, then the fenced evidence; JSON mode or schema config) and each finish reason or error mapped to its code.
-- `tests/unit/test_fallback.py` tests `with_fallback` with plain async functions: fallback on the three recoverable codes, never on refused, truncated or unparseable.
+- `tests/unit/test_fallback.py` tests `with_fallback` with plain async functions: fallback on the four recoverable codes, never on refused or truncated. Groq reports its own invalid JSON as a 400 `json_validate_failed`, which `openai_compat` maps to `llm_unparseable`.
 - `tests/conftest.py` sets `AIE_GEMINI_API_KEY` and clears the other provider variables, so `Settings()` builds with the default provider.
 - Never patch SDK internals, and never let a unit test reach a real provider.
 
