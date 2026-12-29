@@ -101,7 +101,7 @@ Versions as of 2026-10-15: `next@16.4` (Cache Components on in `next.config.ts`)
 8. Never copy API data (the diagnosis result) into a store, auto-retry the diagnosis mutation, or create a module-level QueryClient on the server.
 9. Never import upward in the atomic levels, across features, or from `next/*` inside `packages/ui`.
 10. Never hard-code colors, spacing or radii in components; use token utilities.
-11. Never add an image library for resizing, a theme toggle (dark mode follows `prefers-color-scheme` in `theme.css`) or Storybook (tests use RTL) without a decision.
+11. Never add an image library for resizing, a second theming mechanism (`lib/theme.ts` sets `data-theme`; with no choice, `theme.css` follows the device) or Storybook (tests use RTL) without a decision.
 
 ## ATOM in this app
 

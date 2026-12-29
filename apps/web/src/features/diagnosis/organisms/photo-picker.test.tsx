@@ -1,4 +1,4 @@
-import { render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import userEvent from "@testing-library/user-event";
 import { describe, expect, it, vi } from "vitest";
 import type { Photo } from "../hooks/use-photos";
@@ -35,6 +35,22 @@ describe("PhotoPicker", () => {
     const file = new File(["x"], "leaf.jpg", { type: "image/jpeg" });
     await userEvent.upload(screen.getByLabelText("Choose"), file);
     expect((onAdd.mock.calls[0]![0] as FileList)[0]).toBe(file);
+  });
+
+  it("accepts dropped photos, but not once it is full", () => {
+    const files = [new File(["x"], "leaf.jpg", { type: "image/jpeg" })];
+    const empty = setup([]);
+    fireEvent.drop(screen.getByRole("region", { name: "Your photos" }), {
+      dataTransfer: { files },
+    });
+    expect(empty.onAdd).toHaveBeenCalledWith(files);
+    cleanup();
+
+    const full = setup([photo("a"), photo("b"), photo("c")], { isFull: true });
+    fireEvent.drop(screen.getByRole("region", { name: "Your photos" }), {
+      dataTransfer: { files },
+    });
+    expect(full.onAdd).not.toHaveBeenCalled();
   });
 
   it("removes the photo whose button was pressed", async () => {
