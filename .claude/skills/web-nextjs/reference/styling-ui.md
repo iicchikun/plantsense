@@ -27,7 +27,7 @@ Target: `tailwindcss@4.3.x` with `@tailwindcss/postcss`, shadcn base-nova compon
 /* packages/ui/src/tokens/theme.css (mirrors tokens.ts) */
 :root {
   color-scheme: light dark;
-  --primary: #2f7d4f;
+  --primary: #206d7c;
   --page: #f5f8f3;
   --radius: 16px;
 }
@@ -44,7 +44,7 @@ Target: `tailwindcss@4.3.x` with `@tailwindcss/postcss`, shadcn base-nova compon
 ```
 
 ```tsx
-// ❌ <button className="bg-[#2f7d4f] rounded-[16px]">
+// ❌ <button className="bg-[#206d7c] rounded-[14px]">
 // ✅
 <Button>Check my plant</Button>
 ```
@@ -128,7 +128,7 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-sans-next", display: 
 <html lang="en" className={sans.variable}>
 ```
 
-`theme.css` maps `--font-sans` to `--font-sans-next`. At most two families.
+`theme.css` maps `--font-sans` to `--font-sans-next` (Geist, for UI text) and `--font-serif` to `--font-serif-next` (Newsreader, for headings, plant names and the first step). At most two families.
 
 ## Use plain img for photo previews
 
@@ -165,3 +165,13 @@ Decorative icons get `aria-hidden`; icon-only buttons get an `aria-label`.
 - https://base-ui.com/react/utils/use-render
 - https://nextjs.org/docs/app/api-reference/components/font
 - https://nextjs.org/blog/next-16
+
+## Field guide look and the Color Story palette
+
+**Why:** the palette is the product's identity, and some of its colours are only readable in certain roles.
+
+- The eight story colours are tokens (`quiet-guilt`, `tender-boundaries`, `saltwater-resolve`, `second-sunrise`, `deep-water-prayer`, `code-canvas`, `many-tongues`, `northbound-gold`). Prefer role tokens (`primary`, `feature`, `accent`, `warning`); use story tokens directly only for icon chips and drawings.
+- Dark mode is neutral matte black (`#121212` page, `#1c1c1c` cards). Never use Saltwater Resolve or Deep-Water Prayer as a dark page or card background.
+- On matte black, Saltwater Resolve is 3.2:1: use it as a fill with `paper` text, never as text. Deep-Water Prayer is text on Tender, Sunrise and Gold there.
+- Text on a fill needs at least 4.5:1. White on Northbound Gold or Second Sunrise fails; use Deep-Water Prayer.
+- Drawings are decorative (`aria-hidden`), and motion uses `motion-safe:`.

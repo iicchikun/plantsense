@@ -10,7 +10,7 @@ Semantic tokens live in `packages/ui/src/tokens/tokens.ts` (`color.light`, `colo
 
 ```css
 /* packages/ui/src/tokens/theme.css */
-:root { --primary: #2f7d4f; --radius: 16px; }
+:root { --primary: #206d7c; --radius: 14px; }
 @media (prefers-color-scheme: dark) { :root { --primary: #4fb37a; } }
 
 @theme inline {
@@ -21,7 +21,7 @@ Semantic tokens live in `packages/ui/src/tokens/tokens.ts` (`color.light`, `colo
 
 ```tsx
 // ❌ raw or arbitrary value in a component
-<button className="bg-[#2f7d4f] rounded-[16px]">Check my plant</button>
+<button className="bg-[#206d7c] rounded-[14px]">Check my plant</button>
 // ✅ semantic token utilities
 <button className="bg-primary rounded-lg">Check my plant</button>
 ```
