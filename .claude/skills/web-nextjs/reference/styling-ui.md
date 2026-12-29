@@ -27,7 +27,7 @@ Target: `tailwindcss@4.3.x` with `@tailwindcss/postcss`, shadcn base-nova compon
 /* packages/ui/src/tokens/theme.css (mirrors tokens.ts) */
 :root {
   color-scheme: light dark;
-  --primary: #2f7d4f;
+  --primary: #206d7c;
   --page: #f5f8f3;
   --radius: 16px;
 }
@@ -44,12 +44,12 @@ Target: `tailwindcss@4.3.x` with `@tailwindcss/postcss`, shadcn base-nova compon
 ```
 
 ```tsx
-// ❌ <button className="bg-[#2f7d4f] rounded-[16px]">
+// ❌ <button className="bg-[#206d7c] rounded-[14px]">
 // ✅
 <Button>Check my plant</Button>
 ```
 
-Dark mode follows the OS through `prefers-color-scheme`; there is no `.dark` class, no `@custom-variant dark` and no next-themes. `tokens.ts` (`palette`, `color.light`, `color.dark`, `radius`) is the platform-neutral source; change it and `theme.css` in the same commit. Verdict tones use `success`, `warning` and `destructive`. Use `@utility` for custom utilities, not `@layer utilities`.
+Dark mode follows the OS through `prefers-color-scheme` until the visitor uses `ThemeToggle`, which stores `light` or `dark` and sets `data-theme` on `<html>` (`apps/web/src/lib/theme.ts`; `THEME_SCRIPT` in the root layout applies it before first paint). `theme.css` therefore holds two dark blocks that must stay identical. There is no `.dark` class, no `@custom-variant dark` and no next-themes. `tokens.ts` (`palette`, `color.light`, `color.dark`, `radius`) is the platform-neutral source; change it and `theme.css` in the same commit. Verdict tones use `success`, `warning` and `destructive`. Use `@utility` for custom utilities, not `@layer utilities`.
 
 ## Use current utility names
 
@@ -128,7 +128,7 @@ const sans = Geist({ subsets: ["latin"], variable: "--font-sans-next", display: 
 <html lang="en" className={sans.variable}>
 ```
 
-`theme.css` maps `--font-sans` to `--font-sans-next`. At most two families.
+`theme.css` maps `--font-sans` to `--font-sans-next` (Geist, for UI text) and `--font-serif` to `--font-serif-next` (Newsreader, for headings, plant names and the first step). At most two families.
 
 ## Use plain img for photo previews
 
@@ -165,3 +165,22 @@ Decorative icons get `aria-hidden`; icon-only buttons get an `aria-label`.
 - https://base-ui.com/react/utils/use-render
 - https://nextjs.org/docs/app/api-reference/components/font
 - https://nextjs.org/blog/next-16
+
+## Field guide look and the Color Story palette
+
+**Why:** the palette is the product's identity, and some of its colours are only readable in certain roles.
+
+- The eight story colours are tokens (`quiet-guilt`, `tender-boundaries`, `saltwater-resolve`, `second-sunrise`, `deep-water-prayer`, `code-canvas`, `many-tongues`, `northbound-gold`). Prefer role tokens (`primary`, `feature`, `accent`, `warning`); use story tokens directly only for icon chips and drawings.
+- Dark mode is neutral matte black (`#121212` page, `#1c1c1c` cards). Never use Saltwater Resolve or Deep-Water Prayer as a dark page or card background.
+- On matte black, Saltwater Resolve is 3.2:1: use it as a fill with `paper` text, never as text. Deep-Water Prayer is text on Tender, Sunrise and Gold there.
+- Text on a fill needs at least 4.5:1. White on Northbound Gold or Second Sunrise fails; use Deep-Water Prayer.
+- Drawings are decorative (`aria-hidden`), and motion uses `motion-safe:`.
+
+## Mobile first, with one wide layout
+
+**Why:** most checks happen on a phone, but a laptop should not get a phone column it has to scroll.
+
+- Write the phone layout with no prefix, then add `lg:` (1024px and up) for two columns. Tablets keep the phone layout. Don't add a second component tree for desktop.
+- Home and waiting must fit 1280×720 without scrolling. On the result, the photo and verdict are sticky on the left, and the right column starts with "Do this first" and the pet warning.
+- DOM order is the phone's reading order; never reorder with CSS.
+- Input differences follow the pointer, not the width: `pointer-fine:` hides "Take photo" and shows the drop hint.

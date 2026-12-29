@@ -1,49 +1,100 @@
 /* Mirrors tokens.ts; change a value there and here in the same commit */
 :root {
   color-scheme: light dark;
+  --quiet-guilt: #792e3f;
+  --tender-boundaries: #e0beaa;
+  --saltwater-resolve: #206d7c;
+  --second-sunrise: #e99f88;
+  --deep-water-prayer: #0a1834;
+  --code-canvas: #694d60;
+  --many-tongues: #787557;
+  --northbound-gold: #c98120;
   --background: #ffffff;
-  --foreground: #1b2a1f;
-  --muted: #eef3ec;
-  --muted-foreground: #55655a;
-  --border: #dbe5d8;
-  --input: #a9b8a6;
-  --primary: #2f7d4f;
-  --primary-hover: #256640;
-  --primary-foreground: #ffffff;
-  --success: #2f7d4f;
+  --foreground: #0a1834;
+  --muted: #f3e7dc;
+  --muted-foreground: #694d60;
+  --border: #dccbbd;
+  --input: #a08a7c;
+  --primary: #206d7c;
+  --primary-hover: #185763;
+  --primary-foreground: #fbf6ef;
+  --accent: #206d7c;
+  --feature: #0a1834;
+  --feature-foreground: #e0beaa;
+  --success: #787557;
   --success-foreground: #ffffff;
-  --warning: #d98a00;
-  --warning-foreground: #1b2a1f;
-  --destructive: #c2410c;
-  --destructive-foreground: #ffffff;
-  --ring: #1b2a1f;
-  --page: #f5f8f3;
-  --radius: 16px;
+  --warning: #c98120;
+  --warning-foreground: #0a1834;
+  --destructive: #792e3f;
+  --destructive-foreground: #fbf6ef;
+  --ring: #0a1834;
+  --page: #fbf6ef;
+  --radius: 14px;
 }
 
+/* Follows the device until the visitor picks a theme; keep both dark blocks identical */
 @media (prefers-color-scheme: dark) {
-  :root {
-    --background: #111813;
-    --foreground: #eef3ec;
-    --muted: #1e2a22;
-    --muted-foreground: #a8b8ac;
-    --border: #2e3d33;
-    --input: #5d6f62;
-    --primary: #4fb37a;
-    --primary-hover: #62c48b;
-    --primary-foreground: #0c1a11;
-    --success: #4fb37a;
-    --success-foreground: #0c1a11;
-    --warning: #f0a92e;
-    --warning-foreground: #1b2a1f;
-    --destructive: #ff8a6a;
-    --destructive-foreground: #2b0d07;
-    --ring: #eef3ec;
-    --page: #0c120e;
+  :root:not([data-theme="light"]) {
+    --background: #1c1c1c;
+    --foreground: #f5ede3;
+    --muted: #282828;
+    --muted-foreground: #c8bbb0;
+    --border: #3d3d3d;
+    --input: #767676;
+    --primary: #206d7c;
+    --primary-hover: #185763;
+    --primary-foreground: #fbf6ef;
+    --accent: #e99f88;
+    --feature: #e0beaa;
+    --feature-foreground: #0a1834;
+    --success: #787557;
+    --success-foreground: #ffffff;
+    --warning: #c98120;
+    --warning-foreground: #0a1834;
+    --destructive: #e99f88;
+    --destructive-foreground: #0a1834;
+    --ring: #f5ede3;
+    --page: #121212;
   }
 }
 
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --background: #1c1c1c;
+  --foreground: #f5ede3;
+  --muted: #282828;
+  --muted-foreground: #c8bbb0;
+  --border: #3d3d3d;
+  --input: #767676;
+  --primary: #206d7c;
+  --primary-hover: #185763;
+  --primary-foreground: #fbf6ef;
+  --accent: #e99f88;
+  --feature: #e0beaa;
+  --feature-foreground: #0a1834;
+  --success: #787557;
+  --success-foreground: #ffffff;
+  --warning: #c98120;
+  --warning-foreground: #0a1834;
+  --destructive: #e99f88;
+  --destructive-foreground: #0a1834;
+  --ring: #f5ede3;
+  --page: #121212;
+}
+
+:root[data-theme="light"] {
+  color-scheme: light;
+}
+
 @theme inline {
+  --color-quiet-guilt: var(--quiet-guilt);
+  --color-tender-boundaries: var(--tender-boundaries);
+  --color-saltwater-resolve: var(--saltwater-resolve);
+  --color-second-sunrise: var(--second-sunrise);
+  --color-deep-water-prayer: var(--deep-water-prayer);
+  --color-code-canvas: var(--code-canvas);
+  --color-many-tongues: var(--many-tongues);
+  --color-northbound-gold: var(--northbound-gold);
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-muted: var(--muted);
@@ -53,6 +104,9 @@
   --color-primary: var(--primary);
   --color-primary-hover: var(--primary-hover);
   --color-primary-foreground: var(--primary-foreground);
+  --color-accent: var(--accent);
+  --color-feature: var(--feature);
+  --color-feature-foreground: var(--feature-foreground);
   --color-success: var(--success);
   --color-success-foreground: var(--success-foreground);
   --color-warning: var(--warning);
@@ -65,6 +119,75 @@
   --radius-md: calc(var(--radius) - 4px);
   --radius-sm: calc(var(--radius) - 8px);
   --duration-base: 150ms;
-  /* apps/web sets --font-sans-next with next/font */
+  --animate-grow: grow 2.4s ease-in-out infinite alternate;
+  --animate-sun: spin 14s linear infinite;
+  --animate-drip: drip 1.8s ease-in-out infinite;
+  --animate-dig: dig 2.2s ease-in-out infinite;
+  --animate-warm: warm 2.4s ease-in-out infinite;
+  --animate-paw: paw 2s ease-in-out infinite;
+  --animate-glow: glow 2.4s ease-in-out infinite;
+  /* apps/web sets both fonts with next/font */
   --font-sans: var(--font-sans-next), ui-sans-serif, system-ui, sans-serif;
+  --font-serif: var(--font-serif-next), ui-serif, Georgia, serif;
+
+  @keyframes drip {
+    0%,
+    100% {
+      transform: translateY(-2px);
+    }
+    50% {
+      transform: translateY(3px);
+    }
+  }
+
+  @keyframes dig {
+    0%,
+    100% {
+      transform: rotate(0deg);
+    }
+    50% {
+      transform: translate(-2px, 2px) rotate(-16deg);
+    }
+  }
+
+  @keyframes warm {
+    0%,
+    100% {
+      transform: scale(0.92);
+    }
+    50% {
+      transform: scale(1.14);
+    }
+  }
+
+  @keyframes paw {
+    0%,
+    100% {
+      transform: rotate(-12deg);
+    }
+    50% {
+      transform: rotate(12deg);
+    }
+  }
+
+  @keyframes glow {
+    0%,
+    100% {
+      opacity: 0.55;
+      transform: scale(0.94);
+    }
+    50% {
+      opacity: 1;
+      transform: scale(1.1);
+    }
+  }
+
+  @keyframes grow {
+    from {
+      transform: scale(0.35);
+    }
+    to {
+      transform: scale(1);
+    }
+  }
 }

@@ -65,7 +65,7 @@ return {
 };
 ```
 
-Colours come from `@repo/ui/tokens`, never hex literals. `app/icon.svg` is the only icon; the root `metadata.appleWebApp` sets the iOS title. PNG icons, an apple-touch-icon and an install hint are phase 2 (PWA install). Do not rely on `beforeinstallprompt` (not on iOS Safari).
+Colours come from `@repo/ui/tokens`, never hex literals. `app/icon.svg` is the main icon, with `app/apple-icon.png` and `public/icon-192.png` / `icon-512.png` made from the same mark; the root `metadata.appleWebApp` sets the iOS title. Do not rely on `beforeinstallprompt` (not on iOS Safari).
 
 ## Keep the service worker small and uncached
 
